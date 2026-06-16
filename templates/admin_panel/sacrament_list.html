@@ -1,0 +1,569 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Sacraments - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .filter-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
+    .main-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+    }
+    .required-field::after { content: ' *'; color: red; }
+    .is-invalid { border-color: #dc3545 !important; }
+    .invalid-feedback { display: block; width: 100%; margin-top: 0.25rem; font-size: 0.875em; color: #dc3545; }
+
+     .select2-container--default .select2-selection--single {
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+        height: 42px;
+        padding: 0.3rem 1rem;
+    }
+    .select2-container--default .select2-selection--single:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102,126,234,0.25);
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-church me-2"></i>Sacraments</h1>
+                <p class="mb-0">Manage sacrament records for parish members</p>
+            </div>
+            <div>
+                <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                    <i class="fas fa-cross me-2"></i>Total Sacraments: {{ total_sacraments }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon text-info"><i class="fas fa-droplet"></i></div>
+            <div class="stat-value">{{ baptisms }}</div>
+            <div class="stat-label">Baptisms</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-primary"><i class="fas fa-bread-slice"></i></div>
+            <div class="stat-value">{{ first_communions }}</div>
+            <div class="stat-label">First Communions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-success"><i class="fas fa-people-group"></i></div>
+            <div class="stat-value">{{ confirmations }}</div>
+            <div class="stat-label">Confirmations</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-danger"><i class="fas fa-ring"></i></div>
+            <div class="stat-value">{{ marriages }}</div>
+            <div class="stat-label">Marriages</div>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <form method="get" id="filterForm" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search by member name, minister..." value="{{ request.GET.search|default:'' }}">
+            </div>
+            <div class="col-md-3">
+                <select name="type" class="form-control">
+                    <option value="">All Sacrament Types</option>
+                    {% for value, label in sacrament_types %}
+                    <option value="{{ value }}" {% if request.GET.type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="fas fa-search me-1"></i> Filter
+                </button>
+                <a href="{% url 'accounts:sacrament_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-redo me-1"></i> Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Sacraments Table -->
+    <div class="main-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5><i class="fas fa-list me-2"></i>All Sacraments</h5>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addSacramentModal">
+                <i class="fas fa-plus me-1"></i> New Sacrament Record
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table id="sacramentTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Member Name</th>
+                        <th>Sacrament Type</th>
+                        <th>Date Received</th>
+                        <th>Minister</th>
+                        <th>Certificate No.</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sacrament in sacraments %}
+                    <tr id="sacrament-row-{{ sacrament.id }}">
+                        <td>
+                            <strong>{{ sacrament.member.christian_name }} {{ sacrament.member.family_name|default:'' }}</strong>
+                            <br>
+                            <small class="text-muted">{{ sacrament.member.household.community.name|default:'—' }}</small>
+                        </td>
+                        <td>
+                            <span class="badge" style="background-color: 
+                                {% if sacrament.sacrament_type == 'BAPTISM' %}#0dcaf0
+                                {% elif sacrament.sacrament_type == 'FIRST_COMMUNION' %}#0d6efd
+                                {% elif sacrament.sacrament_type == 'CONFIRMATION' %}#198754
+                                {% elif sacrament.sacrament_type == 'MARRIAGE' %}#e83e8c
+                                {% endif %}">
+                                {{ sacrament.get_sacrament_type_display }}
+                            </span>
+                        </td>
+                        <td>{{ sacrament.date|date:"Y-m-d" }}</td>
+                        <td>{{ sacrament.minister }}</td>
+                        <td>{{ sacrament.certificate_number|default:'—' }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button class="btn btn-sm btn-outline-warning edit-sacrament" 
+                                    data-id="{{ sacrament.id }}"
+                                    data-member="{{ sacrament.member.id }}"
+                                    data-member-name="{{ sacrament.member.christian_name }} {{ sacrament.member.family_name }}"
+                                    data-type="{{ sacrament.sacrament_type }}"
+                                    data-date="{{ sacrament.date|date:'Y-m-d' }}"
+                                    data-minister="{{ sacrament.minister }}"
+                                    data-certificate="{{ sacrament.certificate_number|default:'' }}"
+                                    data-remarks="{{ sacrament.remarks|default:'' }}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger delete-sacrament" data-id="{{ sacrament.id }}" data-member="{{ sacrament.member.christian_name }}" data-type="{{ sacrament.get_sacrament_type_display }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>                   
+                                      {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Sacrament Modal -->
+<div class="modal fade" id="addSacramentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5><i class="fas fa-plus-circle me-2"></i>Add New Sacrament Record</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addSacramentForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required-field">Member</label>
+                          <select name="member" id="add-member" class="form-control select2-member" required>
+                            <option value="">Select member...</option>
+                            {% for m in members %}
+                            <option value="{{ m.id }}">{{ m.christian_name }} {{ m.family_name|default:'' }} ({{ m.household.community.name|default:'—' }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Sacrament Type</label>
+                        <select name="sacrament_type" class="form-control" required>
+                            <option value="">Select sacrament type...</option>
+                            {% for value, label in sacrament_types %}
+                            <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label required-field">Date Received</label>
+                                <input type="date" name="date" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label required-field">Minister</label>
+                                <input type="text" name="minister" class="form-control" placeholder="e.g., Rev. Father John" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Certificate Number</label>
+                        <input type="text" name="certificate_number" class="form-control" placeholder="e.g., CERT-2024-001">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Remarks</label>
+                        <textarea name="remarks" class="form-control" rows="2" placeholder="Any additional remarks"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Sacrament Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Sacrament Modal -->
+<div class="modal fade" id="editSacramentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5><i class="fas fa-edit me-2"></i>Edit Sacrament Record</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editSacramentForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="id" id="edit-id">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required-field">Member</label>
+                        <select name="member" id="edit-member" class="form-control select2-member" required>
+                            <option value="">Select member...</option>
+                            {% for m in members %}
+                            <option value="{{ m.id }}">{{ m.christian_name }} {{ m.family_name|default:'' }} ({{ m.household.community.name|default:'—' }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Sacrament Type</label>
+                        <select name="sacrament_type" id="edit-type" class="form-control" required>
+                            <option value="">Select sacrament type...</option>
+                            {% for value, label in sacrament_types %}
+                            <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label required-field">Date Received</label>
+                                <input type="date" name="date" id="edit-date" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label required-field">Minister</label>
+                                <input type="text" name="minister" id="edit-minister" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Certificate Number</label>
+                        <input type="text" name="certificate_number" id="edit-certificate" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Remarks</label>
+                        <textarea name="remarks" id="edit-remarks" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning">Update Sacrament Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteSacramentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5><i class="fas fa-exclamation-triangle me-2"></i>Confirm Delete</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the <strong id="delete-sacrament-type"></strong> record for <strong id="delete-sacrament-member"></strong>?</p>
+                <p class="text-danger"><i class="fas fa-info-circle me-2"></i>This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Record</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+$(document).ready(function() {
+    // Initialize DataTable
+    $('#sacramentTable').DataTable({
+        order: [[2, 'desc']],
+        pageLength: 25,
+        responsive: true,
+        language: { search: "Search:", lengthMenu: "Show _MENU_ entries" }
+    });
+
+    const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+
+    function showNotification(message, type = 'success') {
+        Swal.fire({
+            icon: type,
+            title: type === 'success' ? 'Success' : 'Error',
+            text: message,
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+        });
+    }
+
+ // Initialize Select2 inside modals
+    function initModalSelect2(modalId) {
+        $(modalId + ' .select2-member').each(function() {
+            if (!$(this).data('select2')) {
+                $(this).select2({
+                    width: '100%',
+                    placeholder: 'Select member...',
+                    allowClear: true,
+                    dropdownParent: $(modalId)
+                });
+            }
+        });
+    }
+
+    // Re-initialize Select2 when modals are shown
+    $('#addSacramentModal').on('shown.bs.modal', function() { 
+        initModalSelect2('#addSacramentModal'); 
+    });
+    $('#editSacramentModal').on('shown.bs.modal', function() { 
+        initModalSelect2('#editSacramentModal'); 
+    });
+
+    function clearErrors(form) {
+        $(form).find('.is-invalid').removeClass('is-invalid');
+        $(form).find('.invalid-feedback').remove();
+    }
+
+    function displayErrors(form, errors) {
+        clearErrors(form);
+        let fieldErrorsFound = false;
+        $.each(errors, function(field, messages) {
+            let input = $(form).find(`[name="${field}"]`);
+            if (input.length === 0) {
+                input = $(form).find(`#id_${field}`);
+            }
+            if (input.length === 0) {
+                input = $(form).find(`#${field}`);
+            }
+            if (input.length) {
+                fieldErrorsFound = true;
+                input.addClass('is-invalid');
+                input.next('.invalid-feedback').remove();
+                const feedbackDiv = $('<div class="invalid-feedback" style="display:block;"></div>');
+                feedbackDiv.html(messages.join('<br>'));
+                input.after(feedbackDiv);
+                if (fieldErrorsFound && $('.is-invalid').length === 1) {
+                    const modalBody = input.closest('.modal-body');
+                    if (modalBody.length) {
+                        modalBody.animate({ scrollTop: input.offset().top - modalBody.offset().top + modalBody.scrollTop() - 20 }, 200);
+                    }
+                    input.focus();
+                }
+            } else {
+                showNotification(`${field}: ${messages.join(', ')}`, 'error');
+            }
+        });
+        return fieldErrorsFound;
+    }
+
+    // Create Sacrament
+    $('#addSacramentForm').on('submit', function(e) {
+        e.preventDefault();
+        const $form = $(this);
+        const $btn = $form.find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        $.ajax({
+            url: "{% url 'accounts:sacrament_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $form.serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#addSacramentModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors && Object.keys(data.errors).length > 0) {
+                        const hasFieldErrors = displayErrors('#addSacramentForm', data.errors);
+                        if (!hasFieldErrors) {
+                            showNotification(data.message || 'Error saving sacrament record', 'error');
+                        }
+                    } else {
+                        showNotification(data.message || 'Error saving sacrament record', 'error');
+                    }
+                    $btn.prop('disabled', false).html('Save Sacrament Record');
+                }
+            },
+            error: function(xhr) {
+                let msg = 'Server error';
+                try { const resp = JSON.parse(xhr.responseText); msg = resp.message || msg; } catch(e) {}
+                showNotification(msg, 'error');
+                $btn.prop('disabled', false).html('Save Sacrament Record');
+            }
+        });
+    });
+
+    // Edit: populate modal
+    $(document).on('click', '.edit-sacrament', function() {
+        const id = $(this).data('id');
+        const member = $(this).data('member');
+        var memberId = $(this).data('member');
+        var $editMember = $('#edit-member');
+        const memberName = $(this).data('member-name');
+        const type = $(this).data('type');
+        const date = $(this).data('date');
+        const minister = $(this).data('minister');
+        const certificate = $(this).data('certificate');
+        const remarks = $(this).data('remarks');
+        $editMember.val(memberId).trigger('change');
+        $('#edit-id').val(id);
+        $('#edit-member').html('<option value="' + member + '">' + memberName + '</option>').val(member);
+        $('#edit-type').val(type);
+        $('#edit-date').val(date);
+        $('#edit-minister').val(minister);
+        $('#edit-certificate').val(certificate);
+        $('#edit-remarks').val(remarks);
+        clearErrors('#editSacramentForm');
+        $('#editSacramentModal').modal('show');
+    });
+
+    // Update Sacrament
+    $('#editSacramentForm').on('submit', function(e) {
+        e.preventDefault();
+        const $form = $(this);
+        const $btn = $form.find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Updating...');
+        $.ajax({
+            url: "{% url 'accounts:sacrament_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $form.serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#editSacramentModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors && Object.keys(data.errors).length > 0) {
+                        const hasFieldErrors = displayErrors('#editSacramentForm', data.errors);
+                        if (!hasFieldErrors) {
+                            showNotification(data.message || 'Error updating sacrament record', 'error');
+                        }
+                    } else {
+                        showNotification(data.message || 'Error updating sacrament record', 'error');
+                    }
+                    $btn.prop('disabled', false).html('Update Sacrament Record');
+                }
+            },
+            error: function(xhr) {
+                let msg = 'Server error';
+                try { const resp = JSON.parse(xhr.responseText); msg = resp.message || msg; } catch(e) {}
+                showNotification(msg, 'error');
+                $btn.prop('disabled', false).html('Update Sacrament Record');
+            }
+        });
+    });
+
+    // Delete: prepare modal
+    let deleteId = null;
+    $(document).on('click', '.delete-sacrament', function() {
+        deleteId = $(this).data('id');
+        const member = $(this).data('member');
+        const type = $(this).data('type');
+        $('#delete-sacrament-member').text(member);
+        $('#delete-sacrament-type').text(type);
+        $('#deleteSacramentModal').modal('show');
+    });
+
+    // Confirm Delete
+    $('#confirmDeleteBtn').on('click', function() {
+        if (!deleteId) return;
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Deleting...');
+        $.ajax({
+            url: "{% url 'accounts:sacrament_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: { action: 'delete', id: deleteId },
+            success: function(data) {
+                if (data.success) {
+                    $('#deleteSacramentModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showNotification(data.message || 'Error deleting sacrament record', 'error');
+                    $btn.prop('disabled', false).html('Delete Record');
+                }
+            },
+            error: function(xhr) {
+                let msg = 'Server error';
+                try { const resp = JSON.parse(xhr.responseText); msg = resp.message || msg; } catch(e) {}
+                showNotification(msg, 'error');
+                $btn.prop('disabled', false).html('Delete Record');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

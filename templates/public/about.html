@@ -1,0 +1,382 @@
+{% extends 'public/base_public.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% trans "Parokia ya Epifania – About Us" %}{% endblock %}
+{% block nav_about %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Additional fine-tuning for about page */
+    .timeline-item {
+        position: relative;
+        padding-left: 32px;
+        margin-bottom: 32px;
+    }
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: 8px;
+        top: 6px;
+        width: 10px;
+        height: 10px;
+        background: var(--gold);
+        border-radius: 50%;
+        border: 2px solid var(--gold-light);
+    }
+    .timeline-year {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 18px;
+        color: var(--gold);
+        margin-bottom: 8px;
+    }
+    .values-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-top: 56px;
+    }
+    @media (max-width: 860px) { .values-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .values-grid { grid-template-columns: 1fr; } }
+    .value-card {
+        background: var(--white);
+        padding: 36px 24px;
+        text-align: center;
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(184,148,31,.1);
+        transition: transform .25s;
+    }
+    .value-card:hover { transform: translateY(-4px); }
+    .value-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 20px;
+        background: linear-gradient(135deg, rgba(184,148,31,.12), rgba(212,175,55,.2));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: var(--gold);
+    }
+    .value-title {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--navy);
+        margin-bottom: 12px;
+    }
+    .value-desc {
+        font-size: 14px;
+        color: var(--text-muted);
+        line-height: 1.6;
+    }
+    .clergy-card {
+        display: flex;
+        gap: 24px;
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+    }
+    .clergy-img {
+        flex: 0 0 200px;
+        background: var(--ivory-dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 64px;
+        color: var(--gold);
+    }
+    .clergy-info {
+        flex: 1;
+        padding: 28px;
+    }
+    @media (max-width: 640px) {
+        .clergy-card { flex-direction: column; }
+        .clergy-img { flex: auto; padding: 32px; text-align: center; }
+    }
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+    }
+    @media (max-width: 768px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    /* ═══════ FIXED STATS STRIP STYLING ═══════ */
+    .stats-strip {
+        color: #ffffff;
+        padding: 56px 0;
+    }
+
+    .stats-grid {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        gap: 24px;
+        flex-wrap: wrap;
+    }
+
+    .stat-item {
+        flex: 1;
+        text-align: center;
+        min-width: 180px;
+    }
+
+    .stat-number {
+        font-size: 40px;
+        font-weight: 700;
+        color: var(--gold, #d4af37);
+        margin-bottom: 8px;
+        line-height: 1.2;
+    }
+
+    .stat-text {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.9);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 768px) {
+        .stats-grid {
+            flex-direction: column;
+            gap: 40px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ PAGE BANNER ══════════════════════════════════════════════════ -->
+<div class="page-banner">
+    <div class="container">
+        <div class="page-banner-eyebrow reveal">{% trans "Parokia ya Epifania" %}</div>
+        <h1 class="page-banner-title reveal reveal-delay-1">
+            {% trans "About <em>Our Parish</em>" %}
+        </h1>
+        <p class="page-banner-desc reveal reveal-delay-2">
+            {% trans "Faith, unity, and service since 1994 — a Catholic community rooted in the Diocese of Bagamoyo." %}
+        </p>
+    </div>
+    <div class="breadcrumb-bar">
+        <div class="container">
+            <a href="{% url 'public:home' %}">{% trans "Home" %}</a>
+            <span class="sep">/</span>
+            <span class="current">{% trans "About" %}</span>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ INTRO + HISTORY ══════════════════════════════════════════════ -->
+<section class="section bg-ivory">
+    <div class="container">
+        <div class="intro-layout" style="margin-bottom: 64px;">
+            <div class="reveal">
+                <span class="section-eyebrow">{% trans "Our Journey" %}</span>
+                <h2 class="section-heading">
+                    {% trans "A story of <em>faith</em> and <em>community</em>" %}
+                </h2>
+                <div class="divider-gold"></div>
+                <p class="section-body" style="margin-bottom: 20px;">
+                    {% trans "Parokia ya Epifania was established in 1994 to serve the growing Catholic population in Bagamoyo and its surrounding villages. From a small chapel by the Indian Ocean, we have grown into a vibrant parish with 12 zones, over 48 small Christian communities, and thousands of faithful members." %}
+                </p>
+                <p class="section-body">
+                    {% trans "Named after the Epiphany of the Lord, our parish celebrates God's manifestation to all peoples — a call to welcome everyone, regardless of background. We remain committed to the New Evangelization, youth formation, and integral human development." %}
+                </p>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <div class="intro-img-wrap" style="margin-bottom:0;">
+                    <img src="{% static 'images/parish-historical.jpeg' %}" alt="{% trans 'Parish historical photo' %}" class="intro-img">
+                    <div class="intro-img-badge">
+                        <div class="intro-img-badge-number">1994</div>
+                        <div class="intro-img-badge-label">{% trans "Founded" %}</div>
+                        <div class="intro-img-badge-line"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="reveal" style="margin-top: 40px;">
+            <h3 class="section-heading" style="font-size: 32px;">{% trans "Milestones" %}</h3>
+            <div class="divider-gold"></div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 32px;">
+                <div class="timeline-item">
+                    <div class="timeline-year">1994</div>
+                    <p><strong>{% trans "Parish Established" %}</strong> — {% trans "First Mass celebrated under the patronage of the Epiphany." %}</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">2002</div>
+                    <p><strong>{% trans "New Church Built" %}</strong> — {% trans "Current sanctuary dedicated by the Bishop of Bagamoyo." %}</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">2010</div>
+                    <p><strong>{% trans "Small Christian Communities" %}</strong> — {% trans "Formal establishment of Jumuiya ndogo ndogo across all zones." %}</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">2020</div>
+                    <p><strong>{% trans "Parish Digital Transformation" %}</strong> — {% trans "Launch of the integrated management system and online presence." %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ MISSION & VISION ═════════════════════════════════════════════ -->
+<section class="section bg-ivory-dark">
+    <div class="container">
+        <div class="text-center reveal">
+            <span class="section-eyebrow">{% trans "Our Guiding Light" %}</span>
+            <h2 class="section-heading">{% trans "Mission & <em>Vision</em>" %}</h2>
+            <div class="divider-gold divider-center"></div>
+        </div>
+        <div class="intro-layout" style="margin-top: 56px;">
+            <div class="reveal card-premium" style="padding: 36px;">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <i class="fas fa-bullseye" style="font-size: 40px; color: var(--gold);"></i>
+                </div>
+                <h3 style="font-family: var(--font-display); font-size: 24px; text-align: center; margin-bottom: 16px;">{% trans "Mission" %}</h3>
+                <p style="font-size: 15px; color: var(--text-muted); text-align: center; line-height: 1.7;">
+                    {% trans "To proclaim the Gospel of Jesus Christ, celebrate the sacraments with reverence, and build a community of love, justice, and service that radiates the light of Epiphany to all of Bagamoyo and beyond." %}
+                </p>
+            </div>
+            <div class="reveal reveal-delay-1 card-premium" style="padding: 36px;">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <i class="fas fa-eye" style="font-size: 40px; color: var(--gold);"></i>
+                </div>
+                <h3 style="font-family: var(--font-display); font-size: 24px; text-align: center; margin-bottom: 16px;">{% trans "Vision" %}</h3>
+                <p style="font-size: 15px; color: var(--text-muted); text-align: center; line-height: 1.7;">
+                    {% trans "A model parish where every member discovers their gifts, families are strengthened in faith, and the Church becomes a living sign of hope and reconciliation in the Diocese of Bagamoyo." %}
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ CORE VALUES ═════════════════════════════════════════════════ -->
+<section class="section bg-ivory">
+    <div class="container">
+        <div class="text-center reveal">
+            <span class="section-eyebrow">{% trans "What We Stand For" %}</span>
+            <h2 class="section-heading">{% trans "Our Core <em>Values</em>" %}</h2>
+            <div class="divider-gold divider-center"></div>
+        </div>
+        <div class="values-grid">
+            <div class="value-card reveal">
+                <div class="value-icon"><i class="fas fa-pray"></i></div>
+                <div class="value-title">{% trans "Prayer & Worship" %}</div>
+                <div class="value-desc">{% trans "The Eucharist is the source and summit of our life. We prioritise liturgical prayer and personal devotion." %}</div>
+            </div>
+            <div class="value-card reveal reveal-delay-1">
+                <div class="value-icon"><i class="fas fa-hand-holding-heart"></i></div>
+                <div class="value-title">{% trans "Community" %}</div>
+                <div class="value-desc">{% trans "Small Christian communities are the heartbeat of our pastoral care and mutual support." %}</div>
+            </div>
+            <div class="value-card reveal reveal-delay-2">
+                <div class="value-icon"><i class="fas fa-graduation-cap"></i></div>
+                <div class="value-title">{% trans "Formation" %}</div>
+                <div class="value-desc">{% trans "Lifelong faith formation for children, youth, adults, and families." %}</div>
+            </div>
+            <div class="value-card reveal reveal-delay-3">
+                <div class="value-icon"><i class="fas fa-hand-sparkles"></i></div>
+                <div class="value-title">{% trans "Service" %}</div>
+                <div class="value-desc">{% trans "Charity to the poor, care for the sick, and outreach to the marginalised." %}</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ STATISTICS HIGHLIGHT ═══════════════════════════════════════ -->
+<div class="stats-strip" style="background: var(--navy-mid);">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item reveal">
+                <div class="stat-number">{{ total_zones|default:"12" }}</div>
+                <div class="stat-text">{% trans "Zones (Kanda)" %}</div>
+            </div>
+            <div class="stat-item reveal reveal-delay-1">
+                <div class="stat-number">{{ total_communities|default:"48" }}<sup>+</sup></div>
+                <div class="stat-text">{% trans "Small Christian Communities" %}</div>
+            </div>
+            <div class="stat-item reveal reveal-delay-2">
+                <div class="stat-number">{{ total_households|default:"1,200" }}<sup>+</sup></div>
+                <div class="stat-text">{% trans "Households" %}</div>
+            </div>
+            <div class="stat-item reveal reveal-delay-3">
+                <div class="stat-number">{{ total_members|default:"5,000" }}<sup>+</sup></div>
+                <div class="stat-text">{% trans "Registered Members" %}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ PARISH LEADERSHIP ═══════════════════════════════════════════ -->
+<section class="section bg-ivory-dark">
+    <div class="container">
+        <div class="text-center reveal">
+            <span class="section-eyebrow">{% trans "Shepherds of the Flock" %}</span>
+            <h2 class="section-heading">{% trans "Parish <em>Leadership</em>" %}</h2>
+            <div class="divider-gold divider-center"></div>
+            <p class="section-body" style="margin: 0 auto;">{% trans "Our priests, religious, and lay ministers who accompany the community." %}</p>
+        </div>
+
+        <div class="clergy-card reveal" style="margin-top: 48px;">
+            <div class="clergy-img">
+                <i class="fas fa-chalkboard-user fa-3x"></i>
+            </div>
+            <div class="clergy-info">
+                <h3 class="value-title" style="margin-top: 0;">{% trans "Rev. Fr. John Baptist Mwansasu" %}</h3>
+                <p style="color: var(--gold); font-size: 14px; margin-bottom: 12px;">{% trans "Parish Priest (since 2021)" %}</p>
+                <p style="font-size: 14px; color: var(--text-muted); line-height: 1.7;">{% trans "Fr. John has served in Bagamoyo Diocese for over 15 years. He is passionate about youth ministry, catechesis, and fostering small Christian communities." %}</p>
+            </div>
+        </div>
+
+        <div class="clergy-card reveal reveal-delay-1">
+            <div class="clergy-img">
+                <i class="fas fa-user-priest fa-3x"></i>
+            </div>
+            <div class="clergy-info">
+                <h3 class="value-title" style="margin-top: 0;">{% trans "Rev. Fr. Peter Joseph" %}</h3>
+                <p style="color: var(--gold); font-size: 14px; margin-bottom: 12px;">{% trans "Assistant Priest" %}</p>
+                <p style="font-size: 14px; color: var(--text-muted); line-height: 1.7;">{% trans "Fr. Peter coordinates liturgy, sacramental preparation, and the parish’s social outreach programs." %}</p>
+            </div>
+        </div>
+
+        <div class="text-center reveal reveal-delay-2" style="margin-top: 32px;">
+            <a href="{% url 'public:contact' %}" class="btn-gold">
+                {% trans "Meet the full pastoral team" %}
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ CALL TO ACTION (Visit / Join) ═══════════════════════════════ -->
+<section class="cta-section">
+    <div class="container">
+        <h2 class="cta-title reveal">
+            {% trans "Visit us or <em>become a member</em>" %}
+        </h2>
+        <p class="cta-desc reveal reveal-delay-1">
+            {% trans "We welcome all — whether you are new to the area, a returning Catholic, or seeking a spiritual home." %}
+        </p>
+        <div class="cta-actions reveal reveal-delay-2">
+            <a href="{% url 'public:contact' %}" class="btn-gold">
+                <i class="fas fa-map-marker-alt"></i>
+                {% trans "Find Us" %}
+            </a>
+            <a href="{% url 'public:events' %}" class="btn-outline">
+                {% trans "Upcoming Masses" %}
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

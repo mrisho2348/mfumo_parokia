@@ -1,0 +1,419 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Members in {{ household.head_of_household }} - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .main-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+    }
+    .badge-success { background-color: #28a745; color: white; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; }
+    .badge-secondary { background-color: #6c757d; color: white; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; }
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255,255,255,0.8);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    .loading-overlay.show { display: flex; }
+    .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .select2-container--default .select2-selection--single {
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+        height: 42px;
+        padding: 0.3rem 1rem;
+    }
+    .select2-container--default .select2-selection--single:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102,126,234,0.25);
+    }
+    .is-invalid { border-color: #dc3545 !important; }
+    .invalid-feedback { display: block; width: 100%; margin-top: 0.25rem; font-size: 0.875em; color: #dc3545; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-user-friends me-2"></i>Members of {{ household.head_of_household }}</h1>
+                <p class="mb-0">View all members in this household</p>
+            </div>
+            <div>
+                <a href="javascript:history.back()" class="btn btn-light">
+                    <i class="fas fa-arrow-left me-2"></i>Back
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon text-info"><i class="fas fa-user-friends"></i></div>
+            <div class="stat-value">{{ total_members }}</div>
+            <div class="stat-label">Total Members</div>
+        </div>
+    </div>
+
+    <div class="main-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5><i class="fas fa-list me-2"></i>Member List</h5>
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addMemberModal">
+                <i class="fas fa-plus me-1"></i> New Member
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table id="membersTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Christian Name</th>
+                        <th>Family Name</th>
+                        <th>Gender</th>
+                        <th>Baptized</th>
+                        <th>Communion</th>
+                        <th>Confirmed</th>
+                        <th>Apostolate</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in members %}
+                    <tr>
+                        <td>{{ member.christian_name }}<br><small class="text-muted">Role: {{ member.get_role_in_household_display }}</small></td>
+                        <td>{{ member.family_name|default:"—" }}</td>
+                        <td>{{ member.get_gender_display }}</td>
+                        <td>{% if member.is_baptized %}<span class="badge bg-success">✓</span>{% else %}<span class="badge bg-secondary">✗</span>{% endif %}</td>
+                        <td>{% if member.has_first_communion %}<span class="badge bg-success">✓</span>{% else %}<span class="badge bg-secondary">✗</span>{% endif %}</td>
+                        <td>{% if member.is_confirmed %}<span class="badge bg-success">✓</span>{% else %}<span class="badge bg-secondary">✗</span>{% endif %}</td>
+                        <td>{% if member.is_apostolate_member %}<span class="badge bg-success">✓</span>{% else %}<span class="badge bg-secondary">✗</span>{% endif %}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'accounts:member_detail' member.id %}" class="btn btn-sm btn-outline-info" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <button class="btn btn-sm btn-outline-warning edit-member"
+                                        data-id="{{ member.id }}"
+                                        data-christian="{{ member.christian_name }}"
+                                        data-family="{{ member.family_name|default:'' }}"
+                                        data-gender="{{ member.gender }}"
+                                        data-dob="{{ member.date_of_birth|date:'Y-m-d'|default:'' }}"
+                                        data-phone="{{ member.phone|default:'' }}"
+                                        data-role="{{ member.role_in_household }}"
+                                        data-baptized="{{ member.is_baptized|yesno:'true,false' }}"
+                                        data-communion="{{ member.has_first_communion|yesno:'true,false' }}"
+                                        data-confirmed="{{ member.is_confirmed|yesno:'true,false' }}"
+                                        data-married="{{ member.is_married|yesno:'true,false' }}"
+                                        data-apostolate="{{ member.is_apostolate_member|yesno:'true,false' }}"
+                                        data-notes="{{ member.notes|default:'' }}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger delete-member" data-id="{{ member.id }}" data-name="{{ member.christian_name }}"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>                    
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Member Modal (Household hidden) -->
+<div class="modal fade" id="addMemberModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5><i class="fas fa-plus-circle"></i> Add New Member</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addMemberForm">
+                {% csrf_token %}
+                <input type="hidden" name="household" value="{{ household.id }}">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label required-field">Christian Name</label><input type="text" name="christian_name" class="form-control" required></div>
+                        <div class="col-md-6"><label class="form-label">Family Name</label><input type="text" name="family_name" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label required-field">Gender</label><select name="gender" class="form-select" required><option value="">Select</option><option value="M">Male</option><option value="F">Female</option></select></div>
+                        <div class="col-md-4"><label class="form-label">Date of Birth</label><input type="date" name="date_of_birth" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control"></div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Role in Household</label>
+                            <select name="role_in_household" class="form-select" required>
+                                <option value="HEAD">Head of Household</option>
+                                <option value="SPOUSE">Spouse</option>
+                                <option value="CHILD" selected>Child</option>
+                                <option value="OTHER">Other Relative</option>
+                            </select>
+                        </div>
+                        <div class="col-12"><hr><h6 class="fw-semibold">Sacraments</h6></div>
+                        <div class="col-md-3"><div class="form-check"><input type="checkbox" name="is_baptized" class="form-check-input"><label class="form-check-label">Baptized</label></div></div>
+                        <div class="col-md-3"><div class="form-check"><input type="checkbox" name="has_first_communion" class="form-check-input"><label class="form-check-label">First Communion</label></div></div>
+                        <div class="col-md-3"><div class="form-check"><input type="checkbox" name="is_confirmed" class="form-check-input"><label class="form-check-label">Confirmed</label></div></div>
+                        <div class="col-md-3"><div class="form-check"><input type="checkbox" name="is_married" class="form-check-input"><label class="form-check-label">Married</label></div></div>
+                        <div class="col-12"><hr><h6 class="fw-semibold">Additional</h6></div>
+                        <div class="col-md-12"><div class="form-check"><input type="checkbox" name="is_apostolate_member" class="form-check-input"><label class="form-check-label">Apostolate Member</label></div></div>
+                        <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">Save Member</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Member Modal (Household hidden) -->
+<div class="modal fade" id="editMemberModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5><i class="fas fa-edit"></i> Edit Member</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editMemberForm">
+                {% csrf_token %}
+                <input type="hidden" name="id" id="edit-id">
+                <input type="hidden" name="household" value="{{ household.id }}">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label required-field">Christian Name</label><input type="text" name="christian_name" id="edit-christian" class="form-control" required></div>
+                        <div class="col-md-6"><label class="form-label">Family Name</label><input type="text" name="family_name" id="edit-family" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label required-field">Gender</label><select name="gender" id="edit-gender" class="form-select" required><option value="M">Male</option><option value="F">Female</option></select></div>
+                        <div class="col-md-4"><label class="form-label">Date of Birth</label><input type="date" name="date_of_birth" id="edit-dob" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label">Phone</label><input type="text" name="phone" id="edit-phone" class="form-control"></div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Role in Household</label>
+                            <select name="role_in_household" id="edit-role" class="form-select" required>
+                                <option value="HEAD">Head of Household</option>
+                                <option value="SPOUSE">Spouse</option>
+                                <option value="CHILD">Child</option>
+                                <option value="OTHER">Other Relative</option>
+                            </select>
+                        </div>
+                        <div class="col-12"><hr><h6 class="fw-semibold">Sacraments</h6></div>
+                        <div class="col-md-3"><div class="form-check"><input type="checkbox" name="is_baptized" id="edit-baptized" class="form-check-input"><label class="form-check-label">Baptized</label></div></div>
+                        <div class="col-md-3"><div class="form-check"><input type="checkbox" name="has_first_communion" id="edit-communion" class="form-check-input"><label class="form-check-label">First Communion</label></div></div>
+                        <div class="col-md-3"><div class="form-check"><input type="checkbox" name="is_confirmed" id="edit-confirmed" class="form-check-input"><label class="form-check-label">Confirmed</label></div></div>
+                        <div class="col-md-3"><div class="form-check"><input type="checkbox" name="is_married" id="edit-married" class="form-check-input"><label class="form-check-label">Married</label></div></div>
+                        <div class="col-12"><hr><h6 class="fw-semibold">Additional</h6></div>
+                        <div class="col-md-12"><div class="form-check"><input type="checkbox" name="is_apostolate_member" id="edit-apostolate" class="form-check-input"><label class="form-check-label">Apostolate Member</label></div></div>
+                        <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" id="edit-notes" class="form-control" rows="2"></textarea></div>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-warning">Update Member</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Member Modal -->
+<div class="modal fade" id="deleteMemberModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5><i class="fas fa-exclamation-triangle"></i> Confirm Delete</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body"><p>Are you sure you want to delete member <strong id="delete-member-name"></strong>?</p><p class="text-danger">This action cannot be undone.</p></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Member</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay"><div class="loading-spinner"></div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    if ($('#membersTable').length && $.fn.DataTable) {
+        $('#membersTable').DataTable({
+            order: [[0, 'asc']],
+            pageLength: 25,
+            responsive: true,
+            language: { search: "Search:", lengthMenu: "Show _MENU_ entries" },
+            columnDefs: [{ orderable: false, targets: -1 }]
+        });
+    }
+
+    const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+
+    function showNotification(msg, type='success') {
+        Swal.fire({
+            icon: type,
+            title: type==='success'?'Success':'Error',
+            text: msg,
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+        });
+    }
+
+    function clearErrors(form) {
+        $(form).find('.is-invalid').removeClass('is-invalid');
+        $(form).find('.invalid-feedback').remove();
+    }
+
+    function displayErrors(form, errors) {
+        clearErrors(form);
+        $.each(errors, function(field, msgs) {
+            let input = $(form).find(`[name="${field}"]`);
+            if (input.length) {
+                input.addClass('is-invalid');
+                input.after(`<div class="invalid-feedback d-block">${msgs.join('<br>')}</div>`);
+            } else {
+                showNotification(`${field}: ${msgs.join(', ')}`, 'error');
+            }
+        });
+    }
+
+    // CREATE
+    $('#addMemberForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        $.ajax({
+            url: "{% url 'accounts:member_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $(this).serialize() + '&action=create',
+            success: function(data) {
+                if (data.success) {
+                    $('#addMemberModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) displayErrors('#addMemberForm', data.errors);
+                    else showNotification(data.message || 'Error saving member', 'error');
+                    $btn.prop('disabled', false).html('Save Member');
+                }
+            },
+            error: function() {
+                showNotification('Server error. Please try again.', 'error');
+                $btn.prop('disabled', false).html('Save Member');
+            }
+        });
+    });
+
+    // EDIT: populate modal
+    $(document).on('click', '.edit-member', function() {
+        const btn = $(this);
+        $('#edit-id').val(btn.data('id'));
+        $('#edit-christian').val(btn.data('christian'));
+        $('#edit-family').val(btn.data('family'));
+        $('#edit-gender').val(btn.data('gender'));
+        $('#edit-dob').val(btn.data('dob'));
+        $('#edit-phone').val(btn.data('phone'));
+        $('#edit-role').val(btn.data('role'));
+        $('#edit-baptized').prop('checked', btn.data('baptized') == 'true' || btn.data('baptized') === true);
+        $('#edit-communion').prop('checked', btn.data('communion') == 'true' || btn.data('communion') === true);
+        $('#edit-confirmed').prop('checked', btn.data('confirmed') == 'true' || btn.data('confirmed') === true);
+        $('#edit-married').prop('checked', btn.data('married') == 'true' || btn.data('married') === true);
+        $('#edit-apostolate').prop('checked', btn.data('apostolate') == 'true' || btn.data('apostolate') === true);
+        $('#edit-notes').val(btn.data('notes'));
+        clearErrors('#editMemberForm');
+        $('#editMemberModal').modal('show');
+    });
+
+    $('#editMemberForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Updating...');
+        $.ajax({
+            url: "{% url 'accounts:member_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $(this).serialize() + '&action=update',
+            success: function(data) {
+                if (data.success) {
+                    $('#editMemberModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) displayErrors('#editMemberForm', data.errors);
+                    else showNotification(data.message || 'Error updating member', 'error');
+                    $btn.prop('disabled', false).html('Update Member');
+                }
+            }
+        });
+    });
+
+    // DELETE
+    let deleteId = null;
+    $(document).on('click', '.delete-member', function() {
+        deleteId = $(this).data('id');
+        $('#delete-member-name').text($(this).data('name'));
+        $('#deleteMemberModal').modal('show');
+    });
+    $('#confirmDeleteBtn').on('click', function() {
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Deleting...');
+        $.ajax({
+            url: "{% url 'accounts:member_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: { action: 'delete', id: deleteId, csrfmiddlewaretoken: csrftoken },
+            success: function(data) {
+                if (data.success) {
+                    $('#deleteMemberModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showNotification(data.message, 'error');
+                    $btn.prop('disabled', false).html('Delete Member');
+                }
+            },
+            error: function() {
+                showNotification('Server error. Could not delete.', 'error');
+                $btn.prop('disabled', false).html('Delete Member');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

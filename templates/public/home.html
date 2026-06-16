@@ -1,0 +1,995 @@
+{% extends 'public/base_public.html' %}
+{% load i18n %}
+{% load static %}
+{% block title %}{% trans "Parokia ya Epifania – Bagamoyo | Home" %}{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── HERO ───────────────────────────────────────────────── */
+        .hero {
+            position: relative;
+            min-height: 100svh;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+        .hero::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: url('{% static "images/jengo la parokia.jpg" %}');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        z-index: -2;
+    }
+
+    .hero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(160deg, rgba(13,31,53,.88) 0%, rgba(13,31,53,.65) 50%, rgba(26,51,82,.55) 100%);
+        z-index: -1;
+    }
+    .hero .container {
+    position: relative;
+    z-index: 1;
+}
+    /* Cross watermark */
+    .hero-cross {
+        position: absolute;
+        right: -60px; top: 50%;
+        transform: translateY(-50%);
+        font-size: 480px;
+        color: rgba(184,148,31,.04);
+        line-height: 1;
+        pointer-events: none;
+        font-family: var(--font-display);
+        font-weight: 700;
+        user-select: none;
+    }
+    .hero-inner {
+        position: relative;
+        z-index: 2;
+        max-width: 760px;
+    }
+    .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+        color: var(--gold-light);
+        margin-bottom: 24px;
+        animation: fadeUp .7s ease both;
+    }
+    .hero-eyebrow::before, .hero-eyebrow::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--gold-light));
+        width: 40px;
+    }
+    .hero-eyebrow::after { background: linear-gradient(90deg, var(--gold-light), transparent); }
+    .hero-title {
+        font-family: var(--font-display);
+        font-size: clamp(38px, 6.5vw, 76px);
+        font-weight: 700;
+        color: var(--white);
+        line-height: 1.07;
+        margin-bottom: 24px;
+        animation: fadeUp .7s .15s ease both;
+    }
+    .hero-title em {
+        font-style: italic;
+        color: var(--gold-light);
+    }
+    .hero-subtitle {
+        font-family: var(--font-elegant);
+        font-size: clamp(18px, 2.5vw, 24px);
+        color: rgba(255,255,255,.75);
+        margin-bottom: 40px;
+        line-height: 1.6;
+        font-weight: 300;
+        animation: fadeUp .7s .28s ease both;
+    }
+    .hero-actions {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        animation: fadeUp .7s .4s ease both;
+    }
+    /* Mass time ticker */
+   /* Mass time ticker - Optimized for Mobile & Desktop */
+    .hero-mass-bar {
+        position: absolute;
+        bottom: 40px; /* Brought down closer to the bottom edge */
+        left: 0; 
+        right: 0;
+        z-index: 5;
+        animation: fadeUp .7s .55s ease both;
+    }
+    .hero-mass-inner {
+        display: flex; /* Changed from inline-flex */
+        align-items: stretch;
+        background: rgba(13,31,53,.85); /* Slightly darker for readability */
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(184,148,31,.3);
+        border-radius: 16px; /* Rounded card style looks cleaner when stacked */
+        overflow: hidden;
+        max-width: max-content;
+    }
+    .hero-mass-label {
+        background: var(--gold);
+        color: var(--navy);
+        font-weight: 700;
+        font-size: 11px;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+    .hero-mass-times {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding: 12px 24px;
+        flex-wrap: wrap; /* Allows times to break cleanly instead of overflowing */
+    }
+    .hero-mass-time {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: rgba(255,255,255,.9);
+        white-space: nowrap; /* Prevents text inside a time slot from wrapping awkwardly */
+    }
+    .hero-mass-time i { color: var(--gold); font-size: 12px; }
+    .hero-mass-sep { width: 1px; height: 18px; background: rgba(255,255,255,.2); }
+
+    /* ── MOBILE RESPONSIVENESS ── */
+    @media (max-width: 768px) {
+        .hero-mass-bar {
+            position: relative; /* Removes absolute positioning so it won't clash with hero text */
+            bottom: auto;
+            margin-top: 40px;
+            padding: 0 16px;
+        }
+        .hero-mass-inner {
+            flex-direction: column; /* Stack label on top of times on small screens */
+            max-width: 100%;
+            border-radius: 12px;
+        }
+        .hero-mass-label {
+            width: 100%;
+            padding: 10px;
+        }
+        .hero-mass-times {
+            flex-direction: column; /* Stack the times vertically */
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            width: 100%;
+        }
+        .hero-mass-sep {
+            display: none; /* Hide vertical separators on mobile layout */
+        }
+    }
+
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: none; }
+    }
+
+    /* ── STATS STRIP ─────────────────────────────────────── */
+    .stats-strip {
+        background: var(--navy);
+        padding: 48px 0;
+        position: relative;
+    }
+    .stats-strip::after {
+        content: '';
+        position: absolute;
+        bottom: 0; left: 0; right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+    }
+    @media (max-width: 640px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-item {
+        text-align: center;
+        padding: 0 24px;
+        border-right: 1px solid rgba(255,255,255,.08);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-number {
+        font-family: var(--font-display);
+        font-size: 44px;
+        font-weight: 700;
+        color: var(--gold-light);
+        line-height: 1;
+        margin-bottom: 6px;
+    }
+    .stat-number sup { font-size: 18px; font-weight: 400; }
+    .stat-text {
+        font-size: 12px;
+        color: rgba(255,255,255,.5);
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    /* ── INTRO ──────────────────────────────────────────── */
+    .intro-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 80px;
+        align-items: center;
+    }
+    @media (max-width: 840px) {
+        .intro-layout { grid-template-columns: 1fr; gap: 48px; }
+    }
+    .intro-img-wrap {
+        position: relative;
+    }
+    .intro-img {
+        width: 100%;
+        aspect-ratio: 4/5;
+        object-fit: cover;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+    }
+    .intro-img-badge {
+        position: absolute;
+        bottom: 28px;
+        right: -24px;
+        background: var(--white);
+        border-radius: var(--radius);
+        padding: 16px 20px;
+        box-shadow: var(--shadow);
+        text-align: center;
+        min-width: 130px;
+    }
+    .intro-img-badge-number {
+        font-family: var(--font-display);
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--navy);
+        line-height: 1;
+    }
+    .intro-img-badge-label {
+        font-size: 11px;
+        color: var(--text-muted);
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        margin-top: 4px;
+    }
+    .intro-img-badge-line {
+        width: 24px;
+        height: 2px;
+        background: var(--gold);
+        margin: 6px auto 0;
+        border-radius: 1px;
+    }
+    @media (max-width: 840px) { .intro-img-badge { right: 16px; } }
+
+    /* ── SERVICE CARDS ───────────────────────────────────── */
+    .services-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-top: 56px;
+    }
+    @media (max-width: 860px) { .services-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .services-grid { grid-template-columns: 1fr; } }
+    .service-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 36px 28px;
+        border: 1px solid rgba(184,148,31,.1);
+        transition: transform .25s, box-shadow .25s, border-color .25s;
+        position: relative;
+        overflow: hidden;
+    }
+    .service-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--gold), var(--gold-light));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform .3s;
+    }
+    .service-card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-lg);
+        border-color: rgba(184,148,31,.25);
+    }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-icon {
+        width: 56px; height: 56px;
+        background: linear-gradient(135deg, rgba(184,148,31,.12), rgba(212,175,55,.2));
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        color: var(--gold);
+        margin-bottom: 20px;
+    }
+    .service-title {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--navy);
+        margin-bottom: 10px;
+    }
+    .service-desc {
+        font-size: 14px;
+        color: var(--text-muted);
+        line-height: 1.7;
+    }
+
+    /* ── GALLERY SECTION (NEW) ────────────────────────────── */
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-top: 56px;
+    }
+    @media (max-width: 860px) { .gallery-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .gallery-grid { grid-template-columns: 1fr; } }
+    .gallery-item {
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: transform .3s, box-shadow .3s;
+        position: relative;
+        cursor: pointer;
+        background: var(--ivory-dark); /* fallback background */
+    }
+    .gallery-item:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+    .gallery-image {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        transition: transform .5s;
+    }
+    .gallery-item:hover .gallery-image {
+        transform: scale(1.05);
+    }
+    .gallery-caption {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(13,31,53,.9), transparent);
+        color: white;
+        padding: 20px 16px 12px;
+        font-size: 14px;
+        font-weight: 600;
+        transform: translateY(100%);
+        transition: transform .3s;
+        text-align: center;
+    }
+    .gallery-item:hover .gallery-caption {
+        transform: translateY(0);
+    }
+
+    /* ── EVENTS PREVIEW ────────────────────────────────── */
+    .events-section {
+        background: var(--ivory-dark);
+        position: relative;
+        overflow: hidden;
+    }
+    .events-section::before {
+        content: '';
+        position: absolute;
+        top: -80px; right: -80px;
+        width: 320px; height: 320px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(184,148,31,.08) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .events-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 48px;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+    }
+    @media (max-width: 860px) { .events-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .events-grid { grid-template-columns: 1fr; } }
+    .event-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        border: 1px solid rgba(184,148,31,.08);
+        box-shadow: 0 2px 12px rgba(13,31,53,.06);
+        transition: transform .25s, box-shadow .25s;
+    }
+    .event-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .event-img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        color: rgba(184,148,31,.4);
+        position: relative;
+    }
+    .event-date-chip {
+        position: absolute;
+        top: 16px; left: 16px;
+        background: var(--gold);
+        color: var(--navy);
+        border-radius: 8px;
+        padding: 8px 12px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 12px;
+        line-height: 1.1;
+        min-width: 48px;
+    }
+    .event-date-chip .day { font-size: 22px; display: block; }
+    .event-body { padding: 20px 24px 24px; }
+    .event-category {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 8px;
+    }
+    .event-title {
+        font-family: var(--font-display);
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--navy);
+        margin-bottom: 8px;
+        line-height: 1.3;
+    }
+    .event-meta {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 12px;
+    }
+    .event-meta span { display: flex; align-items: center; gap: 5px; }
+    .event-meta i { color: var(--gold); font-size: 10px; }
+
+    /* ── MASS SCHEDULE ────────────────────────────────── */
+    .mass-schedule {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+        margin-top: 56px;
+        align-items: start;
+    }
+    @media (max-width: 768px) { .mass-schedule { grid-template-columns: 1fr; } }
+    .schedule-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .schedule-table th {
+        background: var(--navy);
+        color: var(--gold-light);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        padding: 14px 20px;
+        text-align: left;
+    }
+    .schedule-table th:first-child { border-radius: 10px 0 0 0; }
+    .schedule-table th:last-child { border-radius: 0 10px 0 0; }
+    .schedule-table td {
+        padding: 14px 20px;
+        font-size: 14px;
+        color: var(--text);
+        border-bottom: 1px solid rgba(0,0,0,.05);
+        background: var(--white);
+    }
+    .schedule-table tr:last-child td { border-bottom: none; }
+    .schedule-table tr:last-child td:first-child { border-radius: 0 0 0 10px; }
+    .schedule-table tr:last-child td:last-child { border-radius: 0 0 10px 0; }
+    .schedule-table tr:hover td { background: rgba(184,148,31,.04); }
+    .schedule-lang {
+        display: inline-block;
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-weight: 600;
+        letter-spacing: .05em;
+    }
+    .lang-sw { background: rgba(42,157,143,.12); color: #2a9d8f; }
+    .lang-en { background: rgba(15,43,61,.1); color: var(--navy); }
+
+    /* ── CTA ────────────────────────────────────────────── */
+    .cta-section {
+        background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, var(--navy-light) 100%);
+        padding: 96px 0;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    /* Add background image on the section, not pseudo-element */
+    .cta-section {
+        background-image: url('{% static "images/event.jpg" %}');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed; /* optional parallax */
+    }
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url("{% static 'images/event.jpg' %}") center/cover no-repeat;
+         background: rgba(13,31,53, 0.75); /* dark overlay for text contrast */
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .cta-title, .cta-desc, .cta-actions {
+    position: relative;
+    z-index: 2;
+}
+
+    .cta-title {
+        font-family: var(--font-display);
+        font-size: clamp(28px, 4vw, 44px);
+        font-weight: 700;
+        color: var(--white);
+        line-height: 1.18;
+        margin-bottom: 16px;
+        position: relative;
+        z-index: 1;
+    }
+    .cta-title em { color: var(--gold-light); font-style: italic; }
+    .cta-desc {
+        font-size: 16px;
+        color: rgba(255,255,255,.65);
+        max-width: 480px;
+        margin: 0 auto 36px;
+        position: relative;
+        z-index: 1;
+    }
+    .cta-actions {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        flex-wrap: wrap;
+        position: relative;
+        z-index: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO ═══════════════════════════════════════════════════════════ -->
+<section class="hero" aria-label="Hero">
+    <div class="hero-cross">✝</div>
+    <div class="container">
+        <div class="hero-inner">
+            <div class="hero-eyebrow">
+                <span>{% trans "Dayosisi Katoliki ya Bagamoyo" %}</span>
+            </div>
+            <h1 class="hero-title">
+                {% trans "Karibu katika" %}<br>
+                <em>{% trans "Parokia ya Epifania" %}</em>
+            </h1>
+            <p class="hero-subtitle">
+                {% trans "Jumuiya ya imani, matumaini na upendo — rooted in God, serving each other in Bagamoyo and beyond." %}
+            </p>
+            <div class="hero-actions">
+                <a href="{% url 'public:events' %}" class="btn-gold">
+                    <i class="fas fa-calendar-alt"></i>
+                    {% trans "Upcoming Events" %}
+                </a>
+                <a href="{% url 'public:about' %}" class="btn-outline">
+                    {% trans "Our Story" %}
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mass times bar -->
+    <div class="hero-mass-bar">
+        <div class="container">
+            <div class="hero-mass-inner">
+                <div class="hero-mass-label"><i class="fas fa-church" style="margin-right:5px;"></i>{% trans "Mass Times" %}</div>
+                <div class="hero-mass-times">
+                    <div class="hero-mass-time">
+                        <i class="fas fa-moon"></i>
+                        <span>{% trans "Weekdays" %} — 6:30 AM</span>
+                    </div>
+                    <div class="hero-mass-sep"></div>
+                    <div class="hero-mass-time">
+                        <i class="fas fa-sun"></i>
+                        <span>{% trans "Sunday (Kiswahili)" %} — 8:00 AM</span>
+                    </div>
+                    <div class="hero-mass-sep"></div>
+                    <div class="hero-mass-time">
+                        <i class="fas fa-sun"></i>
+                        <span>{% trans "Sunday (English)" %} — 10:30 AM</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ STATS ══════════════════════════════════════════════════════════ -->
+<div class="stats-strip">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item reveal">
+                <div class="stat-number">12<sup>+</sup></div>
+                <div class="stat-text">{% trans "Zones (Kanda)" %}</div>
+            </div>
+            <div class="stat-item reveal reveal-delay-1">
+                <div class="stat-number">48<sup>+</sup></div>
+                <div class="stat-text">{% trans "Communities (Jumuiya)" %}</div>
+            </div>
+            <div class="stat-item reveal reveal-delay-2">
+                <div class="stat-number">5K<sup>+</sup></div>
+                <div class="stat-text">{% trans "Registered Members" %}</div>
+            </div>
+            <div class="stat-item reveal reveal-delay-3">
+                <div class="stat-number">{{ parish_age|default:"30" }}<sup>+</sup></div>
+                <div class="stat-text">{% trans "Years of Service" %}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ INTRO ══════════════════════════════════════════════════════════ -->
+<section class="section bg-ivory">
+    <div class="container">
+        <div class="intro-layout">
+            <div class="intro-img-wrap reveal">
+                <img
+                    src="{% static 'images/interior.jpg' %}"
+                    alt="{% trans "Church interior" %}"
+                    class="intro-img"
+                    onerror="this.src='https://placehold.co/600x400?text=Image+Not+Found'"
+                >
+                <div class="intro-img-badge">
+                    <div class="intro-img-badge-number">{{ parish_age|default:"30" }}</div>
+                    <div class="intro-img-badge-label">{% trans "Years of<br>Community" %}</div>
+                    <div class="intro-img-badge-line"></div>
+                </div>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <span class="section-eyebrow">{% trans "Who We Are" %}</span>
+                <h2 class="section-heading">
+                    {% trans "Faith that" %} <em>{% trans "unites" %}</em><br>{% trans "a community" %}
+                </h2>
+                <div class="divider-gold"></div>
+                <p class="section-body" style="margin-bottom:20px;">
+                    {% trans "Parokia ya Epifania is part of the Catholic Diocese of Bagamoyo, Tanzania. We are a vibrant community of believers spread across multiple zones, communities and households — all journeying together in prayer, service and sacramental life." %}
+                </p>
+                <p class="section-body" style="margin-bottom:36px;">
+                    {% trans "From the shores of the Indian Ocean to the inland villages, our parishes doors are open to all who seek God, community and the peace of Christ." %}
+                </p>
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <a href="{% url 'public:about' %}" class="btn-navy">
+                        {% trans "Learn Our Story" %}
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <a href="{% url 'public:contact' %}" class="btn-gold">
+                        {% trans "Get in Touch" %}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ SERVICES ═══════════════════════════════════════════════════════ -->
+<section class="section bg-ivory-dark">
+    <div class="container">
+        <div class="text-center reveal">
+            <span class="section-eyebrow">{% trans "Parish Life" %}</span>
+            <h2 class="section-heading">{% trans "How we <em>serve</em> together" %}</h2>
+            <div class="divider-gold divider-center"></div>
+            <p class="section-body" style="margin:0 auto;">
+                {% trans "From worship to welfare, from sacraments to social support — the parish is at the heart of your journey." %}
+            </p>
+        </div>
+        <div class="services-grid">
+            <div class="service-card reveal">
+                <div class="service-icon"><i class="fas fa-church"></i></div>
+                <div class="service-title">{% trans "Holy Mass" %}</div>
+                <p class="service-desc">{% trans "Celebrate the Eucharist daily. Masses offered in Kiswahili and English throughout the week." %}</p>
+            </div>
+            <div class="service-card reveal reveal-delay-1">
+                <div class="service-icon"><i class="fas fa-droplet"></i></div>
+                <div class="service-title">{% trans "Sacraments" %}</div>
+                <p class="service-desc">{% trans "Baptism, First Communion, Confirmation, Marriage, and Confession administered with care and reverence." %}</p>
+            </div>
+            <div class="service-card reveal reveal-delay-2">
+                <div class="service-icon"><i class="fas fa-users"></i></div>
+                <div class="service-title">{% trans "Small Communities" %}</div>
+                <p class="service-desc">{% trans "Jumuiya ndogo ndogo gather weekly for prayer, scripture sharing and mutual support across 48+ communities." %}</p>
+            </div>
+            <div class="service-card reveal reveal-delay-1">
+                <div class="service-icon"><i class="fas fa-hands-helping"></i></div>
+                <div class="service-title">{% trans "Charitable Works" %}</div>
+                <p class="service-desc">{% trans "Caritas programs, widow and orphan support, hospital visits and community development initiatives." %}</p>
+            </div>
+            <div class="service-card reveal reveal-delay-2">
+                <div class="service-icon"><i class="fas fa-music"></i></div>
+                <div class="service-title">{% trans "Choirs & Youth" %}</div>
+                <p class="service-desc">{% trans "Multiple choirs for all ages and languages. Youth ministry programs guiding the next generation of faithful." %}</p>
+            </div>
+            <div class="service-card reveal reveal-delay-3">
+                <div class="service-icon"><i class="fas fa-book-open"></i></div>
+                <div class="service-title">{% trans "Faith Formation" %}</div>
+                <p class="service-desc">{% trans "Catechesis, RCIA, Bible study groups, and retreat programs for adults and children throughout the year." %}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ NEW: PARISH GALLERY (IMAGES NOT FROM DB) ══════════════════════ -->
+<section class="section bg-ivory">
+    <div class="container">
+        <div class="text-center reveal">
+            <span class="section-eyebrow">{% trans "Moments of Faith" %}</span>
+            <h2 class="section-heading">{% trans "Our Parish in <em>Photos</em>" %}</h2>
+            <div class="divider-gold divider-center"></div>
+            <p class="section-body" style="margin:0 auto;">
+                {% trans "A glimpse into our liturgical celebrations, community gatherings, and daily life of faith." %}
+            </p>
+        </div>
+        <div class="gallery-grid">
+            <!-- Gallery item 1 -->
+            <div class="gallery-item reveal">
+                <img src="{% static 'images/mkutano wa kanisa.jpeg' %}" alt="Church congregation" class="gallery-image">
+                <div class="gallery-caption">{% trans "Sunday Mass Celebration" %}</div>
+            </div>
+            <!-- Gallery item 2 -->
+            <div class="gallery-item reveal reveal-delay-1">
+                <img src="{% static 'images/kwaya.jpg' %}" alt="Choir singing" class="gallery-image">
+                <div class="gallery-caption">{% trans "Parish Choir" %}</div>
+            </div>
+            <!-- Gallery item 3 -->
+            <div class="gallery-item reveal reveal-delay-2">
+                <img src="{% static 'images/kubatizwa.jpg' %}" alt="Baptism ceremony" class="gallery-image">
+                <div class="gallery-caption">{% trans "Holy Baptism" %}</div>
+            </div>
+            <!-- Gallery item 4 -->
+            <div class="gallery-item reveal">
+                <img src="{% static 'images/youth group.jpg' %}" alt="Youth group" class="gallery-image">
+                <div class="gallery-caption">{% trans "Youth Ministry" %}</div>
+            </div>
+            <!-- Gallery item 5 -->
+            <div class="gallery-item reveal reveal-delay-1">
+                <img src="{% static 'images/charity work.jpg' %}" alt="Charity work" class="gallery-image">
+                <div class="gallery-caption">{% trans "Caritas Outreach" %}</div>
+            </div>
+            <!-- Gallery item 6 -->
+            <div class="gallery-item reveal reveal-delay-2">
+                <img src="{% static 'images/procession1.jpg' %}" alt="Children's procession" class="gallery-image">
+                <div class="gallery-caption">{% trans "Children's Procession" %}</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ EVENTS PREVIEW ══════════════════════════════════════════════ -->
+<section class="section events-section">
+    <div class="container">
+        <div class="events-header reveal">
+            <div>
+                <span class="section-eyebrow">{% trans "What's On" %}</span>
+                <h2 class="section-heading">{% trans "Upcoming <em>Events</em>" %}</h2>
+            </div>
+            <a href="{% url 'public:events' %}" class="btn-navy">
+                {% trans "See All Events" %}
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        {% if upcoming_events %}
+        <div class="events-grid">
+            {% for event in upcoming_events|slice:":3" %}
+            <div class="event-card reveal reveal-delay-{{ forloop.counter }}">
+                <div class="event-img">
+                    <i class="fas fa-calendar-star"></i>
+                    <div class="event-date-chip">
+                        <span class="day">{{ event.date|date:"d" }}</span>
+                        {{ event.date|date:"M" }}
+                    </div>
+                </div>
+                <div class="event-body">
+                    <div class="event-category">{% trans "Parish Event" %}</div>
+                    <div class="event-title">{{ event.name }}</div>
+                    <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">{{ event.description|truncatewords:18 }}</p>
+                    <div class="event-meta">
+                        <span><i class="fas fa-clock"></i> {{ event.start_time|time:"H:i" }}</span>
+                        <span><i class="fas fa-map-marker-alt"></i> {{ event.location|default:_("Parish Grounds") }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Placeholder cards when no data -->
+        <div class="events-grid">
+            <div class="event-card reveal">
+                <div class="event-img">
+                    <i class="fas fa-calendar-star"></i>
+                    <div class="event-date-chip">
+                        <span class="day">15</span>
+                        {% trans "Jun" %}
+                    </div>
+                </div>
+                <div class="event-body">
+                    <div class="event-category">{% trans "Parish Event" %}</div>
+                    <div class="event-title">{% trans "Misa ya Jumapili" %}</div>
+                    <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">{% trans "Join us for Sunday Mass in Kiswahili and English." %}</p>
+                    <div class="event-meta">
+                        <span><i class="fas fa-clock"></i> 8:00 AM</span>
+                        <span><i class="fas fa-map-marker-alt"></i> {% trans "Parish Grounds" %}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="event-card reveal reveal-delay-1">
+                <div class="event-img">
+                    <i class="fas fa-calendar-star"></i>
+                    <div class="event-date-chip">
+                        <span class="day">20</span>
+                        {% trans "Jun" %}
+                    </div>
+                </div>
+                <div class="event-body">
+                    <div class="event-category">{% trans "Community" %}</div>
+                    <div class="event-title">{% trans "Mkutano wa Jumuiya" %}</div>
+                    <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">{% trans "Small Christian Communities meeting and fellowship." %}</p>
+                    <div class="event-meta">
+                        <span><i class="fas fa-clock"></i> 4:00 PM</span>
+                        <span><i class="fas fa-map-marker-alt"></i> {% trans "Community Hall" %}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="event-card reveal reveal-delay-2">
+                <div class="event-img">
+                    <i class="fas fa-calendar-star"></i>
+                    <div class="event-date-chip">
+                        <span class="day">28</span>
+                        {% trans "Jun" %}
+                    </div>
+                </div>
+                <div class="event-body">
+                    <div class="event-category">{% trans "Devotion" %}</div>
+                    <div class="event-title">{% trans "Msalaba wa Ijumaa" %}</div>
+                    <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">{% trans "Stations of the Cross and evening prayers." %}</p>
+                    <div class="event-meta">
+                        <span><i class="fas fa-clock"></i> 5:30 PM</span>
+                        <span><i class="fas fa-map-marker-alt"></i> {% trans "Church" %}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ═══ MASS SCHEDULE ════════════════════════════════════════════════ -->
+<section class="section bg-ivory">
+    <div class="container">
+        <div class="text-center reveal" style="margin-bottom:0;">
+            <span class="section-eyebrow">{% trans "Worship with Us" %}</span>
+            <h2 class="section-heading">{% trans "Mass <em>Schedule</em>" %}</h2>
+            <div class="divider-gold divider-center"></div>
+        </div>
+        <div class="mass-schedule">
+            <div class="reveal">
+                <table class="schedule-table" style="border-radius:10px; overflow:hidden; box-shadow:var(--shadow);">
+                    <thead>
+                        <tr>
+                            <th style="width:40%;">{% trans "Day" %}</th>
+                            <th>{% trans "Time" %}</th>
+                            <th>{% trans "Language" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>{% trans "Monday – Friday" %}</td>
+                            <td><strong>6:30 AM</strong></td>
+                            <td><span class="schedule-lang lang-sw">Kiswahili</span></td>
+                        </tr>
+                        <tr>
+                            <td>{% trans "Saturday" %}</td>
+                            <td><strong>6:30 AM</strong></td>
+                            <td><span class="schedule-lang lang-sw">Kiswahili</span></td>
+                        </tr>
+                        <tr>
+                            <td>{% trans "Sunday" %}</td>
+                            <td><strong>8:00 AM</strong></td>
+                            <td><span class="schedule-lang lang-sw">Kiswahili</span></td>
+                        </tr>
+                        <tr>
+                            <td>{% trans "Sunday" %}</td>
+                            <td><strong>10:30 AM</strong></td>
+                            <td><span class="schedule-lang lang-en">English</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <div class="card-premium" style="padding:36px;">
+                    <span class="section-eyebrow">{% trans "Confession" %}</span>
+                    <h3 style="font-family:var(--font-display); font-size:22px; color:var(--navy); margin:8px 0 16px;">
+                        {% trans "Sacrament of Reconciliation" %}
+                    </h3>
+                    <div class="divider-gold"></div>
+                    <p style="font-size:14px; color:var(--text-muted); line-height:1.75; margin-bottom:20px;">
+                        {% trans "Confessions are heard on Saturdays 4:00–6:00 PM and before Sunday Masses. Speak with the parish priest for a private appointment at any time." %}
+                    </p>
+                    <div style="background:rgba(184,148,31,.06); border-radius:10px; padding:16px 20px; border-left:3px solid var(--gold);">
+                        <p style="font-size:13px; color:var(--navy); font-style:italic; margin:0; font-family:var(--font-elegant); font-size:16px; font-weight:300;">
+                            "{% trans "God's mercy is without limit. Come as you are." %}"
+                        </p>
+                    </div>
+                    <a href="{% url 'public:contact' %}" class="btn-gold" style="margin-top:24px; font-size:12px;">
+                        <i class="fas fa-phone"></i> {% trans "Contact the Parish" %}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ CTA ═══════════════════════════════════════════════════════════ -->
+<section class="cta-section">
+    <div class="container">
+        <h2 class="cta-title reveal">
+            {% trans "Become part of our" %} <em>{% trans "community" %}</em>
+        </h2>
+        <p class="cta-desc reveal reveal-delay-1">
+            {% trans "Whether you are a lifelong Catholic or seeking for the first time — there is a place for you in Epifania Parish." %}
+        </p>
+        <div class="cta-actions reveal reveal-delay-2">
+            <a href="{% url 'public:contact' %}" class="btn-gold">
+                <i class="fas fa-envelope"></i>
+                {% trans "Contact Us Today" %}
+            </a>
+            <a href="{% url 'public:events' %}" class="btn-outline">
+                {% trans "View Events" %}
+                <i class="fas fa-calendar"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

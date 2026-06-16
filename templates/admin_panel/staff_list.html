@@ -1,0 +1,538 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Staff Management - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s;
+        text-align: center;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .filter-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
+    .main-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+    }
+    .required-field::after { content: ' *'; color: red; }
+    .is-invalid { border-color: #dc3545 !important; }
+    .invalid-feedback { display: block; width: 100%; margin-top: 0.25rem; font-size: 0.875em; color: #dc3545; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-users me-2"></i>Staff Management</h1>
+                <p class="mb-0">Manage parish employees and their user accounts</p>
+            </div>
+            <div>
+                <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                    <i class="fas fa-user-tie me-2"></i>Total Staff: {{ total_staff }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value">{{ total_staff }}</div><div class="stat-label">Total Staff</div></div>
+        <div class="stat-card"><div class="stat-value">TZS {{ total_salary|floatformat:0 }}</div><div class="stat-label">Monthly Salary</div></div>
+        {% for key, data in position_stats.items %}
+        <div class="stat-card"><div class="stat-value">{{ data.count }}</div><div class="stat-label">{{ data.label }}</div></div>
+        {% endfor %}
+    </div>
+
+    <div class="filter-card">
+        <form method="get" id="filterForm" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search by name, username, phone..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-3">
+                <select name="position" class="form-control">
+                    <option value="">All Positions</option>
+                    {% for value, label in position_choices %}
+                    <option value="{{ value }}" {% if selected_position == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-search me-1"></i> Filter</button>
+                <a href="{% url 'accounts:staff_list' %}" class="btn btn-secondary"><i class="fas fa-redo me-1"></i> Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="main-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5><i class="fas fa-list me-2"></i>All Staff</h5>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addStaffModal">
+                <i class="fas fa-plus me-1"></i> Add Staff
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table id="staffTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Username</th>
+                        <th>Position</th>
+                        <th>Start Date</th>
+                        <th>Salary (TZS)</th>
+                        <th>Phone</th>
+                        <th>Active</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in staff %}
+                    <tr id="staff-row-{{ s.id }}">
+                        <td>
+                            <strong>{{ s.user.first_name }} {{ s.user.last_name }} {{ s.middle_name|default:'' }}</strong><br>
+                            <small class="text-muted">{{ s.notes|truncatechars:30 }}</small>
+                        </td>
+                        <td>{{ s.user.username }}</td>
+                        <td><span class="badge bg-info">{{ s.get_position_display }}</span></td>
+                        <td>{{ s.start_date|date:"Y-m-d" }}</td>
+                        <td>{{ s.salary|floatformat:0 }}</td>
+                        <td>{{ s.phone|default:'—' }}</td>
+                        <td>
+                            {% if s.user.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group"> 
+                                <a href="{% url 'accounts:staff_detail' s.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <button class="btn btn-sm btn-outline-warning edit-staff"
+                                        data-id="{{ s.user.id }}"
+                                        data-staff-id="{{ s.id }}"
+                                        data-username="{{ s.user.username }}"
+                                        data-firstname="{{ s.user.first_name }}"
+                                        data-lastname="{{ s.user.last_name }}"
+                                        data-middlename="{{ s.middle_name|default:'' }}"
+                                        data-email="{{ s.user.email }}"
+                                        data-user-type="{{ s.user.user_type }}"
+                                        data-is-active="{{ s.user.is_active|yesno:'true,false' }}"
+                                        data-position="{{ s.position }}"
+                                        data-start="{{ s.start_date|date:'Y-m-d' }}"
+                                        data-salary="{{ s.salary }}"
+                                        data-phone="{{ s.phone|default:'' }}"
+                                        data-notes="{{ s.notes|default:'' }}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger delete-staff" data-id="{{ s.user.id }}" data-name="{{ s.user.get_full_name }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addStaffModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Add New Staff Member</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addStaffForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create">
+                <div class="modal-body">
+                    <!-- ========== ACCOUNT INFORMATION ========== -->
+                    <div class="border rounded p-3 mb-4 bg-light">
+                        <h6 class="mb-3 text-primary"><i class="fas fa-user-circle me-2"></i>Account Information</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Username</label>
+                                <input type="text" name="username" class="form-control" placeholder="e.g., john_doe" required>
+                                <small class="text-muted">Unique login identifier.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Email</label>
+                                <input type="email" name="email" class="form-control" placeholder="john@example.com" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label required-field">First Name</label>
+                                <input type="text" name="first_name" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label required-field">Last Name</label>
+                                <input type="text" name="last_name" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Middle Name</label>
+                                <input type="text" name="middle_name" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required-field">User Type</label>
+                                <select name="user_type" class="form-select" required>
+                                    <option value="STAFF">Staff Member</option>
+                                    <option value="ADMIN">Administrator</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Password</label>
+                                <input type="password" name="password" class="form-control" placeholder="Leave blank for unusable password">
+                                <small class="text-muted">If empty, the user will not be able to log in until a password is set.</small>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input type="checkbox" name="is_active" class="form-check-input" id="add_is_active" checked>
+                                    <label class="form-check-label" for="add_is_active">Active Account (can log in)</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========== EMPLOYMENT DETAILS ========== -->
+                    <div class="border rounded p-3 mb-3">
+                        <h6 class="mb-3 text-success"><i class="fas fa-briefcase me-2"></i>Employment Details</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Position</label>
+                                <select name="position" class="form-select" required>
+                                    {% for value, label in position_choices %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Start Date</label>
+                                <input type="date" name="start_date" class="form-control" value="{% now 'Y-m-d' %}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Salary (TZS)</label>
+                                <input type="number" name="salary" class="form-control" step="1000" min="0" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" name="phone" class="form-control" placeholder="e.g., 0712345678">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Contract File (PDF/DOC)</label>
+                                <input type="file" name="contract_file" class="form-control" accept=".pdf,.doc,.docx">
+                                <small class="text-muted">Upload employment contract or letter.</small>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Notes / Remarks</label>
+                                <textarea name="notes" class="form-control" rows="2" placeholder="Any additional information..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Save Staff</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editStaffModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Edit Staff Member</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editStaffForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="id" id="edit-id">
+                <div class="modal-body">
+                    <!-- ========== ACCOUNT INFORMATION ========== -->
+                    <div class="border rounded p-3 mb-4 bg-light">
+                        <h6 class="mb-3 text-primary"><i class="fas fa-user-circle me-2"></i>Account Information</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Username</label>
+                                <input type="text" name="username" id="edit-username" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Email</label>
+                                <input type="email" name="email" id="edit-email" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label required-field">First Name</label>
+                                <input type="text" name="first_name" id="edit-firstname" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label required-field">Last Name</label>
+                                <input type="text" name="last_name" id="edit-lastname" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Middle Name</label>
+                                <input type="text" name="middle_name" id="edit-middlename" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required-field">User Type</label>
+                                <select name="user_type" id="edit-user-type" class="form-select" required>
+                                    <option value="STAFF">Staff Member</option>
+                                    <option value="ADMIN">Administrator</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">New Password</label>
+                                <input type="password" name="password" class="form-control" placeholder="Leave blank to keep current">
+                                <small class="text-muted">Only enter if you want to change the password.</small>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input type="checkbox" name="is_active" id="edit-is-active" class="form-check-input">
+                                    <label class="form-check-label" for="edit-is-active">Active Account (can log in)</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========== EMPLOYMENT DETAILS ========== -->
+                    <div class="border rounded p-3 mb-3">
+                        <h6 class="mb-3 text-success"><i class="fas fa-briefcase me-2"></i>Employment Details</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Position</label>
+                                <select name="position" id="edit-position" class="form-select" required>
+                                    {% for value, label in position_choices %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Start Date</label>
+                                <input type="date" name="start_date" id="edit-start" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Salary (TZS)</label>
+                                <input type="number" name="salary" id="edit-salary" class="form-control" step="1000" min="0" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" name="phone" id="edit-phone" class="form-control">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Contract File (PDF/DOC)</label>
+                                <input type="file" name="contract_file" class="form-control" accept=".pdf,.doc,.docx">
+                                <small class="text-muted">Leave empty to keep the current file.</small>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Notes / Remarks</label>
+                                <textarea name="notes" id="edit-notes" class="form-control" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning"><i class="fas fa-save me-1"></i>Update Staff</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteStaffModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5><i class="fas fa-exclamation-triangle"></i> Confirm Delete</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body"><p>Delete staff member <strong id="delete-staff-name"></strong>? This will also remove their user account. This action cannot be undone.</p></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay"><div class="loading-spinner"></div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#staffTable').DataTable({ order: [[3, 'desc']], pageLength: 25, responsive: true });
+
+    const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+
+    function showNotification(msg, type='success') {
+        Swal.fire({ icon: type, title: type==='success'?'Success':'Error', text: msg, toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true });
+    }
+
+    function clearErrors(form) {
+        $(form).find('.is-invalid').removeClass('is-invalid');
+        $(form).find('.invalid-feedback').remove();
+        $(form).closest('.modal-body').find('.alert-general-error').remove();
+    }
+
+    function displayErrors(form, errors) {
+        clearErrors(form);
+        let hasGeneral = false;
+        if (errors.__all__ && errors.__all__.length) {
+            hasGeneral = true;
+            const errorHtml = `<div class="alert alert-danger alert-dismissible fade show alert-general-error">${errors.__all__.join('<br>')}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+            $(form).closest('.modal-body').prepend(errorHtml);
+            $(form).closest('.modal-body').animate({ scrollTop: 0 }, 200);
+        }
+        $.each(errors, function(field, msgs) {
+            if (field === '__all__') return;
+            let input = $(form).find(`[name="${field}"]`);
+            if (input.length) {
+                input.addClass('is-invalid');
+                input.after(`<div class="invalid-feedback d-block">${msgs.join('<br>')}</div>`);
+                if (!hasGeneral && $(form).find('.is-invalid').length === 1) {
+                    const modalBody = input.closest('.modal-body');
+                    modalBody.animate({ scrollTop: input.offset().top - modalBody.offset().top + modalBody.scrollTop() - 20 }, 200);
+                    input.focus();
+                }
+            }
+        });
+    }
+
+    // CREATE
+    $('#addStaffForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        $.ajax({
+            url: "{% url 'accounts:staff_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: new FormData(this),
+            processData: false,
+            contentType: false,
+            success: function(data) {
+                if (data.success) {
+                    $('#addStaffModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) displayErrors('#addStaffForm', data.errors);
+                    else showNotification(data.message || 'Error', 'error');
+                    $btn.prop('disabled', false).html('Save');
+                }
+            },
+            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Save'); }
+        });
+    });
+
+    // EDIT: populate modal
+    $(document).on('click', '.edit-staff', function() {
+        $('#edit-id').val($(this).data('id'));
+        $('#edit-username').val($(this).data('username'));
+        $('#edit-firstname').val($(this).data('firstname'));
+        $('#edit-lastname').val($(this).data('lastname'));
+        $('#edit-middlename').val($(this).data('middlename'));
+        $('#edit-email').val($(this).data('email'));
+        $('#edit-user-type').val($(this).data('user-type'));
+        $('#edit-is-active').prop('checked', $(this).data('is-active') === true);
+        $('#edit-position').val($(this).data('position'));
+        $('#edit-start').val($(this).data('start'));
+        $('#edit-salary').val($(this).data('salary'));
+        $('#edit-phone').val($(this).data('phone'));
+        $('#edit-notes').val($(this).data('notes'));
+        clearErrors('#editStaffForm');
+        $('#editStaffModal').modal('show');
+    });
+
+    $('#editStaffForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Updating...');
+        $.ajax({
+            url: "{% url 'accounts:staff_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: new FormData(this),
+            processData: false,
+            contentType: false,
+            success: function(data) {
+                if (data.success) {
+                    $('#editStaffModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) displayErrors('#editStaffForm', data.errors);
+                    else showNotification(data.message || 'Error', 'error');
+                    $btn.prop('disabled', false).html('Update');
+                }
+            },
+            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Update'); }
+        });
+    });
+
+    // DELETE
+    let deleteId = null;
+    $(document).on('click', '.delete-staff', function() {
+        deleteId = $(this).data('id');
+        $('#delete-staff-name').text($(this).data('name'));
+        $('#deleteStaffModal').modal('show');
+    });
+    $('#confirmDeleteBtn').on('click', function() {
+        if (!deleteId) return;
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Deleting...');
+        $.ajax({
+            url: "{% url 'accounts:staff_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: { action: 'delete', id: deleteId },
+            success: function(data) {
+                if (data.success) {
+                    $('#deleteStaffModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showNotification(data.message || 'Error', 'error');
+                    $btn.prop('disabled', false).html('Delete');
+                }
+            },
+            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Delete'); }
+        });
+    });
+});
+</script>
+{% endblock %}

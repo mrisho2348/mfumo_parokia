@@ -1,0 +1,556 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Asset Items - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .filter-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
+    .main-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+    }
+    /* Badge colors for conditions */
+    .badge-in_use { background-color: #28a745; }
+    .badge-not_in_use { background-color: #6c757d; }
+    .badge-broken { background-color: #dc3545; }
+    .badge-needs_repair { background-color: #ffc107; color: #000; }
+    .required-field::after { content: ' *'; color: red; }
+    .is-invalid { border-color: #dc3545 !important; }
+    .invalid-feedback { display: block; width: 100%; margin-top: 0.25rem; font-size: 0.875em; color: #dc3545; }
+
+    /* Select2 Customization */
+    .select2-container--default .select2-selection--single {
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+        height: 42px;
+        padding: 0.3rem 1rem;
+    }
+    .select2-container--default .select2-selection--single:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102,126,234,0.25);
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-boxes me-2"></i>Asset Items</h1>
+                <p class="mb-0">Manage all parish asset items and equipment</p>
+            </div>
+            <div>
+                <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                    <i class="fas fa-list me-2"></i>Total Items: {{ total_items }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon text-success"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-value">{{ in_use_count }}</div>
+            <div class="stat-label">In Use</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-secondary"><i class="fas fa-times-circle"></i></div>
+            <div class="stat-value">{{ not_in_use_count }}</div>
+            <div class="stat-label">Not in Use</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-danger"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="stat-value">{{ broken_count }}</div>
+            <div class="stat-label">Broken</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-warning"><i class="fas fa-tools"></i></div>
+            <div class="stat-value">{{ needs_repair_count }}</div>
+            <div class="stat-label">Needs Repair</div>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <form method="get" id="filterForm" class="row g-3">
+            <div class="col-md-3">
+                <input type="text" name="search" class="form-control" placeholder="Search by name, location..." value="{{ request.GET.search|default:'' }}">
+            </div>
+            <div class="col-md-3">
+                <select name="category" id="filterCategory" class="form-control select2-filter">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if request.GET.category|stringformat:"s" == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="condition" class="form-control">
+                    <option value="">All Conditions</option>
+                    {% for value, label in condition_choices %}
+                    <option value="{{ value }}" {% if request.GET.condition == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="fas fa-search me-1"></i> Filter
+                </button>
+                <a href="{% url 'accounts:asset_item_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-redo me-1"></i> Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Items Table -->
+    <div class="main-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5><i class="fas fa-list me-2"></i>All Items</h5>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addItemModal">
+                <i class="fas fa-plus me-1"></i> New Item
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table id="itemTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Item Name</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Condition</th>
+                        <th>Location</th>
+                        <th>Entry Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr id="item-row-{{ item.id }}">
+                        <td><strong>{{ item.name }}</strong></td>
+                        <td><span class="badge bg-primary">{{ item.category.name }}</span></td>
+                        <td><span class="badge bg-light text-dark">{{ item.quantity }}</span></td>
+                        <td>
+                            <span class="badge badge-{{ item.condition|lower }}">
+                                {{ item.get_condition_display }}
+                            </span>
+                        </td>
+                        <td>{{ item.location|default:'—' }}</td>
+                        <td>{{ item.entry_date|date:"Y-m-d" }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button class="btn btn-sm btn-outline-warning edit-item" 
+                                    data-id="{{ item.id }}"
+                                    data-name="{{ item.name }}"
+                                    data-category="{{ item.category.id }}"
+                                    data-quantity="{{ item.quantity }}"
+                                    data-condition="{{ item.condition }}"
+                                    data-location="{{ item.location|default:'' }}"
+                                    data-remarks="{{ item.remarks|default:'' }}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger delete-item" 
+                                    data-id="{{ item.id }}" 
+                                    data-name="{{ item.name }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                   {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Item Modal -->
+<div class="modal fade" id="addItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5><i class="fas fa-plus-circle me-2"></i>Add New Asset Item</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addItemForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required-field">Item Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g., Wooden Bench" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Category</label>
+                        <select name="category" id="addCategory" class="form-control select2-category" required>
+                            <option value="">Select category...</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label required-field">Quantity</label>
+                                <input type="number" name="quantity" class="form-control" min="1" value="1" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label required-field">Condition</label>
+                                <select name="condition" class="form-control" required>
+                                    <option value="">Select condition...</option>
+                                    {% for value, label in condition_choices %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Location</label>
+                        <input type="text" name="location" class="form-control" placeholder="e.g., Main Church Hall">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Remarks</label>
+                        <textarea name="remarks" class="form-control" rows="3" placeholder="Any additional notes"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Item Modal -->
+<div class="modal fade" id="editItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5><i class="fas fa-edit me-2"></i>Edit Asset Item</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editItemForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="id" id="edit-id">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required-field">Item Name</label>
+                        <input type="text" name="name" id="edit-name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Category</label>
+                        <select name="category" id="editCategory" class="form-control select2-category" required>
+                            <option value="">Select category...</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label required-field">Quantity</label>
+                                <input type="number" name="quantity" id="edit-quantity" class="form-control" min="1" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label required-field">Condition</label>
+                                <select name="condition" id="edit-condition" class="form-control" required>
+                                    <option value="">Select condition...</option>
+                                    {% for value, label in condition_choices %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Location</label>
+                        <input type="text" name="location" id="edit-location" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Remarks</label>
+                        <textarea name="remarks" id="edit-remarks" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning">Update Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5><i class="fas fa-exclamation-triangle me-2"></i>Confirm Delete</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the asset item <strong id="delete-item-name"></strong>?</p>
+                <p class="text-danger"><i class="fas fa-info-circle me-2"></i>This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Item</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Initialize DataTable
+    $('#itemTable').DataTable({
+        order: [[5, 'desc']],
+        pageLength: 25,
+        responsive: true,
+        language: { search: "Search:", lengthMenu: "Show _MENU_ entries" }
+    });
+
+    // Initialize Select2 for filter (outside modal)
+    $('.select2-filter').select2({
+        width: '100%',
+        placeholder: 'Select category...',
+        allowClear: true
+    });
+
+    // Function to initialize Select2 inside modals with correct dropdownParent
+    function initModalSelect2(modalId) {
+        $(modalId + ' .select2-category').each(function() {
+            if (!$(this).data('select2')) {
+                $(this).select2({
+                    width: '100%',
+                    placeholder: 'Select category...',
+                    allowClear: true,
+                    dropdownParent: $(modalId)
+                });
+            }
+        });
+    }
+
+    // When modals are shown, initialize Select2
+    $('#addItemModal').on('shown.bs.modal', function() { 
+        initModalSelect2('#addItemModal'); 
+    });
+    $('#editItemModal').on('shown.bs.modal', function() { 
+        initModalSelect2('#editItemModal'); 
+    });
+
+    const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+
+    function showNotification(message, type = 'success') {
+        Swal.fire({
+            icon: type,
+            title: type === 'success' ? 'Success' : 'Error',
+            text: message,
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+        });
+    }
+
+    function clearErrors(form) {
+        $(form).find('.is-invalid').removeClass('is-invalid');
+        $(form).find('.invalid-feedback').remove();
+    }
+
+    function displayErrors(form, errors) {
+        clearErrors(form);
+        $.each(errors, function(field, messages) {
+            let input = $(form).find(`[name="${field}"]`);
+            if (input.length) {
+                input.addClass('is-invalid');
+                const feedbackDiv = $('<div class="invalid-feedback" style="display:block;"></div>');
+                feedbackDiv.html(messages.join('<br>'));
+                input.after(feedbackDiv);
+            }
+        });
+    }
+
+    // CREATE
+    $('#addItemForm').on('submit', function(e) {
+        e.preventDefault();
+        const $form = $(this);
+        const $btn = $form.find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        $.ajax({
+            url: "{% url 'accounts:asset_item_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $form.serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#addItemModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) {
+                        displayErrors('#addItemForm', data.errors);
+                    } else {
+                        showNotification(data.message || 'Error saving item', 'error');
+                    }
+                    $btn.prop('disabled', false).html('Save Item');
+                }
+            },
+            error: function() {
+                showNotification('Server error', 'error');
+                $btn.prop('disabled', false).html('Save Item');
+            }
+        });
+    });
+
+    // Edit: store data and show modal
+    let editData = null;
+    $(document).on('click', '.edit-item', function() {
+        editData = {
+            id: $(this).data('id'),
+            name: $(this).data('name'),
+            category: $(this).data('category'),
+            quantity: $(this).data('quantity'),
+            condition: $(this).data('condition'),
+            location: $(this).data('location'),
+            remarks: $(this).data('remarks')
+        };
+        clearErrors('#editItemForm');
+        $('#editItemModal').modal('show');
+    });
+
+    // Populate edit form after modal is fully shown (Select2 already initialized)
+    $('#editItemModal').on('shown.bs.modal', function() {
+        if (editData) {
+            $('#edit-id').val(editData.id);
+            $('#edit-name').val(editData.name);
+            // Set category value and trigger change so Select2 updates
+            $('#editCategory').val(editData.category).trigger('change');
+            $('#edit-quantity').val(editData.quantity);
+            $('#edit-condition').val(editData.condition);
+            $('#edit-location').val(editData.location);
+            $('#edit-remarks').val(editData.remarks);
+            editData = null;
+        }
+    });
+
+    // UPDATE
+    $('#editItemForm').on('submit', function(e) {
+        e.preventDefault();
+        const $form = $(this);
+        const $btn = $form.find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Updating...');
+        $.ajax({
+            url: "{% url 'accounts:asset_item_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $form.serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#editItemModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) {
+                        displayErrors('#editItemForm', data.errors);
+                    } else {
+                        showNotification(data.message || 'Error updating item', 'error');
+                    }
+                    $btn.prop('disabled', false).html('Update Item');
+                }
+            },
+            error: function() {
+                showNotification('Server error', 'error');
+                $btn.prop('disabled', false).html('Update Item');
+            }
+        });
+    });
+
+    // DELETE
+    let deleteId = null;
+    $(document).on('click', '.delete-item', function() {
+        deleteId = $(this).data('id');
+        const name = $(this).data('name');
+        $('#delete-item-name').text(name);
+        $('#deleteItemModal').modal('show');
+    });
+
+    $('#confirmDeleteBtn').on('click', function() {
+        if (!deleteId) return;
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Deleting...');
+        $.ajax({
+            url: "{% url 'accounts:asset_item_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: { action: 'delete', id: deleteId },
+            success: function(data) {
+                if (data.success) {
+                    $('#deleteItemModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showNotification(data.message || 'Error deleting item', 'error');
+                    $btn.prop('disabled', false).html('Delete Item');
+                }
+            },
+            error: function() {
+                showNotification('Server error', 'error');
+                $btn.prop('disabled', false).html('Delete Item');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

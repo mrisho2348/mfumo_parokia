@@ -1,0 +1,175 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+{% load  matrix_filters %}
+{% block title %}Member Contribution Matrix - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .filter-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
+    .result-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+        overflow-x: auto;
+    }
+    .matrix-table {
+        font-size: 0.85rem;
+        min-width: 600px;
+    }
+    .matrix-table thead th {
+        background: #f8f9fa;
+        position: sticky;
+        top: 0;
+    }
+    .total-row {
+        background-color: #f1f3f5;
+        font-weight: bold;
+    }
+    .select2-container--default .select2-selection--single {
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+        height: 42px;
+        padding: 0.3rem 1rem;
+    }
+    @media (max-width: 768px) {
+        .matrix-table {
+            font-size: 0.75rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header">
+        <h1><i class="fas fa-chart-matrix me-2"></i>Member Contribution Matrix</h1>
+        <p class="mb-0">View contributions by member, month, and community</p>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <form method="get" id="filterForm" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label required-field">Zone</label>
+                <select name="zone" id="zoneSelect" class="form-control select2-filter" required>
+                    <option value="">Select zone...</option>
+                    {% for zone in zones %}
+                    <option value="{{ zone.id }}" {% if selected_zone.id == zone.id %}selected{% endif %}>{{ zone.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Community (optional)</label>
+                <select name="community" id="communitySelect" class="form-control select2-filter">
+                    <option value="">All Communities in Zone</option>
+                    {% for community in communities %}
+                    <option value="{{ community.id }}" {% if selected_community.id == community.id %}selected{% endif %}>{{ community.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label required-field">Financial Year</label>
+                <select name="financial_year" class="form-control select2-filter" required>
+                    <option value="">Select year...</option>
+                    {% for fy in financial_years %}
+                    <option value="{{ fy.id }}" {% if selected_year.id == fy.id %}selected{% endif %}>{{ fy.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search me-1"></i> Generate Report</button>
+                {% if selected_zone and selected_year %}
+                <a href="{% url 'accounts:export_member_contribution_matrix' %}?{{ request.GET.urlencode }}" class="btn btn-success ms-2">
+                    <i class="fas fa-file-excel me-1"></i> Export to Excel
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    {% if matrix and months %}
+    <!-- Preview for single community -->
+        <div class="result-card">
+    <h5 class="mb-3">{{ selected_zone.name }} – {{ selected_community.name }} ({{ selected_year.name }})</h5>
+    <div class="table-responsive">
+        <table class="table table-bordered matrix-table text-nowrap">
+            <thead>
+                <tr>
+                    <th class="text-center">Member Name</th>
+                    {% for month_num, year, month_name in months %}
+                    <th class="text-center">{{ month_name }} {{ year }}</th>
+                    {% endfor %}
+                    <th class="text-center">Total (TZS)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in matrix %}
+                <tr>
+                    <td><strong>{{ row.member.christian_name }} {{ row.member.family_name }}</strong></td>
+                    {% for month in months %}
+                    <td class="text-end">
+                        {% with idx=forloop.counter0 %}
+                            {{ row.amounts|index:idx|floatformat:0 }}
+                        {% endwith %}
+                    </td>
+                    {% endfor %}
+                    <td class="text-end fw-bold">{{ row.total|floatformat:0 }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="total-row">
+                    <td class="fw-bold">TOTAL</td>
+                    {% for total in col_totals %}
+                    <td class="text-end fw-bold">{{ total|floatformat:0 }}</td>
+                    {% endfor %}
+                    <td class="text-end fw-bold">{{ grand_total|floatformat:0 }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+    {% elif show_all_communities %}
+    <div class="alert alert-info">Please select a specific community to preview the matrix. Export will generate a multi‑sheet Excel file.</div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('.select2-filter').select2({ width: '100%', placeholder: 'Select...', allowClear: true });
+
+    // Dynamically load communities when zone changes
+    $('#zoneSelect').on('change', function() {
+        var zoneId = $(this).val();
+        if (zoneId) {
+            $.ajax({
+                url: "{% url 'accounts:get_communities_by_zone' %}",
+                data: { 'zone_id': zoneId },
+                success: function(data) {
+                    var $community = $('#communitySelect');
+                    $community.empty().append('<option value="">All Communities in Zone</option>');
+                    $.each(data.communities, function(i, comm) {
+                        $community.append('<option value="' + comm.id + '">' + comm.name + '</option>');
+                    });
+                    $community.trigger('change');
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

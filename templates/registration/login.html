@@ -1,0 +1,205 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Parish Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            background: url('{% static 'images/interior.jpg' %}') no-repeat center center/cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Dark overlay for better text contrast */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 1;
+        }
+
+        .login-container {
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2rem 2rem 2.2rem;
+            border-radius: 16px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.3);
+            width: 380px;
+            max-width: 90%;
+            backdrop-filter: blur(2px);
+            transition: transform 0.2s ease;
+        }
+
+        .login-container:hover {
+            transform: translateY(-5px);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 1.8rem;
+            color: #2c3e50;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border-left: 4px solid #2c3e50;
+            padding-left: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #ccc;
+            border-radius: 30px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background: #fefefe;
+        }
+
+        input:focus {
+            border-color: #2c3e50;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            transition: background 0.3s, transform 0.1s;
+            margin-top: 0.5rem;
+        }
+
+        button:hover {
+            background: #1a252f;
+            transform: scale(1.02);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .error-message, .info-message {
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            text-align: center;
+            border-radius: 20px;
+            padding: 0.5rem;
+        }
+
+        .error-message {
+            background: #ffe6e6;
+            color: #c0392b;
+            border-left: 3px solid #c0392b;
+        }
+
+        .info-message {
+            background: #e6f7ff;
+            color: #2c3e50;
+        }
+
+        .error-message p, .info-message p {
+            margin: 0;
+        }
+
+        /* Back link styling */
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 1.2rem;
+            font-size: 0.85rem;
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: #1a252f;
+            text-decoration: underline;
+        }
+
+        /* Footer note */
+        .login-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            border-top: 1px solid #eee;
+            padding-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>📋 Parish Management System</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="username">👤 Username</label>
+                <input type="text" name="username" id="username" placeholder="Enter your username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">🔒 Password</label>
+                <input type="password" name="password" id="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit">Login →</button>
+        </form>
+
+        <!-- Link to return to the public landing page -->
+        <a href="{% url 'public:home' %}" class="back-link">← Back to Parish Homepage</a>
+
+        {% if messages %}
+            <div class="error-message">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if form.errors %}
+            <div class="error-message">
+                <p>⚠️ Invalid username or password. Please try again.</p>
+            </div>
+        {% endif %}
+
+        <div class="login-footer">
+            Parokia ya Epifania • Diocese of Bagamoyo
+        </div>
+    </div>
+</body>
+</html>

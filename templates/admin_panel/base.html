@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>{% block title %}Admin Panel - Parish Management System{% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet">
+
+    <style>
+        /* ── Design tokens ─────────────────────────────────── */
+        :root {
+            --primary:      #0f2b3d;
+            --primary-dark: #081d2a;
+            --secondary:    #2c7da0;
+            --success:      #2a9d8f;
+            --danger:       #e63946;
+            --warning:      #f4a261;
+            --light:        #f8f9fc;
+            --dark:         #1e2a3a;
+
+            /* Sidebar widths — must match sidebar.html tokens exactly */
+            --sb-width:           260px;
+            --sb-width-collapsed: 64px;
+        }
+
+        /* ── Base ──────────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #eef2f6;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* ── Layout shell ──────────────────────────────────── */
+        /*
+         * The sidebar is position:fixed, so the main content
+         * needs a left margin equal to the sidebar width.
+         * We set it purely in CSS per breakpoint — no JS needed.
+         *
+         * Desktop (≥992px): full sidebar = 260px.
+         *   When .is-collapsed on <nav>: 64px.
+         *   We use a data attribute on <body> to carry that state.
+         *
+         * Tablet (768-991px): icon rail always visible = 64px.
+         *   When sidebar is open it overlaps (no margin change needed).
+         *
+         * Mobile (<768px): off-canvas drawer, margin = 0 always.
+         */
+        .main-content {
+            margin-left: var(--sb-width);          /* desktop default */
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            min-width: 0;
+            transition: margin-left 0.22s ease;
+        }
+
+        /* Desktop collapsed state — toggled via JS adding class to body */
+        body.sb-is-collapsed .main-content {
+            margin-left: var(--sb-width-collapsed);
+        }
+
+        /* Tablet: always icon-rail width */
+        @media (max-width: 991px) and (min-width: 768px) {
+            .main-content {
+                margin-left: var(--sb-width-collapsed) !important;
+            }
+        }
+
+        /* Mobile: no margin — drawer slides over content */
+        @media (max-width: 767px) {
+            .main-content {
+                margin-left: 0 !important;
+            }
+        }
+
+        /* ── Topbar ────────────────────────────────────────── */
+        .topbar {
+            background: white;
+            padding: 0.75rem 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 900;          /* below sidebar z-index */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* On tablet the hamburger floats left at ~64px; push title right */
+        @media (max-width: 991px) and (min-width: 768px) {
+            .topbar { padding-left: calc(var(--sb-width-collapsed) + 0.75rem); }
+        }
+        /* On mobile the hamburger is 40px at left:1rem */
+        @media (max-width: 767px) {
+            .topbar { padding-left: 3.5rem; }
+        }
+
+        /* ── Content area ──────────────────────────────────── */
+        .content {
+            padding: 1.5rem;
+            flex: 1;
+        }
+        @media (max-width: 767px) {
+            .content { padding: 1rem 0.75rem; }
+        }
+
+        /* ── Footer ────────────────────────────────────────── */
+        .footer {
+            background: white;
+            border-top: 1px solid #dee2e6;
+            padding: 1rem;
+            text-align: center;
+            font-size: 0.875rem;
+        }
+
+        /* ── Stat cards ────────────────────────────────────── */
+        .stat-card {
+            border: none;
+            border-radius: 1rem;
+            background: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 1rem 2rem rgba(0,0,0,0.1);
+        }
+        .stat-card .card-body { padding: 1.5rem; }
+        .stat-icon { font-size: 2.5rem; opacity: 0.7; }
+
+        /* ── DataTables ────────────────────────────────────── */
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter { margin-bottom: 1rem; }
+        .table thead th {
+            background: var(--light);
+            border-bottom: 2px solid #dee2e6;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Sidebar (fixed; all sidebar CSS lives inside sidebar.html) -->
+    {% include 'admin_panel/sidebar.html' %}
+
+    <!-- Main content — margin driven by CSS, not JS -->
+    <div class="main-content" id="mainContent">
+
+        <div class="topbar">
+            <h5 class="mb-0 fw-semibold">{% block page_title %}Admin Dashboard{% endblock %}</h5>
+            <div class="dropdown">
+                <button class="btn btn-light dropdown-toggle rounded-pill" type="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-user-circle me-1"></i>
+                    {{ user.get_full_name|default:user.username }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>My Profile</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                    <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item" style="background: none; border: none; width: 100%; text-align: left;">
+                            <i class="fas fa-sign-out-alt me-2"></i> Logout
+                        </button>
+                    </form>
+                </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+
+        {% include 'admin_panel/footer.html' %}
+    </div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+$(document).ready(function () {
+    $('.datatable').DataTable({
+        responsive: true,
+        language: { search: 'Search:', lengthMenu: 'Show _MENU_ entries' }
+    });
+    $('.select2').select2({ theme: 'bootstrap-5' });
+});
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

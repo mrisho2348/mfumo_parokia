@@ -1,0 +1,330 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Items in {{ category.name }} - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .main-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+    }
+    .badge-in_use { background-color: #28a745; }
+    .badge-not_in_use { background-color: #6c757d; }
+    .badge-broken { background-color: #dc3545; }
+    .badge-needs_repair { background-color: #ffc107; color: #000; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-boxes me-2"></i>Items in {{ category.name }}</h1>
+                <p class="mb-0">All asset items belonging to this category</p>
+            </div>
+            <div>
+                <a href="{% url 'accounts:asset_category_list' %}" class="btn btn-light">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Categories
+                </a>
+                <button type="button" class="btn btn-primary btn-sm ms-2" data-bs-toggle="modal" data-bs-target="#addItemModal">
+                    <i class="fas fa-plus me-1"></i>Add Item
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon text-success"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-value">{{ in_use_count }}</div>
+            <div class="stat-label">In Use</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-secondary"><i class="fas fa-times-circle"></i></div>
+            <div class="stat-value">{{ not_in_use_count }}</div>
+            <div class="stat-label">Not in Use</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-danger"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="stat-value">{{ broken_count }}</div>
+            <div class="stat-label">Broken</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-warning"><i class="fas fa-tools"></i></div>
+            <div class="stat-value">{{ needs_repair_count }}</div>
+            <div class="stat-label">Needs Repair</div>
+        </div>
+    </div>
+
+    <div class="main-card">
+        <div class="table-responsive">
+            <table id="itemsTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Item Name</th>
+                        <th>Quantity</th>
+                        <th>Condition</th>
+                        <th>Location</th>
+                        <th>Entry Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td><strong>{{ item.name }}</strong><br><small class="text-muted">{{ item.remarks|truncatechars:40 }}</small></td>
+                        <td>{{ item.quantity }}</td>
+                        <td><span class="badge badge-{{ item.condition|lower }}">{{ item.get_condition_display }}</span></td>
+                        <td>{{ item.location|default:'—' }}</td>
+                        <td>{{ item.entry_date|date:"Y-m-d" }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-warning edit-item" 
+                                    data-id="{{ item.id }}"
+                                    data-name="{{ item.name }}"
+                                    data-category="{{ item.category.id }}"
+                                    data-quantity="{{ item.quantity }}"
+                                    data-condition="{{ item.condition }}"
+                                    data-location="{{ item.location|default:'' }}"
+                                    data-remarks="{{ item.remarks|default:'' }}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger delete-item" 
+                                    data-id="{{ item.id }}" 
+                                    data-name="{{ item.name }}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Item Modal – category hidden -->
+<div class="modal fade" id="addItemModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5><i class="fas fa-plus-circle"></i> Add New Asset Item</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addItemForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create">
+                <input type="hidden" name="category" value="{{ category.id }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required-field">Item Name</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6"><label class="form-label required-field">Quantity</label><input type="number" name="quantity" class="form-control" min="1" value="1" required></div>
+                        <div class="col-md-6"><label class="form-label required-field">Condition</label><select name="condition" class="form-control" required>{% for value, label in condition_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Location</label><input type="text" name="location" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Remarks</label><textarea name="remarks" class="form-control" rows="2"></textarea></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">Save Item</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Item Modal – category hidden -->
+<div class="modal fade" id="editItemModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white"><h5><i class="fas fa-edit"></i> Edit Asset Item</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <form id="editItemForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="id" id="edit-id">
+                <input type="hidden" name="category" value="{{ category.id }}">
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label required-field">Item Name</label><input type="text" name="name" id="edit-name" class="form-control" required></div>
+                    <div class="row"><div class="col-md-6"><label class="form-label required-field">Quantity</label><input type="number" name="quantity" id="edit-quantity" class="form-control" min="1" required></div><div class="col-md-6"><label class="form-label required-field">Condition</label><select name="condition" id="edit-condition" class="form-control" required>{% for value, label in condition_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div></div>
+                    <div class="mb-3"><label class="form-label">Location</label><input type="text" name="location" id="edit-location" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Remarks</label><textarea name="remarks" id="edit-remarks" class="form-control" rows="2"></textarea></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-warning">Update Item</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteItemModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white"><h5><i class="fas fa-exclamation-triangle"></i> Confirm Delete</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><p>Are you sure you want to delete <strong id="delete-item-name"></strong>?</p><p class="text-danger">This action cannot be undone.</p></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Item</button></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#itemsTable').DataTable({
+        order: [[4, 'desc']],
+        pageLength: 25,
+        responsive: true,
+        language: { search: "Search:", lengthMenu: "Show _MENU_ entries" }
+    });
+
+    // No Select2 needed because category is hidden
+
+    const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+
+    function showNotification(msg, type='success') {
+        Swal.fire({ icon: type, title: type==='success'?'Success':'Error', text: msg, toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true });
+    }
+
+    function clearErrors(form) { $(form).find('.is-invalid').removeClass('is-invalid'); $(form).find('.invalid-feedback').remove(); }
+    function displayErrors(form, errors) {
+        clearErrors(form);
+        $.each(errors, function(field, msgs) {
+            let input = $(form).find(`[name="${field}"]`);
+            if (input.length) {
+                input.addClass('is-invalid');
+                input.after(`<div class="invalid-feedback d-block">${msgs.join('<br>')}</div>`);
+            }
+        });
+    }
+
+    // CREATE
+    $('#addItemForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        $.ajax({
+            url: "{% url 'accounts:asset_item_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $(this).serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#addItemModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) displayErrors('#addItemForm', data.errors);
+                    else showNotification(data.message || 'Error saving item', 'error');
+                    $btn.prop('disabled', false).html('Save Item');
+                }
+            },
+            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Save Item'); }
+        });
+    });
+
+    // EDIT: populate
+    let editData = null;
+    $(document).on('click', '.edit-item', function() {
+        editData = {
+            id: $(this).data('id'), name: $(this).data('name'), category: $(this).data('category'),
+            quantity: $(this).data('quantity'), condition: $(this).data('condition'),
+            location: $(this).data('location'), remarks: $(this).data('remarks')
+        };
+        clearErrors('#editItemForm');
+        $('#editItemModal').modal('show');
+    });
+    $('#editItemModal').on('shown.bs.modal', function() {
+        if (editData) {
+            $('#edit-id').val(editData.id);
+            $('#edit-name').val(editData.name);
+            // Category is hidden, no need to set it
+            $('#edit-quantity').val(editData.quantity);
+            $('#edit-condition').val(editData.condition);
+            $('#edit-location').val(editData.location);
+            $('#edit-remarks').val(editData.remarks);
+            editData = null;
+        }
+    });
+    $('#editItemForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Updating...');
+        $.ajax({
+            url: "{% url 'accounts:asset_item_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $(this).serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#editItemModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) displayErrors('#editItemForm', data.errors);
+                    else showNotification(data.message || 'Error updating item', 'error');
+                    $btn.prop('disabled', false).html('Update Item');
+                }
+            },
+            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Update Item'); }
+        });
+    });
+
+    // DELETE
+    let deleteId = null;
+    $(document).on('click', '.delete-item', function() {
+        deleteId = $(this).data('id');
+        $('#delete-item-name').text($(this).data('name'));
+        $('#deleteItemModal').modal('show');
+    });
+    $('#confirmDeleteBtn').on('click', function() {
+        if (!deleteId) return;
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Deleting...');
+        $.ajax({
+            url: "{% url 'accounts:asset_item_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: { action: 'delete', id: deleteId },
+            success: function(data) {
+                if (data.success) {
+                    $('#deleteItemModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showNotification(data.message || 'Error deleting item', 'error');
+                    $btn.prop('disabled', false).html('Delete Item');
+                }
+            },
+            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Delete Item'); }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,410 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Zones (Kanda) - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .main-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+    }
+    .btn-action { padding: 0.25rem 0.5rem; margin: 0 0.25rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-layer-group me-2"></i>Zones (Kanda)</h1>
+                <p class="mb-0">Manage parish zones and view related statistics</p>
+            </div>
+            <div>
+                <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                    <i class="fas fa-globe me-2"></i>Total Zones: {{ total_zones }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon text-primary"><i class="fas fa-map-marker-alt"></i></div>
+            <div class="stat-value">{{ total_zones }}</div>
+            <div class="stat-label">Zones</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-success"><i class="fas fa-users"></i></div>
+            <div class="stat-value">{{ total_communities }}</div>
+            <div class="stat-label">Communities</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-info"><i class="fas fa-home"></i></div>
+            <div class="stat-value">{{ total_households }}</div>
+            <div class="stat-label">Households</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-warning"><i class="fas fa-user-friends"></i></div>
+            <div class="stat-value">{{ total_members }}</div>
+            <div class="stat-label">Members</div>
+        </div>
+    </div>
+
+    <!-- Zones Table -->
+    <div class="main-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5><i class="fas fa-list me-2"></i>All Zones</h5>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addZoneModal">
+                <i class="fas fa-plus me-1"></i> New Zone
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table id="zonesTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Communities</th>
+                        <th>Households</th>
+                        <th>Members</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for zone in zones %}
+                    <tr id="zone-row-{{ zone.id }}">
+                        <td><strong>{{ zone.name }}</strong></td>
+                        <td>{{ zone.description|default:"—"|truncatechars:60 }}</td>
+                        <td class="text-center">{{ zone.community_count }}</td>
+                        <td class="text-center">{{ zone.household_count }}</td>
+                        <td class="text-center">{{ zone.member_count }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'accounts:zone_communities' zone.id %}" class="btn btn-sm btn-outline-info" title="View Communities">
+                                    <i class="fas fa-users"></i>
+                                </a>
+                                <a href="{% url 'accounts:zone_households' zone.id %}" class="btn btn-sm btn-outline-success" title="View Households">
+                                    <i class="fas fa-home"></i>
+                                </a>
+                                <a href="{% url 'accounts:zone_members' zone.id %}" class="btn btn-sm btn-outline-primary" title="View Members">
+                                    <i class="fas fa-user-friends"></i>
+                                </a>                          
+                            <button class="btn btn-sm btn-outline-warning edit-zone" data-id="{{ zone.id }}" data-name="{{ zone.name }}" data-description="{{ zone.description|default:'' }}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger delete-zone" data-id="{{ zone.id }}" data-name="{{ zone.name }}" {% if zone.community_count > 0 %}disabled title="Cannot delete zone with communities"{% endif %}>
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        </td>
+                    </tr>                   
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Zone Modal -->
+<div class="modal fade" id="addZoneModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5><i class="fas fa-plus-circle me-2"></i>Add New Zone</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addZoneForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required-field">Name</label>
+                        <input type="text" name="name" class="form-control" required placeholder="e.g., Immaculate Zone">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="Optional description"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Zone</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Zone Modal -->
+<div class="modal fade" id="editZoneModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5><i class="fas fa-edit me-2"></i>Edit Zone</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editZoneForm">
+                {% csrf_token %}
+                <input type="hidden" name="id" id="edit-id">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required-field">Name</label>
+                        <input type="text" name="name" id="edit-name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" id="edit-description" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning">Update Zone</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteZoneModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5><i class="fas fa-exclamation-triangle me-2"></i>Confirm Delete</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the zone <strong id="delete-zone-name"></strong>?</p>
+                <p class="text-danger"><i class="fas fa-info-circle me-2"></i>This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Zone</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Initialize DataTable
+    $('#zonesTable').DataTable({
+        order: [[0, 'asc']],
+        pageLength: 25,
+        responsive: true,
+        language: { search: "Search:", lengthMenu: "Show _MENU_ entries" }
+    });
+
+    const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+
+    function showNotification(message, type = 'success') {
+        Swal.fire({
+            icon: type,
+            title: type === 'success' ? 'Success' : 'Error',
+            text: message,
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+        });
+    }
+
+    function clearErrors(form) {
+        $(form).find('.is-invalid').removeClass('is-invalid');
+        $(form).find('.invalid-feedback').remove();
+    }
+
+    function displayErrors(form, errors) {
+        clearErrors(form);
+        let fieldErrorsFound = false;
+        $.each(errors, function(field, messages) {
+            // Try multiple selectors
+            let input = $(form).find(`[name="${field}"]`);
+            if (input.length === 0) {
+                input = $(form).find(`#id_${field}`);
+            }
+            if (input.length === 0) {
+                input = $(form).find(`#${field}`);
+            }
+            if (input.length) {
+                fieldErrorsFound = true;
+                input.addClass('is-invalid');
+                // Remove any existing feedback
+                input.next('.invalid-feedback').remove();
+                // Create feedback div and force visibility
+                const feedbackDiv = $('<div class="invalid-feedback" style="display:block;"></div>');
+                feedbackDiv.html(messages.join('<br>'));
+                input.after(feedbackDiv);
+                // Scroll to first error
+                if (fieldErrorsFound && $('.is-invalid').length === 1) {
+                    const modalBody = input.closest('.modal-body');
+                    if (modalBody.length) {
+                        modalBody.animate({ scrollTop: input.offset().top - modalBody.offset().top + modalBody.scrollTop() - 20 }, 200);
+                    }
+                    input.focus();
+                }
+            } else {
+                // No matching input – show toast for this field
+                showNotification(`${field}: ${messages.join(', ')}`, 'error');
+            }
+        });
+        return fieldErrorsFound;
+    }
+
+    // Create Zone
+    $('#addZoneForm').on('submit', function(e) {
+        e.preventDefault();
+        const $form = $(this);
+        const $btn = $form.find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        $.ajax({
+            url: "{% url 'accounts:zone_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $form.serialize() + '&action=create',
+            success: function(data) {
+                console.log('Server response:', data); // Debug
+                if (data.success) {
+                    $('#addZoneModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    // Check for field errors
+                    if (data.errors && Object.keys(data.errors).length > 0) {
+                        const hasFieldErrors = displayErrors('#addZoneForm', data.errors);
+                        if (!hasFieldErrors) {
+                            // No field errors displayed – show generic message
+                            showNotification(data.message || 'Error saving zone', 'error');
+                        }
+                    } else {
+                        showNotification(data.message || 'Error saving zone', 'error');
+                    }
+                    $btn.prop('disabled', false).html('Save Zone');
+                }
+            },
+            error: function(xhr) {
+                let msg = 'Server error';
+                try { const resp = JSON.parse(xhr.responseText); msg = resp.message || msg; } catch(e) {}
+                showNotification(msg, 'error');
+                $btn.prop('disabled', false).html('Save Zone');
+            }
+        });
+    });
+
+    // Edit: populate modal
+    $(document).on('click', '.edit-zone', function() {
+        const id = $(this).data('id');
+        const name = $(this).data('name');
+        const desc = $(this).data('description');
+        $('#edit-id').val(id);
+        $('#edit-name').val(name);
+        $('#edit-description').val(desc);
+        clearErrors('#editZoneForm');
+        $('#editZoneModal').modal('show');
+    });
+
+    // Update Zone
+    $('#editZoneForm').on('submit', function(e) {
+        e.preventDefault();
+        const $form = $(this);
+        const $btn = $form.find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Updating...');
+        $.ajax({
+            url: "{% url 'accounts:zone_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $form.serialize() + '&action=update',
+            success: function(data) {
+                console.log('Server response:', data);
+                if (data.success) {
+                    $('#editZoneModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors && Object.keys(data.errors).length > 0) {
+                        displayErrors('#editZoneForm', data.errors);
+                    } else {
+                        showNotification(data.message || 'Error updating zone', 'error');
+                    }
+                    $btn.prop('disabled', false).html('Update Zone');
+                }
+            },
+            error: function(xhr) {
+                let msg = 'Server error';
+                try { const resp = JSON.parse(xhr.responseText); msg = resp.message || msg; } catch(e) {}
+                showNotification(msg, 'error');
+                $btn.prop('disabled', false).html('Update Zone');
+            }
+        });
+    });
+
+    // Delete logic
+    let deleteId = null;
+    $(document).on('click', '.delete-zone', function() {
+        if ($(this).prop('disabled')) return;
+        deleteId = $(this).data('id');
+        $('#delete-zone-name').text($(this).data('name'));
+        $('#deleteZoneModal').modal('show');
+    });
+
+    $('#confirmDeleteBtn').on('click', function() {
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Deleting...');
+        $.ajax({
+            url: "{% url 'accounts:zone_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: { action: 'delete', id: deleteId, csrfmiddlewaretoken: csrftoken },
+            success: function(data) {
+                if (data.success) {
+                    $('#deleteZoneModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showNotification(data.message, 'error');
+                    $btn.prop('disabled', false).html('Delete Zone');
+                }
+            },
+            error: function(xhr) {
+                let msg = 'Server error';
+                try { const resp = JSON.parse(xhr.responseText); msg = resp.message || msg; } catch(e) {}
+                showNotification(msg, 'error');
+                $btn.prop('disabled', false).html('Delete Zone');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Budget Report - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filter-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
+    .stats-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        text-align: center;
+        border-left: 4px solid #667eea;
+        margin-bottom: 1rem;
+    }
+    .stats-number {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: #667eea;
+    }
+    .stats-label {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+    .btn-export {
+        background: #28a745;
+        color: white;
+        border-radius: 2rem;
+        padding: 0.5rem 1.5rem;
+    }
+    .btn-export:hover {
+        background: #218838;
+        color: white;
+    }
+    .negative {
+        color: #dc3545;
+        font-weight: bold;
+    }
+    .positive {
+        color: #28a745;
+    }
+    .table-responsive {
+        border-radius: 1rem;
+        overflow: hidden;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-chart-line me-2"></i>Budget Report</h2>
+        <a href="{% url 'accounts:export_budget_report' %}?{{ request.GET.urlencode }}" class="btn btn-export">
+            <i class="fas fa-file-excel me-1"></i> Export to Excel
+        </a>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="filter-card">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="financial_year" class="form-label">Financial Year</label>
+                <select name="financial_year" id="financial_year" class="form-select">
+                    <option value="">All Years</option>
+                    {% for fy in financial_years %}
+                        <option value="{{ fy.id }}" {% if selected_year|stringformat:"s" == fy.id|stringformat:"s" %}selected{% endif %}>{{ fy.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="search" class="form-label">Search Budget Head</label>
+                <input type="text" name="search" id="search" class="form-control" placeholder="e.g., Salaries, Repairs" value="{{ search_query }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <a href="{% url 'accounts:report_budget' %}" class="btn btn-secondary w-100">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">{{ total_planned|floatformat:0 }}</div>
+                <div class="stats-label">Total Planned (TZS)</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">{{ total_actual|floatformat:0 }}</div>
+                <div class="stats-label">Total Actual (TZS)</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number {% if total_balance < 0 %}negative{% endif %}">{{ total_balance|floatformat:0 }}</div>
+                <div class="stats-label">Balance (TZS)</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">{{ overall_percentage|floatformat:1 }}%</div>
+                <div class="stats-label">Implementation</div>
+            </div>
+        </div>
+    </div>
+
+    {% if over_budget_count > 0 %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Warning:</strong> {{ over_budget_count }} budget head(s) are over budget (actual > planned).
+        </div>
+    {% endif %}
+
+    <!-- Budget Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive"  style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                <table class="table table-striped table-hover mb-0 text-black-nowrap">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Budget Head</th>
+                            <th>Financial Year</th>
+                            <th>Planned (TZS)</th>
+                            <th>Actual (TZS)</th>
+                            <th>Balance (TZS)</th>
+                            <th>Implementation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for bh in budget_heads %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ bh.name }}</td>
+                            <td>{{ bh.financial_year.name }}</td>
+                            <td>{{ bh.planned_amount|floatformat:2 }}</td>
+                            <td>{{ bh.actual_amount|floatformat:2 }}</td>
+                            <td class="{% if bh.balance < 0 %}negative{% else %}positive{% endif %}">
+                                {{ bh.balance|floatformat:2 }}
+                            </td>
+                            <td>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar {% if bh.percentage_implementation > 100 %}bg-danger{% elif bh.percentage_implementation < 50 %}bg-warning{% else %}bg-success{% endif %}"
+                                         role="progressbar"
+                                         style="width: {{ bh.percentage_implementation }}%;"
+                                         aria-valuenow="{{ bh.percentage_implementation }}"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100">
+                                        {{ bh.percentage_implementation|floatformat:1 }}%
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4">No budget heads found for the selected filters.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

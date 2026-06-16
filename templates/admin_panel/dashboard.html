@@ -1,0 +1,512 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --card-radius: 0.75rem;
+        --stat-font: 1.4rem;
+    }
+
+    /* Header */
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: var(--card-radius);
+        padding: 1rem 1.5rem;
+        margin-bottom: 1.5rem;
+        color: white;
+    }
+    .page-header h1 {
+        font-size: 1.6rem;
+        margin-bottom: 0;
+    }
+    .page-header p {
+        font-size: 0.9rem;
+        opacity: 0.85;
+        margin-top: 0.25rem;
+    }
+
+    /* Stats Grid – responsive */
+    .stats-grid {
+        display: grid;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+    @media (min-width: 1200px) {
+        .stats-grid {
+            grid-template-columns: repeat(6, 1fr);
+        }
+    }
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+        .stat-value {
+            font-size: 1.2rem;
+        }
+    }
+    .stat-card {
+        background: white;
+        border-radius: var(--card-radius);
+        padding: 0.75rem 0.5rem;
+        text-align: center;
+        border: 1px solid #eef2f6;
+        transition: transform 0.1s ease, box-shadow 0.2s;
+    }
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+    }
+    .stat-value {
+        font-size: var(--stat-font);
+        font-weight: 700;
+        color: #1e293b;
+        line-height: 1.2;
+    }
+    .stat-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        color: #5b6e8c;
+        font-weight: 500;
+    }
+
+    /* Dashboard Cards – equal height via flex */
+    .row-equal-height {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    .row-equal-height > [class*="col-"] {
+        display: flex;
+        flex-direction: column;
+    }
+    .dashboard-card {
+        background: white;
+        border-radius: var(--card-radius);
+        padding: 1rem;
+        margin-bottom: 1.25rem;
+        border: 1px solid #eef2f6;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    .dashboard-card h6 {
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #eef2f6;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-shrink: 0;
+    }
+    .card-content {
+        flex: 1;
+    }
+    /* Ensure tables and lists don't cause overflow */
+    .table-responsive {
+        margin-bottom: 0;
+    }
+    /* Chart container - limit size */
+    .chart-container {
+        max-width: 280px;
+        margin: 0 auto 1rem auto;
+    }
+    @media (min-width: 768px) and (max-width: 1199px) {
+        .chart-container {
+            max-width: 220px;
+        }
+    }
+    @media (min-width: 1200px) {
+        .chart-container {
+            max-width: 260px;
+        }
+    }
+    canvas {
+        max-height: 180px;
+        width: auto !important;
+    }
+
+    /* Quick links */
+    .quick-link {
+        display: inline-block;
+        padding: 0.3rem 0;
+        color: #4f46e5;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+    .quick-link i {
+        width: 1.4rem;
+    }
+    .quick-link:hover {
+        text-decoration: underline;
+        padding-left: 2px;
+    }
+
+    /* Badges – improved contrast */
+    .badge-sm {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.7rem;
+        border-radius: 2rem;
+        font-weight: 500;
+    }
+    .badge-date {
+        background-color: #eef2ff;
+        color: #1e40af;
+    }
+    .badge-location {
+        background-color: #f1f5f9;
+        color: #334155;
+    }
+
+    /* Empty state */
+    .empty-message {
+        color: #64748b;
+        font-style: italic;
+        padding: 1rem 0;
+        text-align: center;
+        font-size: 0.85rem;
+    }
+
+    /* Progress bar */
+    .progress {
+        height: 6px;
+        border-radius: 10px;
+    }
+    .table-sm td, .table-sm th {
+        padding: 0.5rem 0.3rem;
+        font-size: 0.85rem;
+    }
+
+    /* Recent items – improved spacing & consistency */
+    .recent-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid #f0f2f5;
+    }
+    .recent-item:last-child {
+        border-bottom: none;
+    }
+    .recent-title {
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 0.15rem;
+    }
+    .recent-meta {
+        font-size: 0.7rem;
+        color: #475569;
+        line-height: 1.4;
+        margin-top: 0.15rem;
+    }
+    .recent-amount {
+        font-weight: 700;
+        color: #0f172a;
+        white-space: nowrap;
+    }
+    /* Name truncation – consistent */
+    .truncate-name {
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    /* Footer contrast fix */
+    .footer {
+        background-color: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+        color: #1e293b !important;
+        padding: 0.75rem 1.5rem;
+        margin-top: 1rem;
+        font-size: 0.8rem;
+    }
+    .footer a {
+        color: #4f46e5;
+        text-decoration: none;
+    }
+    /* Responsive fixes */
+    @media (max-width: 992px) {
+        .chart-container {
+            max-width: 200px;
+        }
+        .recent-item {
+            flex-wrap: wrap;
+        }
+        .recent-amount {
+            margin-left: auto;
+        }
+    }
+    @media (max-width: 576px) {
+        .page-header {
+            padding: 0.75rem 1rem;
+        }
+        .page-header h1 {
+            font-size: 1.2rem;
+        }
+        .dashboard-card {
+            padding: 0.75rem;
+        }
+        .recent-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.25rem;
+        }
+        .recent-amount {
+            align-self: flex-start;
+            margin-left: 0;
+        }
+        .quick-link {
+            font-size: 0.8rem;
+        }
+        .truncate-name {
+            max-width: 140px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header">
+        <h1><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h1>
+        <p class="mb-0">Welcome back, {{ user.get_full_name|default:user.username }}. Parish overview at a glance.</p>
+    </div>
+
+    <!-- Stats rows (unchanged) -->
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value">{{ total_zones }}</div><div class="stat-label">Zones</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_communities }}</div><div class="stat-label">Communities</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_households }}</div><div class="stat-label">Households</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_members }}</div><div class="stat-label">Members</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_sacraments }}</div><div class="stat-label">Sacraments</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_contributions }}</div><div class="stat-label">Contributions</div></div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value">{{ total_planned|floatformat:0 }}</div><div class="stat-label">Planned (TZS)</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_actual|floatformat:0 }}</div><div class="stat-label">Actual (TZS)</div></div>
+        <div class="stat-card"><div class="stat-value">{{ budget_balance|floatformat:0 }}</div><div class="stat-label">Budget Balance</div></div>
+        <div class="stat-card"><div class="stat-value">{{ budget_percentage|floatformat:1 }}%</div><div class="stat-label">Implementation</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_assets }}</div><div class="stat-label">Total Assets</div></div>
+        <div class="stat-card"><div class="stat-value">{{ broken_assets }}</div><div class="stat-label">Needs Repair</div></div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value">{{ baptized_count }}</div><div class="stat-label">Baptized</div></div>
+        <div class="stat-card"><div class="stat-value">{{ confirmed_count }}</div><div class="stat-label">Confirmed</div></div>
+        <div class="stat-card"><div class="stat-value">{{ apostolate_count }}</div><div class="stat-label">Apostolate</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_staff }}</div><div class="stat-label">Total Staff</div></div>
+        <div class="stat-card"><div class="stat-value">{{ active_staff }}</div><div class="stat-label">Active Staff</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_events }}</div><div class="stat-label">Events</div></div>
+    </div>
+
+    <!-- Main two‑column section – using equal height rows -->
+    <div class="row g-3 row-equal-height">
+        <div class="col-md-6">
+            <!-- Contributions by type with pie chart -->
+            <div class="dashboard-card">
+                <h6><i class="fas fa-chart-pie me-2 text-primary"></i>Contributions by Type</h6>
+                <div class="card-content">
+                    {% if contrib_by_type %}
+                    <div class="chart-container">
+                        <canvas id="contribChart" height="180"></canvas>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless">
+                            <thead class="text-muted">
+                                <tr><th>Type</th><th>Amount (TZS)</th><th>Count</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for item in contrib_by_type %}
+                                <tr>
+                                    <td>{{ item.get_contribution_type_display|default:item.contribution_type }}</td>
+                                    <td>{{ item.total|floatformat:0 }}</td>
+                                    <td>{{ item.count }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-message">No contribution data yet.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Budget progress -->
+            <div class="dashboard-card">
+                <h6><i class="fas fa-chart-line me-2 text-success"></i>Budget Progress ({{ active_fy_name }})</h6>
+                <div class="card-content">
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>Planned: TZS {{ total_planned|floatformat:0 }}</span>
+                        <span>Actual: TZS {{ total_actual|floatformat:0 }}</span>
+                        <span>{{ budget_percentage|floatformat:1 }}%</span>
+                    </div>
+                    <div class="progress mb-1">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ budget_percentage }}%"></div>
+                    </div>
+                    {% if budget_percentage >= 100 %}
+                    <div class="alert alert-warning py-1 px-2 small mb-0 mt-2">⚠️ Budget fully utilised.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <!-- Quick actions -->
+            <div class="dashboard-card">
+                <h6><i class="fas fa-bolt me-2 text-warning"></i>Quick Actions</h6>
+                <div class="card-content">
+                    <div class="row g-1">
+                        <div class="col-6"><a href="{% url 'accounts:member_list' %}" class="quick-link"><i class="fas fa-user-plus"></i> Add Member</a></div>
+                        <div class="col-6"><a href="{% url 'accounts:contribution_list' %}" class="quick-link"><i class="fas fa-hand-holding-usd"></i> Record Contribution</a></div>
+                        <div class="col-6"><a href="{% url 'accounts:sacrament_list' %}" class="quick-link"><i class="fas fa-church"></i> Add Sacrament</a></div>
+                        <div class="col-6"><a href="{% url 'accounts:event_list' %}" class="quick-link"><i class="fas fa-calendar-plus"></i> Create Event</a></div>
+                        <div class="col-6"><a href="{% url 'accounts:zone_list' %}" class="quick-link"><i class="fas fa-layer-group"></i> Manage Zones</a></div>
+                        <div class="col-6"><a href="{% url 'accounts:staff_list' %}" class="quick-link"><i class="fas fa-user-tie"></i> Manage Staff</a></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming events -->
+            <div class="dashboard-card">
+                <h6><i class="fas fa-calendar-alt me-2 text-info"></i>Upcoming Events</h6>
+                <div class="card-content">
+                    {% if upcoming_events %}
+                        {% for event in upcoming_events %}
+                        <div class="recent-item">
+                            <div>
+                                <div class="recent-title">{{ event.name }}</div>
+                                <div class="recent-meta">{{ event.date|date:"Y-m-d" }} at {{ event.start_time|time:"H:i" }}</div>
+                            </div>
+                            <span class="badge badge-sm badge-location">{{ event.location|default:"TBA" }}</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="empty-message">No upcoming events.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom row – equal height again -->
+    <div class="row g-3 mt-1 row-equal-height">
+        <div class="col-md-6">
+            <div class="dashboard-card">
+                <h6><i class="fas fa-history me-2 text-secondary"></i>Recent System Activity</h6>
+                <div class="card-content">
+                    {% if recent_logs %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead><tr><th>Time</th><th>User</th><th>Action</th></tr></thead>
+                            <tbody>
+                                {% for log in recent_logs %}
+                                <tr>
+                                    <td>{{ log.action_time|date:"Y-m-d H:i" }}</td>
+                                    <td>{{ log.user.get_full_name|default:log.user.username }}</td>
+                                    <td><small>{{ log.change_message|truncatechars:55|default:"No details" }}</small></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-message">No recent system activity.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <h6><i class="fas fa-user-plus me-2 text-success"></i>Recent Members</h6>
+                <div class="card-content">
+                    {% if recent_members %}
+                        {% for member in recent_members %}
+                        <div class="recent-item">
+                            <div>
+                                <div class="recent-title truncate-name" title="{{ member.christian_name }} {{ member.family_name }}">
+                                    {{ member.christian_name }} {{ member.family_name|truncatechars:20 }}
+                                </div>
+                                <div class="recent-meta">{{ member.household.head_of_household|default:"—"|truncatechars:25 }}</div>
+                            </div>
+                            <span class="badge badge-sm badge-date">{{ member.created_at|date:"Y-m-d" }}</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="empty-message">No recent members.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <h6><i class="fas fa-hand-holding-usd me-2 text-warning"></i>Recent Contributions</h6>
+                <div class="card-content">
+                    {% if recent_contributions %}
+                        {% for contrib in recent_contributions %}
+                        <div class="recent-item">
+                            <div>
+                                <div class="recent-title truncate-name" title="{{ contrib.member.christian_name }} {{ contrib.member.family_name }}">
+                                    {{ contrib.member.christian_name }} {{ contrib.member.family_name|truncatechars:20 }}
+                                </div>
+                                <div class="recent-meta">{{ contrib.get_contribution_type_display }}</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="recent-amount">TZS {{ contrib.amount|floatformat:0 }}</div>
+                                <div class="recent-meta">{{ contrib.date|date:"Y-m-d" }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="empty-message">No recent contributions.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    {% if contrib_by_type %}
+    const ctx = document.getElementById('contribChart').getContext('2d');
+    const labels = [];
+    const amounts = [];
+    {% for item in contrib_by_type %}
+        labels.push("{{ item.get_contribution_type_display|default:item.contribution_type }}");
+        amounts.push({{ item.total }});
+    {% endfor %}
+    new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: amounts,
+                backgroundColor: ['#2a9d8f', '#e9c46a', '#f4a261', '#e76f51', '#1a73e8'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+                tooltip: { callbacks: { label: (ctx) => `TZS ${ctx.raw.toLocaleString()}` } }
+            }
+        }
+    });
+    {% endif %}
+});
+</script>
+{% endblock %}

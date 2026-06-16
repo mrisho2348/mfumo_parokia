@@ -1,0 +1,168 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Audit Logs - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s;
+        text-align: center;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .filter-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
+    .main-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+    }
+    .badge-addition { background-color: #28a745; }
+    .badge-change { background-color: #ffc107; color: #000; }
+    .badge-deletion { background-color: #dc3545; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-history me-2"></i>Audit Logs</h1>
+                <p class="mb-0">Track all administrative actions and changes</p>
+            </div>
+            <div>
+                <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                    <i class="fas fa-list me-2"></i>Total Logs: {{ logs|length }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_logs|default:logs|length }}</div>
+            <div class="stat-label">Total Actions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ addition_count|default:0 }}</div>
+            <div class="stat-label">Additions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ change_count|default:0 }}</div>
+            <div class="stat-label">Changes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ deletion_count|default:0 }}</div>
+            <div class="stat-label">Deletions</div>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <form method="get" id="filterForm" class="row g-3">
+            <div class="col-md-3">
+                <select name="user" class="form-control select2-filter">
+                    <option value="">All Users</option>
+                    {% for user in users %}
+                    <option value="{{ user.id }}" {% if selected_user == user.id %}selected{% endif %}>{{ user.username }} ({{ user.get_full_name }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="action" class="form-control">
+                    <option value="">All Actions</option>
+                    <option value="ADDITION" {% if selected_action == 'ADDITION' %}selected{% endif %}>Addition</option>
+                    <option value="CHANGE" {% if selected_action == 'CHANGE' %}selected{% endif %}>Change</option>
+                    <option value="DELETION" {% if selected_action == 'DELETION' %}selected{% endif %}>Deletion</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search by object, user, content type..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-search me-1"></i> Filter</button>
+                <a href="{% url 'accounts:admin_audit_logs' %}" class="btn btn-secondary"><i class="fas fa-redo me-1"></i> Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Logs Table -->
+    <div class="main-card">
+        <div class="table-responsive">
+            <table id="logsTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Content Type</th>
+                        <th>Object</th>
+                        <th>Changes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.action_time|date:"Y-m-d H:i:s" }}</td>
+                        <td>{{ log.user.get_full_name|default:log.user.username }}</td>
+                        <td>
+                            {% if log.action_flag == 1 %}
+                            <span class="badge bg-success">Added</span>
+                            {% elif log.action_flag == 2 %}
+                            <span class="badge bg-warning text-dark">Changed</span>
+                            {% elif log.action_flag == 3 %}
+                            <span class="badge bg-danger">Deleted</span>
+                            {% endif %}
+                         </td>
+                        <td>{{ log.content_type|default:"—" }}</td>
+                        <td>{{ log.object_repr|truncatechars:60 }}</td>
+                        <td><small>{{ log.change_message|truncatechars:100|default:"—" }}</small></td>
+                     </tr>         
+                    {% endfor %}
+                </tbody>
+             </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#logsTable').DataTable({
+        order: [[0, 'desc']],
+        pageLength: 25,
+        responsive: true,
+        language: { search: "Search:", lengthMenu: "Show _MENU_ entries" }
+    });
+    $('.select2-filter').select2({ width: '100%', placeholder: 'Select user...', allowClear: true });
+});
+</script>
+{% endblock %}

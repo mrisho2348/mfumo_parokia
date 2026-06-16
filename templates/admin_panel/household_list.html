@@ -1,0 +1,540 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Households (Kaya) - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .filter-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
+    .main-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+    }
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255,255,255,0.8);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    .loading-overlay.show { display: flex; }
+    .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Select2 Customization */
+    .select2-container--default .select2-selection--single {
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+        height: 42px;
+        padding: 0.3rem 1rem;
+    }
+    .select2-container--default .select2-selection--single:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102,126,234,0.25);
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px;
+    }
+    .select2-dropdown {
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+    }
+    .select2-results__option--highlighted {
+        background-color: #667eea !important;
+    }
+    .select2-container--default .select2-search--dropdown .select2-search__field {
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+        padding: 0.5rem;
+    }
+
+    .is-invalid { border-color: #dc3545 !important; }
+    .invalid-feedback { display: block; width: 100%; margin-top: 0.25rem; font-size: 0.875em; color: #dc3545; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-home me-2"></i>Households (Kaya)</h1>
+                <p class="mb-0">Manage parish households and view statistics</p>
+            </div>
+            <div>
+                <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                    <i class="fas fa-home me-2"></i>Total Households: {{ total_households }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon text-primary"><i class="fas fa-map-marker-alt"></i></div><div class="stat-value">{{ total_zones }}</div><div class="stat-label">Zones</div></div>
+        <div class="stat-card"><div class="stat-icon text-success"><i class="fas fa-users"></i></div><div class="stat-value">{{ total_communities }}</div><div class="stat-label">Communities</div></div>
+        <div class="stat-card"><div class="stat-icon text-info"><i class="fas fa-home"></i></div><div class="stat-value">{{ total_households }}</div><div class="stat-label">Households</div></div>
+        <div class="stat-card"><div class="stat-icon text-warning"><i class="fas fa-user-friends"></i></div><div class="stat-value">{{ total_members }}</div><div class="stat-label">Members</div></div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <form method="GET" id="filterForm">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Zone</label>
+                    <select name="zone" id="filterZone" class="form-select select2-filter">
+                        <option value="">All Zones</option>
+                        {% for zone in zones %}
+                        <option value="{{ zone.id }}" {% if selected_zone == zone.id %}selected{% endif %}>{{ zone.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Community</label>
+                    <select name="community" id="filterCommunity" class="form-select select2-filter">
+                        <option value="">All Communities</option>
+                        {% for community in communities %}
+                        <option value="{{ community.id }}" {% if selected_community == community.id %}selected{% endif %}>{{ community.name }} ({{ community.zone.name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Search</label>
+                    <input type="text" name="search" class="form-control" placeholder="Head name, phone..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-filter me-1"></i> Apply Filters</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Households Table -->
+    <div class="main-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5><i class="fas fa-list me-2"></i>All Households</h5>
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addHouseholdModal">
+                <i class="fas fa-plus me-1"></i> New Household
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table id="householdsTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Head of Household</th>
+                        <th>Phone</th>
+                        <th>Community</th>
+                        <th>Members</th>
+                        <th>Registration Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hh in households %}
+                    <tr id="household-row-{{ hh.id }}">
+                        <td><strong>{{ hh.head_of_household }}</strong><br><small class="text-muted">{{ hh.address|truncatechars:40 }}</small></td>
+                        <td>{{ hh.phone|default:"—" }}</td>
+                        <td><span class="badge bg-info bg-opacity-10 text-info px-3 py-2">{{ hh.community.name|default:"—" }}</span></td>
+                        <td class="text-center">{{ hh.member_count }}</td>
+                        <td>{{ hh.registration_date|date:"Y-m-d" }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group"> 
+                                <a href="{% url 'accounts:household_members' hh.id %}" 
+                                class="btn btn-outline-info" title="View Members">
+                                    <i class="fas fa-users"></i>
+                                </a>
+                                <button class="btn btn-sm btn-outline-warning edit-household"
+                                        data-id="{{ hh.id }}"
+                                        data-head="{{ hh.head_of_household }}"
+                                        data-phone="{{ hh.phone|default:'' }}"
+                                        data-address="{{ hh.address|default:'' }}"
+                                        data-community="{{ hh.community_id }}"
+                                        data-members="{{ hh.number_of_family_members }}"
+                                        data-remarks="{{ hh.remarks|default:'' }}"
+                                        data-regdate="{{ hh.registration_date|date:'Y-m-d' }}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger delete-household"
+                                        data-id="{{ hh.id }}"
+                                        data-head="{{ hh.head_of_household }}"
+                                        {% if hh.member_count > 0 %}disabled title="Cannot delete household with members"{% endif %}>
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>                
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addHouseholdModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5><i class="fas fa-plus-circle"></i> Add New Household</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addHouseholdForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Head of Household</label>
+                            <input type="text" name="head_of_household" class="form-control" required placeholder="Full name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" name="phone" class="form-control" placeholder="e.g., 0712345678">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <textarea name="address" class="form-control" rows="2" placeholder="Physical address"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Community</label>
+                            <select name="community" class="form-select select2-community-modal" required>
+                                <option value="">Select community...</option>
+                                {% for community in communities %}
+                                <option value="{{ community.id }}">{{ community.name }} ({{ community.zone.name }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Number of Family Members</label>
+                            <input type="number" name="number_of_family_members" class="form-control" min="1" value="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Registration Date</label>
+                            <input type="date" name="registration_date" class="form-control" value="{% now 'Y-m-d' %}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Remarks</label>
+                            <textarea name="remarks" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Household</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editHouseholdModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5><i class="fas fa-edit"></i> Edit Household</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editHouseholdForm">
+                {% csrf_token %}
+                <input type="hidden" name="id" id="edit-id">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Head of Household</label>
+                            <input type="text" name="head_of_household" id="edit-head" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" name="phone" id="edit-phone" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <textarea name="address" id="edit-address" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Community</label>
+                            <select name="community" id="edit-community" class="form-select select2-community-modal" required>
+                                {% for community in communities %}
+                                <option value="{{ community.id }}">{{ community.name }} ({{ community.zone.name }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Number of Family Members</label>
+                            <input type="number" name="number_of_family_members" id="edit-members" class="form-control" min="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Registration Date</label>
+                            <input type="date" name="registration_date" id="edit-regdate" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Remarks</label>
+                            <textarea name="remarks" id="edit-remarks" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning">Update Household</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteHouseholdModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5><i class="fas fa-exclamation-triangle"></i> Confirm Delete</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the household <strong id="delete-household-name"></strong>?</p>
+                <p class="text-danger">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Household</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay"><div class="loading-spinner"></div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // DataTable
+    if ($('#householdsTable').length && $.fn.DataTable) {
+        $('#householdsTable').DataTable({
+            order: [[0, 'asc']],
+            pageLength: 25,
+            responsive: true,
+            language: { search: "Search:", lengthMenu: "Show _MENU_ entries" },
+            columnDefs: [{ orderable: false, targets: -1 }]
+        });
+    }
+
+    // Select2 for filters (outside modals)
+    $('.select2-filter').select2({ width: '100%', placeholder: 'Select...', allowClear: true });
+
+    // Function to init modal Select2
+    function initModalSelect2(modalId) {
+        $(modalId + ' .select2-community-modal').each(function() {
+            if (!$(this).data('select2')) {
+                $(this).select2({
+                    width: '100%',
+                    placeholder: 'Select community...',
+                    dropdownParent: $(modalId)
+                });
+            }
+        });
+    }
+
+    $('#addHouseholdModal').on('shown.bs.modal', function() { initModalSelect2('#addHouseholdModal'); });
+    $('#editHouseholdModal').on('shown.bs.modal', function() { initModalSelect2('#editHouseholdModal'); });
+
+    // SweetAlert2 toast (same as zones)
+    function showNotification(msg, type = 'success') {
+        Swal.fire({
+            icon: type,
+            title: type === 'success' ? 'Success' : 'Error',
+            text: msg,
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+        });
+    }
+
+    const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+
+    function clearErrors(form) {
+        $(form).find('.is-invalid').removeClass('is-invalid');
+        $(form).find('.invalid-feedback').remove();
+    }
+
+    function displayErrors(form, errors) {
+        clearErrors(form);
+        $.each(errors, function(field, messages) {
+            let input = $(form).find(`[name="${field}"]`);
+            if (input.length) {
+                input.addClass('is-invalid');
+                input.after(`<div class="invalid-feedback d-block">${messages.join('<br>')}</div>`);
+            } else {
+                showNotification(`${field}: ${messages.join(', ')}`, 'error');
+            }
+        });
+    }
+
+    // CREATE
+    $('#addHouseholdForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        $.ajax({
+            url: "{% url 'accounts:household_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $(this).serialize() + '&action=create',
+            success: function(data) {
+                if (data.success) {
+                    $('#addHouseholdModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) displayErrors('#addHouseholdForm', data.errors);
+                    else showNotification(data.message || 'Error saving household', 'error');
+                    $btn.prop('disabled', false).html('Save Household');
+                }
+            },
+            error: function() {
+                showNotification('Server error. Please try again.', 'error');
+                $btn.prop('disabled', false).html('Save Household');
+            }
+        });
+    });
+
+    // EDIT: populate modal
+    $(document).on('click', '.edit-household', function() {
+        const btn = $(this);
+        $('#edit-id').val(btn.data('id'));
+        $('#edit-head').val(btn.data('head'));
+        $('#edit-phone').val(btn.data('phone'));
+        $('#edit-address').val(btn.data('address'));
+        $('#edit-community').val(btn.data('community')).trigger('change');
+        $('#edit-members').val(btn.data('members'));
+        $('#edit-remarks').val(btn.data('remarks'));
+        $('#edit-regdate').val(btn.data('regdate'));
+        clearErrors('#editHouseholdForm');
+        $('#editHouseholdModal').modal('show');
+    });
+
+    $('#editHouseholdForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Updating...');
+        $.ajax({
+            url: "{% url 'accounts:household_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $(this).serialize() + '&action=update',
+            success: function(data) {
+                if (data.success) {
+                    $('#editHouseholdModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) displayErrors('#editHouseholdForm', data.errors);
+                    else showNotification(data.message || 'Error updating household', 'error');
+                    $btn.prop('disabled', false).html('Update Household');
+                }
+            }
+        });
+    });
+
+    // DELETE
+    let deleteId = null;
+    $(document).on('click', '.delete-household', function() {
+        if ($(this).prop('disabled')) return;
+        deleteId = $(this).data('id');
+        $('#delete-household-name').text($(this).data('head'));
+        $('#deleteHouseholdModal').modal('show');
+    });
+
+    $('#confirmDeleteBtn').on('click', function() {
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Deleting...');
+        $.ajax({
+            url: "{% url 'accounts:household_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: { action: 'delete', id: deleteId, csrfmiddlewaretoken: csrftoken },
+            success: function(data) {
+                if (data.success) {
+                    $('#deleteHouseholdModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showNotification(data.message, 'error');
+                    $btn.prop('disabled', false).html('Delete Household');
+                }
+            },
+            error: function() {
+                showNotification('Server error. Could not delete.', 'error');
+                $btn.prop('disabled', false).html('Delete Household');
+            }
+        });
+    });
+
+    // Filter form submit (GET reload)
+    $('#filterForm').on('submit', function(e) {
+        e.preventDefault();
+        const params = $(this).serialize();
+        window.location.href = window.location.pathname + '?' + params;
+    });
+
+    // Dynamic community filter based on zone selection (optional enhancement)
+    $('#filterZone').on('change', function() {
+        const zoneId = $(this).val();
+        const $communitySelect = $('#filterCommunity');
+        if (zoneId) {
+            // Optionally load communities via AJAX – but for simplicity, we rely on page reload.
+            // For better UX, you could fetch filtered communities. But since the filter form submits on apply, we skip.
+        }
+    });
+});
+</script>
+{% endblock %}

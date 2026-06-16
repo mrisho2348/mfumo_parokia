@@ -1,0 +1,371 @@
+{% extends 'public/base_public.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Parokia ya Epifania – Contact Us" %}{% endblock %}
+{% block nav_contact %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Additional contact-specific styling */
+    .contact-info-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        box-shadow: var(--shadow);
+        height: 100%;
+        transition: transform .25s;
+        border: 1px solid rgba(184,148,31,.1);
+    }
+    .contact-info-card:hover {
+        transform: translateY(-4px);
+    }
+    .contact-icon-circle {
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, rgba(184,148,31,.12), rgba(212,175,55,.2));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: var(--gold);
+        margin-bottom: 20px;
+    }
+    .contact-detail {
+        font-size: 15px;
+        color: var(--text-muted);
+        line-height: 1.7;
+        margin-bottom: 8px;
+    }
+    .contact-detail strong {
+        color: var(--navy);
+        font-weight: 600;
+    }
+    .form-group {
+        margin-bottom: 24px;
+    }
+    .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--navy);
+        margin-bottom: 8px;
+        letter-spacing: .03em;
+    }
+    .form-control, .form-select {
+        width: 100%;
+        padding: 12px 16px;
+        font-size: 14px;
+        border: 1px solid rgba(0,0,0,.1);
+        border-radius: var(--radius-sm);
+        transition: border-color .2s, box-shadow .2s;
+        font-family: var(--font-body);
+    }
+    .form-control:focus, .form-select:focus {
+        outline: none;
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(184,148,31,.2);
+    }
+    .map-placeholder {
+        background: var(--ivory-dark);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        aspect-ratio: 16/9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: var(--text-muted);
+    }
+    .faq-item {
+        border-bottom: 1px solid rgba(0,0,0,.05);
+        padding: 24px 0;
+    }
+    .faq-question {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--navy);
+        margin-bottom: 12px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .faq-question i {
+        color: var(--gold);
+        transition: transform .2s;
+    }
+    .faq-question.active i {
+        transform: rotate(180deg);
+    }
+    .faq-answer {
+        font-size: 14px;
+        color: var(--text-muted);
+        line-height: 1.7;
+        display: none;
+        padding-top: 8px;
+    }
+    .faq-answer.show {
+        display: block;
+    }
+    .alert {
+        padding: 16px 20px;
+        border-radius: var(--radius);
+        margin-bottom: 24px;
+        font-size: 14px;
+    }
+    .alert-success {
+        background: rgba(42,157,143,.1);
+        border-left: 4px solid #2a9d8f;
+        color: #1b5e4f;
+    }
+    .alert-error {
+        background: rgba(230,57,70,.1);
+        border-left: 4px solid #e63946;
+        color: #9b2c38;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ PAGE BANNER ══════════════════════════════════════════════════ -->
+<div class="page-banner">
+    <div class="container">
+        <div class="page-banner-eyebrow reveal">{% trans "Get in Touch" %}</div>
+        <h1 class="page-banner-title reveal reveal-delay-1">
+            {% trans "Contact <em>Us</em>" %}
+        </h1>
+        <p class="page-banner-desc reveal reveal-delay-2">
+            {% trans "We would love to hear from you. Reach out for inquiries, prayers, or to get involved." %}
+        </p>
+    </div>
+    <div class="breadcrumb-bar">
+        <div class="container">
+            <a href="{% url 'public:home' %}">{% trans "Home" %}</a>
+            <span class="sep">/</span>
+            <span class="current">{% trans "Contact" %}</span>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ MAIN CONTACT SECTION ═════════════════════════════════════════ -->
+<section class="section bg-ivory">
+    <div class="container">
+        <div class="intro-layout" style="margin-bottom: 64px;">
+            <!-- Contact Form Column -->
+            <div class="reveal">
+                <span class="section-eyebrow">{% trans "Send a Message" %}</span>
+                <h2 class="section-heading">
+                    {% trans "We’re <em>here</em> to help" %}
+                </h2>
+                <div class="divider-gold"></div>
+                <p class="section-body" style="margin-bottom: 32px;">
+                    {% trans "Have a question about sacraments, parish events, or would like to request a prayer? Fill out the form and our parish team will get back to you within 2–3 days." %}
+                </p>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" action="{% url 'public:contact' %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label" for="name">{% trans "Full Name" %} *</label>
+                        <input type="text" id="name" name="name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="email">{% trans "Email Address" %} *</label>
+                        <input type="email" id="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="phone">{% trans "Phone Number" %}</label>
+                        <input type="tel" id="phone" name="phone" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="subject">{% trans "Subject" %} *</label>
+                        <select id="subject" name="subject" class="form-select" required>
+                            <option value="">{% trans "-- Select a topic --" %}</option>
+                            <option value="general">{% trans "General Inquiry" %}</option>
+                            <option value="sacrament">{% trans "Sacrament Request (Baptism, Marriage, etc.)" %}</option>
+                            <option value="prayer">{% trans "Prayer Request" %}</option>
+                            <option value="event">{% trans "Event Participation" %}</option>
+                            <option value="donation">{% trans "Donation / Contribution" %}</option>
+                            <option value="complaint">{% trans "Feedback / Complaint" %}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="message">{% trans "Message" %} *</label>
+                        <textarea id="message" name="message" rows="5" class="form-control" required></textarea>
+                    </div>
+                    <button type="submit" class="btn-gold">
+                        <i class="fas fa-paper-plane"></i> {% trans "Send Message" %}
+                    </button>
+                </form>
+            </div>
+
+            <!-- Contact Info Column -->
+            <div class="reveal reveal-delay-1">
+                <div class="contact-info-card">
+                    <div class="contact-icon-circle">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3 class="value-title" style="margin-bottom: 8px;">{% trans "Parish Office" %}</h3>
+                    <p class="contact-detail">
+                        <strong>{% trans "Address:" %}</strong><br>
+                        P.O. Box 123,<br>
+                        Bagamoyo, Tanzania.
+                    </p>
+                    <p class="contact-detail">
+                        <strong>{% trans "Phone:" %}</strong><br>
+                        +255 123 456 789<br>
+                        +255 987 654 321 (Emergency)
+                    </p>
+                    <p class="contact-detail">
+                        <strong>{% trans "Email:" %}</strong><br>
+                        epifania@catholic-bagamoyo.or.tz
+                    </p>
+                    <div style="margin: 24px 0 16px;">
+                        <div class="divider-gold" style="width: 100%; height: 1px; background: rgba(0,0,0,.08);"></div>
+                    </div>
+                    <div class="contact-icon-circle">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3 class="value-title" style="margin-bottom: 8px;">{% trans "Office Hours" %}</h3>
+                    <p class="contact-detail">
+                        <strong>{% trans "Monday – Friday:" %}</strong> 8:00 AM – 5:00 PM<br>
+                        <strong>{% trans "Saturday:" %}</strong> 9:00 AM – 1:00 PM<br>
+                        <strong>{% trans "Sunday & Public Holidays:" %}</strong> Closed (except for Mass)
+                    </p>
+                    <div style="margin: 24px 0 16px;">
+                        <div class="divider-gold" style="width: 100%; height: 1px; background: rgba(0,0,0,.08);"></div>
+                    </div>
+                    <div class="contact-icon-circle">
+                        <i class="fas fa-church"></i>
+                    </div>
+                    <h3 class="value-title" style="margin-bottom: 8px;">{% trans "Parish Priest" %}</h3>
+                    <p class="contact-detail">
+                        <strong>{% trans "Rev. Fr. John Baptist Mwansasu" %}</strong><br>
+                        {% trans "Available for pastoral appointments. Please call the office to schedule." %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ MAP SECTION ═════════════════════════════════════════════════ -->
+<section class="section bg-ivory-dark">
+    <div class="container">
+        <div class="text-center reveal">
+            <span class="section-eyebrow">{% trans "Find Us" %}</span>
+            <h2 class="section-heading">{% trans "Our <em>Location</em>" %}</h2>
+            <div class="divider-gold divider-center"></div>
+            <p class="section-body" style="margin: 0 auto 32px;">{% trans "We are centrally located in Bagamoyo town, near the old mission and along the main coastal road." %}</p>
+        </div>
+        <div class="map-placeholder reveal">
+            <i class="fas fa-map fa-3x" style="color: var(--gold); margin-bottom: 16px;"></i>
+            <p style="margin-bottom: 8px;">{% trans "Interactive map will be displayed here." %}</p>
+            <p style="font-size: 12px; color: var(--text-muted);">{% trans "Directions: From Bagamoyo town centre, follow the coastal road south for 500m – the parish is on your left." %}</p>
+            <!-- You can embed a Google Maps iframe instead -->
+            <!-- 
+            <iframe src="https://www.google.com/maps/embed?pb=..." width="100%" height="400" style="border:0;" allowfullscreen></iframe>
+            -->
+        </div>
+    </div>
+</section>
+
+<!-- ═══ FREQUENTLY ASKED QUESTIONS ═══════════════════════════════════ -->
+<section class="section bg-ivory">
+    <div class="container">
+        <div class="text-center reveal">
+            <span class="section-eyebrow">{% trans "Help Center" %}</span>
+            <h2 class="section-heading">{% trans "Frequently Asked <em>Questions</em>" %}</h2>
+            <div class="divider-gold divider-center"></div>
+        </div>
+        <div class="reveal" style="max-width: 800px; margin: 48px auto 0;">
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    {% trans "How can I schedule a baptism?" %}
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    {% trans "Please visit the parish office during working hours with a copy of the child’s birth certificate and the parents’ marriage certificate (if married). Baptisms are normally held on Saturdays. It is advisable to contact the office at least one month in advance." %}
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    {% trans "What are the requirements for marriage in the Church?" %}
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    {% trans "Couples should contact the parish priest at least six months before the intended wedding. Required documents include baptism certificates, confirmation certificates (if applicable), civil marriage license, and completion of a marriage preparation course." %}
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    {% trans "Can I make a donation or offering online?" %}
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    {% trans "Yes, you can contribute through our bank account (details available at the parish office) or by using the offering box inside the church. We also accept mobile money via the number displayed on the church notice board. Receipts are available upon request." %}
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    {% trans "How do I join a Small Christian Community (Jumuiya)?" %}
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    {% trans "You can speak to the zone leader after Sunday Mass or contact the parish office. We will help you find the jumuiya closest to your home. Membership is open to all parishioners." %}
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    {% trans "Does the parish offer mass intentions?" %}
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    {% trans "Yes, you may request a Mass intention for a loved one (living or deceased). Please visit the office to book a date. The suggested offering is 10,000 TZS per intention." %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ CTA: VOLUNTEER / VISIT ═══════════════════════════════════════ -->
+<section class="cta-section">
+    <div class="container">
+        <h2 class="cta-title reveal">
+            {% trans "We look forward to <em>welcoming you</em>" %}
+        </h2>
+        <p class="cta-desc reveal reveal-delay-1">
+            {% trans "Whether you are new to the area or have been away, come and experience our community of faith." %}
+        </p>
+        <div class="cta-actions reveal reveal-delay-2">
+            <a href="{% url 'public:events' %}" class="btn-gold">
+                <i class="fas fa-calendar-alt"></i>
+                {% trans "View Mass Times" %}
+            </a>
+            <a href="{% url 'public:about' %}" class="btn-outline">
+                {% trans "Learn About Our Parish" %}
+            </a>
+        </div>
+    </div>
+</section>
+
+<script>
+    function toggleFAQ(element) {
+        const answer = element.nextElementSibling;
+        answer.classList.toggle('show');
+        element.classList.toggle('active');
+    }
+</script>
+
+{% endblock %}

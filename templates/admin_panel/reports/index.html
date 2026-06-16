@@ -1,0 +1,124 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Reports - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .report-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        text-align: center;
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: 1px solid #e9ecef;
+        height: 100%;
+    }
+    .report-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1);
+    }
+    .report-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: #667eea;
+    }
+    .report-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    .report-desc {
+        color: #6c757d;
+        font-size: 0.85rem;
+    }
+    .btn-report {
+        margin-top: 1rem;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 2rem;
+        padding: 0.3rem 1rem;
+        font-size: 0.8rem;
+    }
+    .btn-report:hover {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header">
+        <h1><i class="fas fa-chart-bar me-2"></i>Reports</h1>
+        <p class="mb-0">Generate and export parish reports</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
+                <div class="report-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                <div class="report-title">Contributions Report</div>
+                <div class="report-desc">Zaka, Sadaka, Mavuno summaries</div>
+                <a href="{% url 'accounts:report_contributions' %}" class="btn btn-report">Generate <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
+                <div class="report-icon"><i class="fas fa-users"></i></div>
+                <div class="report-title">Members Report</div>
+                <div class="report-desc">Member directory, baptisms, apostolate</div>
+                  <a href="{% url 'accounts:report_members' %}" class="btn btn-report">Generate <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
+                <div class="report-icon"><i class="fas fa-chart-matrix"></i></div>
+                <div class="report-title">Member Contribution Matrix</div>
+                <div class="report-desc">Monthly contributions by member & community</div>
+                <a href="{% url 'accounts:member_contribution_matrix' %}" class="btn btn-report">Generate <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
+                <div class="report-icon"><i class="fas fa-church"></i></div>
+                <div class="report-title">Sacraments Report</div>
+                <div class="report-desc">Baptisms, Confirmations, Marriages</div>
+                  <a href="{% url 'accounts:report_sacraments' %}" class="btn btn-report">Generate <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
+                <div class="report-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="report-title">Budget Report</div>
+                <div class="report-desc">Budget vs Actual per financial year</div>
+                <a href="{% url 'accounts:report_budget' %}" class="btn btn-report">Generate <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
+                <div class="report-icon"><i class="fas fa-calendar-alt"></i></div>
+                <div class="report-title">Events Report</div>
+                <div class="report-desc">Event calendar and attendance</div>
+                 <a href="{% url 'accounts:report_events' %}" class="btn btn-report">Generate <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
+                <div class="report-icon"><i class="fas fa-boxes"></i></div>
+                <div class="report-title">Assets Report</div>
+                <div class="report-desc">Inventory and asset conditions</div>
+                  <a href="{% url 'accounts:report_assets' %}" class="btn btn-report">Generate <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

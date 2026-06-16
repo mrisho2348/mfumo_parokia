@@ -1,0 +1,2388 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-06-15 18:54+0300\n"
+"PO-Revision-Date: 2026-06-15 20:00+0300\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: Swahili <sw@li.org>\n"
+"Language: sw\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: .\mfumo_parokia\settings.py:146
+msgid "Swahili"
+msgstr "Kiswahili"
+
+#: .\mfumo_parokia\settings.py:147
+msgid "English"
+msgstr "Kiingereza"
+
+#: .\public_website\views.py:20 .\templates\public\about.html:170
+#: .\templates\public\base_public.html:630
+#: .\templates\public\base_public.html:669 .\templates\public\contact.html:147
+#: .\templates\public\events.html:209
+msgid "Home"
+msgstr "Nyumbani"
+
+#: .\public_website\views.py:36 .\templates\public\base_public.html:632
+#: .\templates\public\events.html:211
+msgid "Events"
+msgstr "Matukio"
+
+#: .\public_website\views.py:39 .\templates\public\base_public.html:633
+#: .\templates\public\base_public.html:691 .\templates\public\contact.html:149
+msgid "Contact"
+msgstr "Wasiliana"
+
+#: .\templates\public\about.html:5
+msgid "Parokia ya Epifania – About Us"
+msgstr "Parokia ya Epifania – Kuhusu Sisi"
+
+#: .\templates\public\about.html:160 .\templates\public\home.html:605
+msgid "Parokia ya Epifania"
+msgstr "Parokia ya Epifania"
+
+#: .\templates\public\about.html:162
+msgid "About <em>Our Parish</em>"
+msgstr "Kuhusu <em>Parokia Yetu</em>"
+
+#: .\templates\public\about.html:165
+msgid ""
+"Faith, unity, and service since 1994 — a Catholic community rooted in the "
+"Diocese of Bagamoyo."
+msgstr ""
+"Imani, umoja, na huduma tangu 1994 — jumuiya ya Kikatoliki iliyopandwa mizizi "
+"katika Dayosisi ya Bagamoyo."
+
+#: .\templates\public\about.html:172 .\templates\public\base_public.html:631
+msgid "About"
+msgstr "Kuhusu"
+
+#: .\templates\public\about.html:182
+msgid "Our Journey"
+msgstr "Safari Yetu"
+
+#: .\templates\public\about.html:184
+msgid "A story of <em>faith</em> and <em>community</em>"
+msgstr "Hadithi ya <em>imani</em> na <em>jumuiya</em>"
+
+#: .\templates\public\about.html:188
+msgid ""
+"Parokia ya Epifania was established in 1994 to serve the growing Catholic "
+"population in Bagamoyo and its surrounding villages. From a small chapel by "
+"the Indian Ocean, we have grown into a vibrant parish with 12 zones, over 48 "
+"small Christian communities, and thousands of faithful members."
+msgstr ""
+"Parokia ya Epifania ilianzishwa mwaka 1994 ili kuhudumia waumini wa Kikatoliki "
+"wanaokua huko Bagamoyo na vijiji vinavyoizunguka. Kutoka kanisa dogo kando ya "
+"Bahari ya Hindi, tumekua na kuwa parokia yenye nguvu yenye kanda 12, zaidi ya "
+"jumuiya ndogo ndogo 48, na waumini elfu wenye imani."
+
+#: .\templates\public\about.html:191
+msgid ""
+"Named after the Epiphany of the Lord, our parish celebrates God's "
+"manifestation to all peoples — a call to welcome everyone, regardless of "
+"background. We remain committed to the New Evangelization, youth formation, "
+"and integral human development."
+msgstr ""
+"Ikiwa na jina la Epifania ya Bwana, parokia yetu inaadhimisha ufunuo wa Mungu "
+"kwa watu wote — wito wa kukaribisha kila mtu, bila kujali asili yake. Tunaendelea "
+"kujitolea kwa Uinjilishaji Mpya, malezi ya vijana, na maendeleo kamili ya binadamu."
+
+#: .\templates\public\about.html:196
+msgid "Parish historical photo"
+msgstr "Picha ya historia ya parokia"
+
+#: .\templates\public\about.html:199
+msgid "Founded"
+msgstr "Ilianzishwa"
+
+#: .\templates\public\about.html:208
+msgid "Milestones"
+msgstr "Hatua Muhimu"
+
+#: .\templates\public\about.html:213
+msgid "Parish Established"
+msgstr "Parokia Ilianzishwa"
+
+#: .\templates\public\about.html:213
+msgid "First Mass celebrated under the patronage of the Epiphany."
+msgstr "Misa ya kwanza ilisherehekewa chini ya ulinzi wa Epifania."
+
+#: .\templates\public\about.html:217
+msgid "New Church Built"
+msgstr "Kanisa Jipya Lilijengwa"
+
+#: .\templates\public\about.html:217
+msgid "Current sanctuary dedicated by the Bishop of Bagamoyo."
+msgstr "Hekalu la sasa lilitolewa na Askofu wa Bagamoyo."
+
+#: .\templates\public\about.html:221 .\templates\public\about.html:306
+msgid "Small Christian Communities"
+msgstr "Jumuiya Ndogo Ndogo za Kikristo"
+
+#: .\templates\public\about.html:221
+msgid "Formal establishment of Jumuiya ndogo ndogo across all zones."
+msgstr "Uanzishaji rasmi wa Jumuiya ndogo ndogo katika kanda zote."
+
+#: .\templates\public\about.html:225
+msgid "Parish Digital Transformation"
+msgstr "Mabadiliko ya Kidijitali ya Parokia"
+
+#: .\templates\public\about.html:225
+msgid "Launch of the integrated management system and online presence."
+msgstr "Uzinduzi wa mfumo wa usimamizi uliounganishwa na uwepo mtandaoni."
+
+#: .\templates\public\about.html:236
+msgid "Our Guiding Light"
+msgstr "Mwanga Wetu wa Mwongozo"
+
+#: .\templates\public\about.html:237
+msgid "Mission & <em>Vision</em>"
+msgstr "Dhamira & <em>Maono</em>"
+
+#: .\templates\public\about.html:245
+msgid "Mission"
+msgstr "Dhamira"
+
+#: .\templates\public\about.html:247
+msgid ""
+"To proclaim the Gospel of Jesus Christ, celebrate the sacraments with "
+"reverence, and build a community of love, justice, and service that radiates "
+"the light of Epiphany to all of Bagamoyo and beyond."
+msgstr ""
+"Kutangaza Injili ya Yesu Kristo, kusherehekea sakramenti kwa heshima, "
+"na kujenga jumuiya ya upendo, haki, na huduma inayoeneza nuru ya Epifania "
+"kwa Bagamoyo yote na zaidi ya hapo."
+
+#: .\templates\public\about.html:254
+msgid "Vision"
+msgstr "Maono"
+
+#: .\templates\public\about.html:256
+msgid ""
+"A model parish where every member discovers their gifts, families are "
+"strengthened in faith, and the Church becomes a living sign of hope and "
+"reconciliation in the Diocese of Bagamoyo."
+msgstr ""
+"Parokia mfano ambapo kila mwanachama hugundua vipaji vyake, familia "
+"zinaoimarishwa katika imani, na Kanisa linakuwa ishara hai ya matumaini na "
+"upatanisho katika Dayosisi ya Bagamoyo."
+
+#: .\templates\public\about.html:267
+msgid "What We Stand For"
+msgstr "Tunachoimani"
+
+#: .\templates\public\about.html:268
+msgid "Our Core <em>Values</em>"
+msgstr "Maadili Yetu <em>Makuu</em>"
+
+#: .\templates\public\about.html:274
+msgid "Prayer & Worship"
+msgstr "Sala & Ibada"
+
+#: .\templates\public\about.html:275
+msgid ""
+"The Eucharist is the source and summit of our life. We prioritise liturgical "
+"prayer and personal devotion."
+msgstr ""
+"Ekaristi ndiyo chanzo na kilele cha maisha yetu. Tunatanguliza sala ya liturujia "
+"na ibada ya kibinafsi."
+
+#: .\templates\public\about.html:279 .\templates\public\home.html:875
+msgid "Community"
+msgstr "Jumuiya"
+
+#: .\templates\public\about.html:280
+msgid ""
+"Small Christian communities are the heartbeat of our pastoral care and "
+"mutual support."
+msgstr ""
+"Jumuiya ndogo ndogo za Kikristo ndizo moyo wa huduma yetu ya kichungaji na "
+"msaada wa pande zote."
+
+#: .\templates\public\about.html:284
+msgid "Formation"
+msgstr "Malezi"
+
+#: .\templates\public\about.html:285
+msgid "Lifelong faith formation for children, youth, adults, and families."
+msgstr "Malezi ya imani ya maisha yote kwa watoto, vijana, watu wazima, na familia."
+
+#: .\templates\public\about.html:289
+msgid "Service"
+msgstr "Huduma"
+
+#: .\templates\public\about.html:290
+msgid ""
+"Charity to the poor, care for the sick, and outreach to the marginalised."
+msgstr ""
+"Msaada kwa maskini, huduma kwa wagonjwa, na kufikia waliotengwa."
+
+#: .\templates\public\about.html:302 .\templates\public\home.html:655
+msgid "Zones (Kanda)"
+msgstr "Kanda"
+
+#: .\templates\public\about.html:310
+msgid "Households"
+msgstr "Kaya"
+
+#: .\templates\public\about.html:314 .\templates\public\home.html:663
+msgid "Registered Members"
+msgstr "Wanachama Waliojisajili"
+
+#: .\templates\public\about.html:324
+msgid "Shepherds of the Flock"
+msgstr "Wachungaji wa Kundi"
+
+#: .\templates\public\about.html:325
+msgid "Parish <em>Leadership</em>"
+msgstr "<em>Uongozi</em> wa Parokia"
+
+#: .\templates\public\about.html:327
+msgid "Our priests, religious, and lay ministers who accompany the community."
+msgstr "Makasisi wetu, watawa, na wahudumu wa walei wanaoandamana na jumuiya."
+
+#: .\templates\public\about.html:335 .\templates\public\contact.html:254
+msgid "Rev. Fr. John Baptist Mwansasu"
+msgstr "Rev. Fr. John Baptist Mwansasu"
+
+#: .\templates\public\about.html:336
+msgid "Parish Priest (since 2021)"
+msgstr "Kasisi wa Parokia (tangu 2021)"
+
+#: .\templates\public\about.html:337
+msgid ""
+"Fr. John has served in Bagamoyo Diocese for over 15 years. He is passionate "
+"about youth ministry, catechesis, and fostering small Christian communities."
+msgstr ""
+"Padre John amehudumu katika Dayosisi ya Bagamoyo kwa zaidi ya miaka 15. Ana "
+"shauku kubwa kuhusu huduma ya vijana, mafundisho ya dini, na kukuza jumuiya "
+"ndogo ndogo za Kikristo."
+
+#: .\templates\public\about.html:346
+msgid "Rev. Fr. Peter Joseph"
+msgstr "Rev. Fr. Peter Joseph"
+
+#: .\templates\public\about.html:347
+msgid "Assistant Priest"
+msgstr "Kasisi Msaidizi"
+
+#: .\templates\public\about.html:348
+msgid ""
+"Fr. Peter coordinates liturgy, sacramental preparation, and the parish’s "
+"social outreach programs."
+msgstr ""
+"Padre Peter anaratibu liturujia, maandalizi ya sakramenti, na programu za "
+"huduma za kijamii za parokia."
+
+#: .\templates\public\about.html:354
+msgid "Meet the full pastoral team"
+msgstr "Kutana na timu nzima ya kichungaji"
+
+#: .\templates\public\about.html:365
+msgid "Visit us or <em>become a member</em>"
+msgstr "Tutembelee au <em>kuwa mwanachama</em>"
+
+#: .\templates\public\about.html:368
+msgid ""
+"We welcome all — whether you are new to the area, a returning Catholic, or "
+"seeking a spiritual home."
+msgstr ""
+"Tunakaribisha wote — iwe wewe ni mgeni katika eneo hili, Mkatoliki anayerudi, "
+"au unayetafuta nyumba ya kiroho."
+
+#: .\templates\public\about.html:373 .\templates\public\contact.html:267
+msgid "Find Us"
+msgstr "Tupate"
+
+#: .\templates\public\about.html:376
+msgid "Upcoming Masses"
+msgstr "Misa Zinazokuja"
+
+#: .\templates\public\base_public.html:602 .\templates\public\home.html:922
+msgid "Language"
+msgstr "Lugha"
+
+#: .\templates\public\base_public.html:621
+msgid "Parish · Bagamoyo"
+msgstr "Parokia · Bagamoyo"
+
+#: .\templates\public\base_public.html:635
+msgid "Admin Login"
+msgstr "Admin Login"
+
+#: .\templates\public\base_public.html:637
+msgid "Dashboard"
+msgstr "Dashibodi"
+
+#: .\templates\public\base_public.html:655
+msgid "Catholic Diocese of Bagamoyo"
+msgstr "Dayosisi Katoliki ya Bagamoyo"
+
+#: .\templates\public\base_public.html:656
+msgid ""
+"Rooted in faith, grown in community. Serving God and neighbour in the heart "
+"of Bagamoyo since our founding."
+msgstr ""
+"Imepandwa mizizi katika imani, imekua katika jumuiya. Kumhudumia Mungu na "
+"jirani katika moyo wa Bagamoyo tangu tulipoanzishwa."
+
+#: .\templates\public\base_public.html:667
+msgid "Quick Links"
+msgstr "Viungo vya Haraka"
+
+#: .\templates\public\base_public.html:670
+msgid "About the Parish"
+msgstr "Kuhusu Parokia"
+
+#: .\templates\public\base_public.html:671
+msgid "Events & Liturgy"
+msgstr "Matukio & Liturujia"
+
+#: .\templates\public\base_public.html:672 .\templates\public\events.html:331
+msgid "Contact Us"
+msgstr "Wasiliana Nasi"
+
+#: .\templates\public\base_public.html:673
+msgid "Admin Portal"
+msgstr "Lango la Msimamizi"
+
+#: .\templates\public\base_public.html:679 .\templates\public\home.html:735
+msgid "Sacraments"
+msgstr "Sakramenti"
+
+#: .\templates\public\base_public.html:681
+msgid "Baptism"
+msgstr "Ubatizo"
+
+#: .\templates\public\base_public.html:682
+msgid "First Communion"
+msgstr "Komunyo ya Kwanza"
+
+#: .\templates\public\base_public.html:683
+msgid "Confirmation"
+msgstr "Kipaimara"
+
+#: .\templates\public\base_public.html:684
+msgid "Marriage"
+msgstr "Ndoa"
+
+#: .\templates\public\base_public.html:685 .\templates\public\home.html:951
+msgid "Confession"
+msgstr "Ungamo"
+
+#: .\templates\public\base_public.html:706
+msgid "Office: Mon–Fri 8am–5pm"
+msgstr "Ofisi: Jumatatu–Ijumaa 8asubuhi–5jioni"
+
+#: .\templates\public\base_public.html:713
+msgid "Catholic Diocese of Bagamoyo. All rights reserved."
+msgstr "Dayosisi Katoliki ya Bagamoyo. Haki zote zimehifadhiwa."
+
+#: .\templates\public\base_public.html:717
+msgid "In Nominis Dei"
+msgstr "Kwa Jina la Mungu"
+
+#: .\templates\public\contact.html:4
+msgid "Parokia ya Epifania – Contact Us"
+msgstr "Parokia ya Epifania – Wasiliana Nasi"
+
+#: .\templates\public\contact.html:137 .\templates\public\home.html:708
+msgid "Get in Touch"
+msgstr "Wasiliana Nasi"
+
+#: .\templates\public\contact.html:139
+msgid "Contact <em>Us</em>"
+msgstr "Wasiliana <em>Nasi</em>"
+
+#: .\templates\public\contact.html:142
+msgid ""
+"We would love to hear from you. Reach out for inquiries, prayers, or to get "
+"involved."
+msgstr ""
+"Tungependa kusikia kutoka kwako. Wasiliana nasi kwa maswali, maombi, au "
+"kujiunga na shughuli zetu."
+
+#: .\templates\public\contact.html:160
+msgid "Send a Message"
+msgstr "Tuma Ujumbe"
+
+#: .\templates\public\contact.html:162
+msgid "We’re <em>here</em> to help"
+msgstr "Tuko <em>hapa</em> kusaidia"
+
+#: .\templates\public\contact.html:166
+msgid ""
+"Have a question about sacraments, parish events, or would like to request a "
+"prayer? Fill out the form and our parish team will get back to you within 2–"
+"3 days."
+msgstr ""
+"Una swali kuhusu sakramenti, matukio ya parokia, au ungependa kuomba sala? "
+"Jaza fomu na timu yetu ya parokia itakujibu ndani ya siku 2–3."
+
+#: .\templates\public\contact.html:180
+msgid "Full Name"
+msgstr "Jina Kamili"
+
+#: .\templates\public\contact.html:184
+msgid "Email Address"
+msgstr "Anwani ya Barua Pepe"
+
+#: .\templates\public\contact.html:188
+msgid "Phone Number"
+msgstr "Nambari ya Simu"
+
+#: .\templates\public\contact.html:192
+msgid "Subject"
+msgstr "Mada"
+
+#: .\templates\public\contact.html:194
+msgid "-- Select a topic --"
+msgstr "-- Chagua mada --"
+
+#: .\templates\public\contact.html:195
+msgid "General Inquiry"
+msgstr "Swali la Jumla"
+
+#: .\templates\public\contact.html:196
+msgid "Sacrament Request (Baptism, Marriage, etc.)"
+msgstr "Ombi la Sakramenti (Ubatizo, Ndoa, n.k.)"
+
+#: .\templates\public\contact.html:197
+msgid "Prayer Request"
+msgstr "Ombi la Sala"
+
+#: .\templates\public\contact.html:198
+msgid "Event Participation"
+msgstr "Ushiriki katika Tukio"
+
+#: .\templates\public\contact.html:199
+msgid "Donation / Contribution"
+msgstr "Mchango / Sadaka"
+
+#: .\templates\public\contact.html:200
+msgid "Feedback / Complaint"
+msgstr "Maoni / Malalamiko"
+
+#: .\templates\public\contact.html:204
+msgid "Message"
+msgstr "Ujumbe"
+
+#: .\templates\public\contact.html:208
+msgid "Send Message"
+msgstr "Tuma Ujumbe"
+
+#: .\templates\public\contact.html:219
+msgid "Parish Office"
+msgstr "Ofisi ya Parokia"
+
+#: .\templates\public\contact.html:221
+msgid "Address:"
+msgstr "Anwani:"
+
+#: .\templates\public\contact.html:226
+msgid "Phone:"
+msgstr "Simu:"
+
+#: .\templates\public\contact.html:231
+msgid "Email:"
+msgstr "Barua Pepe:"
+
+#: .\templates\public\contact.html:240
+msgid "Office Hours"
+msgstr "Masaa ya Ofisi"
+
+#: .\templates\public\contact.html:242
+msgid "Monday – Friday:"
+msgstr "Jumatatu – Ijumaa:"
+
+#: .\templates\public\contact.html:243
+msgid "Saturday:"
+msgstr "Jumamosi:"
+
+#: .\templates\public\contact.html:244
+msgid "Sunday & Public Holidays:"
+msgstr "Jumapili & Sikukuu za Taifa:"
+
+#: .\templates\public\contact.html:252
+msgid "Parish Priest"
+msgstr "Kasisi wa Parokia"
+
+#: .\templates\public\contact.html:255
+msgid ""
+"Available for pastoral appointments. Please call the office to schedule."
+msgstr ""
+"Yuko tayari kwa miadi ya kichungaji. Tafadhali piga simu ofisini kupanga ratiba."
+
+#: .\templates\public\contact.html:268
+msgid "Our <em>Location</em>"
+msgstr "<em>Mahali</em> Tulipo"
+
+#: .\templates\public\contact.html:270
+msgid ""
+"We are centrally located in Bagamoyo town, near the old mission and along "
+"the main coastal road."
+msgstr ""
+"Tuko katikati ya mji wa Bagamoyo, karibu na misheni ya zamani na kando ya "
+"barabara kuu ya pwani."
+
+#: .\templates\public\contact.html:274
+msgid "Interactive map will be displayed here."
+msgstr "Ramani inayoweza kuingiliana itaonyeshwa hapa."
+
+#: .\templates\public\contact.html:275
+msgid ""
+"Directions: From Bagamoyo town centre, follow the coastal road south for "
+"500m – the parish is on your left."
+msgstr ""
+"Mwelekeo: Kutoka katikati ya mji wa Bagamoyo, fuata barabara ya pwani kuelekea "
+"kusini kwa mita 500 – parokia iko upande wako wa kushoto."
+
+#: .\templates\public\contact.html:288
+msgid "Help Center"
+msgstr "Kituo cha Msaada"
+
+#: .\templates\public\contact.html:289
+msgid "Frequently Asked <em>Questions</em>"
+msgstr "<em>Maswali</em> Yanayoulizwa Mara kwa Mara"
+
+#: .\templates\public\contact.html:295
+msgid "How can I schedule a baptism?"
+msgstr "Ninawezaje kupanga ubatizo?"
+
+#: .\templates\public\contact.html:299
+msgid ""
+"Please visit the parish office during working hours with a copy of the "
+"child’s birth certificate and the parents’ marriage certificate (if "
+"married). Baptisms are normally held on Saturdays. It is advisable to "
+"contact the office at least one month in advance."
+msgstr ""
+"Tafadhali tembelea ofisi ya parokia wakati wa saa za kazi ukiwa na nakala ya "
+"cheti cha kuzaliwa cha mtoto na cheti cha ndoa cha wazazi (kama wameolewa). "
+"Ubatizo kawaida hufanywa Jumamosi. Inashauriwa kuwasiliana na ofisi angalau "
+"mwezi mmoja mapema."
+
+#: .\templates\public\contact.html:304
+msgid "What are the requirements for marriage in the Church?"
+msgstr "Mahitaji ya ndoa kanisani ni yapi?"
+
+#: .\templates\public\contact.html:308
+msgid ""
+"Couples should contact the parish priest at least six months before the "
+"intended wedding. Required documents include baptism certificates, "
+"confirmation certificates (if applicable), civil marriage license, and "
+"completion of a marriage preparation course."
+msgstr ""
+"Wanandoa wanapaswa kuwasiliana na kasisi wa parokia angalau miezi sita kabla "
+"ya harusi iliyopangwa. Nyaraka zinazohitajika ni pamoja na vyeti vya ubatizo, "
+"vyeti vya kipaimara (ikiwa vinatumika), leseni ya ndoa ya kiraia, na "
+"kukamilisha kozi ya maandalizi ya ndoa."
+
+#: .\templates\public\contact.html:313
+msgid "Can I make a donation or offering online?"
+msgstr "Je, ninaweza kutoa mchango au sadaka mtandaoni?"
+
+#: .\templates\public\contact.html:317
+msgid ""
+"Yes, you can contribute through our bank account (details available at the "
+"parish office) or by using the offering box inside the church. We also "
+"accept mobile money via the number displayed on the church notice board. "
+"Receipts are available upon request."
+msgstr ""
+"Ndiyo, unaweza kuchangia kupitia akaunti yetu ya benki (maelezo yanapatikana "
+"ofisini mwa parokia) au kwa kutumia sanduku la sadaka ndani ya kanisa. Pia "
+"tunakubali pesa za simu kupitia nambari iliyoonyeshwa kwenye bodi ya matangazo "
+"ya kanisa. Risiti zinapatikana kwa ombi."
+
+#: .\templates\public\contact.html:322
+msgid "How do I join a Small Christian Community (Jumuiya)?"
+msgstr "Ninajiunaje na Jumuiya Ndogo ya Kikristo?"
+
+#: .\templates\public\contact.html:326
+msgid ""
+"You can speak to the zone leader after Sunday Mass or contact the parish "
+"office. We will help you find the jumuiya closest to your home. Membership "
+"is open to all parishioners."
+msgstr ""
+"Unaweza kuzungumza na kiongozi wa kanda baada ya Misa ya Jumapili au "
+"kuwasiliana na ofisi ya parokia. Tutakusaidia kupata jumuiya iliyo karibu "
+"zaidi na nyumba yako. Uanachama uko wazi kwa waumini wote."
+
+#: .\templates\public\contact.html:331
+msgid "Does the parish offer mass intentions?"
+msgstr "Je, parokia inatoa nia za Misa?"
+
+#: .\templates\public\contact.html:335
+msgid ""
+"Yes, you may request a Mass intention for a loved one (living or deceased). "
+"Please visit the office to book a date. The suggested offering is 10,000 TZS "
+"per intention."
+msgstr ""
+"Ndiyo, unaweza kuomba nia ya Misa kwa mpendwa wako (aliye hai au aliyefariki). "
+"Tafadhali tembelea ofisi ili kuweka tarehe. Sadaka inayopendekezwa ni shilingi "
+"10,000 kwa kila nia."
+
+#: .\templates\public\contact.html:346
+msgid "We look forward to <em>welcoming you</em>"
+msgstr "Tunatarajia <em>kukukaribisha</em>"
+
+#: .\templates\public\contact.html:349
+msgid ""
+"Whether you are new to the area or have been away, come and experience our "
+"community of faith."
+msgstr ""
+"Iwe wewe ni mgeni katika eneo hili au umekuwa mbali, njoo upate uzoefu wa "
+"jumuiya yetu ya imani."
+
+#: .\templates\public\contact.html:354
+msgid "View Mass Times"
+msgstr "Angalia Nyakati za Misa"
+
+#: .\templates\public\contact.html:357
+msgid "Learn About Our Parish"
+msgstr "Jifunze Kuhusu Parokia Yetu"
+
+#: .\templates\public\events.html:4
+msgid "Parokia ya Epifania – Events"
+msgstr "Parokia ya Epifania – Matukio"
+
+#: .\templates\public\events.html:199
+msgid "Parish Calendar"
+msgstr "Kalenda ya Parokia"
+
+#: .\templates\public\events.html:201
+msgid "Events & <em>Liturgies</em>"
+msgstr "Matukio & <em>Liturujia</em>"
+
+#: .\templates\public\events.html:204
+msgid ""
+"Stay updated with masses, devotions, community gatherings, and special "
+"celebrations."
+msgstr ""
+"Endelea kupata taarifa kuhusu misa, ibada, mikutano ya jumuiya, na "
+"sherehe maalum."
+
+#: .\templates\public\events.html:221
+msgid "Upcoming"
+msgstr "Yanayokuja"
+
+#: .\templates\public\events.html:224
+msgid "Past Events"
+msgstr "Matukio Yaliyopita"
+
+#: .\templates\public\events.html:246 .\templates\public\events.html:271
+#: .\templates\public\home.html:839 .\templates\public\home.html:862
+msgid "Parish Grounds"
+msgstr "Uwanja wa Parokia"
+
+#: .\templates\public\events.html:252
+msgid "View Details"
+msgstr "Ona Maelezo"
+
+#: .\templates\public\events.html:269
+msgid "Date:"
+msgstr "Tarehe:"
+
+#: .\templates\public\events.html:270
+msgid "Time:"
+msgstr "Saa:"
+
+#: .\templates\public\events.html:271
+msgid "Location:"
+msgstr "Mahali:"
+
+#: .\templates\public\events.html:272
+msgid "Description:"
+msgstr "Maelezo:"
+
+#: .\templates\public\events.html:276
+msgid "This event requires police security clearance."
+msgstr "Tukio hili linahitaji kibali cha usalama cha polisi."
+
+#: .\templates\public\events.html:281
+msgid "Close"
+msgstr "Funga"
+
+#: .\templates\public\events.html:289
+msgid "No events found"
+msgstr "Hakuna matukio yaliyopatikana"
+
+#: .\templates\public\events.html:290
+msgid ""
+"There are currently no events in this category. Please check back later or "
+"visit our parish office for updates."
+msgstr ""
+"Kwa sasa hakuna matukio katika kategoria hii. Tafadhali angalia tena baadaye "
+"au tembelea ofisi yetu ya parokia kwa habari zaidi."
+
+#: .\templates\public\events.html:291 .\templates\public\home.html:965
+msgid "Contact the Parish"
+msgstr "Wasiliana na Parokia"
+
+#: .\templates\public\events.html:321
+msgid "Don't miss an <em>event</em>"
+msgstr "Usikose <em>tukio</em> lolote"
+
+#: .\templates\public\events.html:324
+msgid ""
+"Subscribe to our parish newsletter or follow us on social media for the "
+"latest updates."
+msgstr ""
+"Jiandikishe kwa jarida letu la parokia au tufuate kwenye mitandao ya kijamii "
+"kwa habari za hivi karibuni."
+
+#: .\templates\public\events.html:328
+msgid "Subscribe"
+msgstr "Jiandikishe"
+
+#: .\templates\public\home.html:4
+msgid "Parokia ya Epifania – Bagamoyo | Home"
+msgstr "Parokia ya Epifania – Bagamoyo | Nyumbani"
+
+#: .\templates\public\home.html:601
+msgid "Dayosisi Katoliki ya Bagamoyo"
+msgstr "Dayosisi Katoliki ya Bagamoyo"
+
+#: .\templates\public\home.html:604
+msgid "Karibu katika"
+msgstr "Karibu katika"
+
+#: .\templates\public\home.html:608
+msgid ""
+"Jumuiya ya imani, matumaini na upendo — rooted in God, serving each other in "
+"Bagamoyo and beyond."
+msgstr ""
+"Jumuiya ya imani, matumaini na upendo — imepandwa mizizi kwa Mungu, "
+"tukihudumiana huko Bagamoyo na zaidi ya hapo."
+
+#: .\templates\public\home.html:613
+msgid "Upcoming Events"
+msgstr "Matukio Yanayokuja"
+
+#: .\templates\public\home.html:616
+msgid "Our Story"
+msgstr "Hadithi Yetu"
+
+#: .\templates\public\home.html:627
+msgid "Mass Times"
+msgstr "Nyakati za Misa"
+
+#: .\templates\public\home.html:631
+msgid "Weekdays"
+msgstr "Siku za Wiki"
+
+#: .\templates\public\home.html:636
+msgid "Sunday (Kiswahili)"
+msgstr "Jumapili (Kiswahili)"
+
+#: .\templates\public\home.html:641
+msgid "Sunday (English)"
+msgstr "Jumapili (Kiingereza)"
+
+#: .\templates\public\home.html:659
+msgid "Communities (Jumuiya)"
+msgstr "Jumuiya"
+
+#: .\templates\public\home.html:667
+msgid "Years of Service"
+msgstr "Miaka ya Huduma"
+
+#: .\templates\public\home.html:680
+msgid "Church interior"
+msgstr "Ndani ya kanisa"
+
+#: .\templates\public\home.html:686
+msgid "Years of<br>Community"
+msgstr "Miaka ya<br>Jumuiya"
+
+#: .\templates\public\home.html:691
+msgid "Who We Are"
+msgstr "Sisi ni Nani"
+
+#: .\templates\public\home.html:693
+msgid "Faith that"
+msgstr "Imani inayo"
+
+#: .\templates\public\home.html:693
+msgid "unites"
+msgstr "unganisha"
+
+#: .\templates\public\home.html:693
+msgid "a community"
+msgstr "jumuiya"
+
+#: .\templates\public\home.html:697
+msgid ""
+"Parokia ya Epifania is part of the Catholic Diocese of Bagamoyo, Tanzania. "
+"We are a vibrant community of believers spread across multiple zones, "
+"communities and households — all journeying together in prayer, service and "
+"sacramental life."
+msgstr ""
+"Parokia ya Epifania ni sehemu ya Dayosisi Katoliki ya Bagamoyo, Tanzania. "
+"Sisi ni jumuiya yenye nguvu ya waumini iliyoenea katika kanda nyingi, "
+"jumuiya na kaya — wote tukisafiri pamoja katika sala, huduma na maisha "
+"ya sakramenti."
+
+#: .\templates\public\home.html:700
+msgid ""
+"From the shores of the Indian Ocean to the inland villages, our parishes "
+"doors are open to all who seek God, community and the peace of Christ."
+msgstr ""
+"Kutoka pwani za Bahari ya Hindi hadi vijiji vya ndani, milango ya parokia "
+"yetu iko wazi kwa wote wanaomtafuta Mungu, jumuiya na amani ya Kristo."
+
+#: .\templates\public\home.html:704
+msgid "Learn Our Story"
+msgstr "Jifunze Hadithi Yetu"
+
+#: .\templates\public\home.html:720
+msgid "Parish Life"
+msgstr "Maisha ya Parokia"
+
+#: .\templates\public\home.html:721
+msgid "How we <em>serve</em> together"
+msgstr "Jinsi tunavyo<em>huduma</em> pamoja"
+
+#: .\templates\public\home.html:724
+msgid ""
+"From worship to welfare, from sacraments to social support — the parish is "
+"at the heart of your journey."
+msgstr ""
+"Kutoka ibada hadi ustawi, kutoka sakramenti hadi msaada wa kijamii — "
+"parokia iko moyoni mwa safari yako."
+
+#: .\templates\public\home.html:730
+msgid "Holy Mass"
+msgstr "Misa Takatifu"
+
+#: .\templates\public\home.html:731
+msgid ""
+"Celebrate the Eucharist daily. Masses offered in Kiswahili and English "
+"throughout the week."
+msgstr ""
+"Sherehekea Ekaristi kila siku. Misa hutolewa kwa Kiswahili na Kiingereza "
+"katika wiki yote."
+
+#: .\templates\public\home.html:736
+msgid ""
+"Baptism, First Communion, Confirmation, Marriage, and Confession "
+"administered with care and reverence."
+msgstr ""
+"Ubatizo, Komunyo ya Kwanza, Kipaimara, Ndoa, na Ungamo "
+"vinatolewa kwa makini na heshima."
+
+#: .\templates\public\home.html:740
+msgid "Small Communities"
+msgstr "Jumuiya Ndogo Ndogo"
+
+#: .\templates\public\home.html:741
+msgid ""
+"Jumuiya ndogo ndogo gather weekly for prayer, scripture sharing and mutual "
+"support across 48+ communities."
+msgstr ""
+"Jumuiya ndogo ndogo hukusanyika kila wiki kwa sala, kushiriki maandiko "
+"na msaada wa pande zote katika jumuiya zaidi ya 48."
+
+#: .\templates\public\home.html:745
+msgid "Charitable Works"
+msgstr "Kazi za Upendo"
+
+#: .\templates\public\home.html:746
+msgid ""
+"Caritas programs, widow and orphan support, hospital visits and community "
+"development initiatives."
+msgstr ""
+"Programu za Caritas, msaada kwa wajane na mayatima, ziara za hospitali "
+"na mipango ya maendeleo ya jamii."
+
+#: .\templates\public\home.html:750
+msgid "Choirs & Youth"
+msgstr "Kwaya & Vijana"
+
+#: .\templates\public\home.html:751
+msgid ""
+"Multiple choirs for all ages and languages. Youth ministry programs guiding "
+"the next generation of faithful."
+msgstr ""
+"Kwaya nyingi kwa umri wote na lugha zote. Programu za huduma ya vijana "
+"zinazoongoza kizazi kijacho cha waumini."
+
+#: .\templates\public\home.html:755
+msgid "Faith Formation"
+msgstr "Malezi ya Imani"
+
+#: .\templates\public\home.html:756
+msgid ""
+"Catechesis, RCIA, Bible study groups, and retreat programs for adults and "
+"children throughout the year."
+msgstr ""
+"Mafundisho ya dini, RCIA, vikundi vya kusoma Biblia, na programu za "
+"mafungo kwa watu wazima na watoto mwaka mzima."
+
+#: .\templates\public\home.html:766
+msgid "Moments of Faith"
+msgstr "Nyakati za Imani"
+
+#: .\templates\public\home.html:767
+msgid "Our Parish in <em>Photos</em>"
+msgstr "Parokia Yetu katika <em>Picha</em>"
+
+#: .\templates\public\home.html:770
+msgid ""
+"A glimpse into our liturgical celebrations, community gatherings, and daily "
+"life of faith."
+msgstr ""
+"Mtazamo wa sherehe zetu za liturujia, mikutano ya jumuiya, na maisha "
+"ya kila siku ya imani."
+
+#: .\templates\public\home.html:777
+msgid "Sunday Mass Celebration"
+msgstr "Sherehe ya Misa ya Jumapili"
+
+#: .\templates\public\home.html:782
+msgid "Parish Choir"
+msgstr "Kwaya ya Parokia"
+
+#: .\templates\public\home.html:787
+msgid "Holy Baptism"
+msgstr "Ubatizo Mtakatifu"
+
+#: .\templates\public\home.html:792
+msgid "Youth Ministry"
+msgstr "Huduma ya Vijana"
+
+#: .\templates\public\home.html:797
+msgid "Caritas Outreach"
+msgstr "Huduma za Caritas"
+
+#: .\templates\public\home.html:802
+msgid "Children's Procession"
+msgstr "Maandamano ya Watoto"
+
+#: .\templates\public\home.html:813
+msgid "What's On"
+msgstr "Kinachoendelea"
+
+#: .\templates\public\home.html:814
+msgid "Upcoming <em>Events</em>"
+msgstr "<em>Matukio</em> Yanayokuja"
+
+#: .\templates\public\home.html:817
+msgid "See All Events"
+msgstr "Ona Matukio Yote"
+
+#: .\templates\public\home.html:834 .\templates\public\home.html:857
+msgid "Parish Event"
+msgstr "Tukio la Parokia"
+
+#: .\templates\public\home.html:853 .\templates\public\home.html:871
+#: .\templates\public\home.html:889
+msgid "Jun"
+msgstr "Jun"
+
+#: .\templates\public\home.html:858
+msgid "Misa ya Jumapili"
+msgstr "Misa ya Jumapili"
+
+#: .\templates\public\home.html:859
+msgid "Join us for Sunday Mass in Kiswahili and English."
+msgstr "Jiunge nasi kwa Misa ya Jumapili kwa Kiswahili na Kiingereza."
+
+#: .\templates\public\home.html:876
+msgid "Mkutano wa Jumuiya"
+msgstr "Mkutano wa Jumuiya"
+
+#: .\templates\public\home.html:877
+msgid "Small Christian Communities meeting and fellowship."
+msgstr "Mkutano na ushirika wa Jumuiya Ndogo Ndogo za Kikristo."
+
+#: .\templates\public\home.html:880
+msgid "Community Hall"
+msgstr "Ukumbi wa Jumuiya"
+
+#: .\templates\public\home.html:893
+msgid "Devotion"
+msgstr "Ibada"
+
+#: .\templates\public\home.html:894
+msgid "Msalaba wa Ijumaa"
+msgstr "Msalaba wa Ijumaa"
+
+#: .\templates\public\home.html:895
+msgid "Stations of the Cross and evening prayers."
+msgstr "Vituo vya Msalaba na sala za jioni."
+
+#: .\templates\public\home.html:898
+msgid "Church"
+msgstr "Kanisa"
+
+#: .\templates\public\home.html:911
+msgid "Worship with Us"
+msgstr "Abudu Nasi"
+
+#: .\templates\public\home.html:912
+msgid "Mass <em>Schedule</em>"
+msgstr "<em>Ratiba</em> ya Misa"
+
+#: .\templates\public\home.html:920
+msgid "Day"
+msgstr "Siku"
+
+#: .\templates\public\home.html:921
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2534
+msgid "Time"
+msgstr "Saa"
+
+#: .\templates\public\home.html:927
+msgid "Monday – Friday"
+msgstr "Jumatatu – Ijumaa"
+
+#: .\templates\public\home.html:932
+#: .\venv\Lib\site-packages\django\utils\dates.py:12
+msgid "Saturday"
+msgstr "Jumamosi"
+
+#: .\templates\public\home.html:937 .\templates\public\home.html:942
+#: .\venv\Lib\site-packages\django\utils\dates.py:13
+msgid "Sunday"
+msgstr "Jumapili"
+
+#: .\templates\public\home.html:953
+msgid "Sacrament of Reconciliation"
+msgstr "Sakramenti ya Upatanisho"
+
+#: .\templates\public\home.html:957
+msgid ""
+"Confessions are heard on Saturdays 4:00–6:00 PM and before Sunday Masses. "
+"Speak with the parish priest for a private appointment at any time."
+msgstr ""
+"Ungamo husikiwa Jumamosi saa 10:00–12:00 jioni na kabla ya Misa za Jumapili. "
+"Zungumza na kasisi wa parokia kwa miadi ya kibinafsi wakati wowote."
+
+#: .\templates\public\home.html:961
+msgid "God's mercy is without limit. Come as you are."
+msgstr "Rehema ya Mungu haina mipaka. Njoo kama ulivyo."
+
+#: .\templates\public\home.html:977
+msgid "Become part of our"
+msgstr "Kuwa sehemu ya"
+
+#: .\templates\public\home.html:977
+msgid "community"
+msgstr "jumuiya yetu"
+
+#: .\templates\public\home.html:980
+msgid ""
+"Whether you are a lifelong Catholic or seeking for the first time — there is "
+"a place for you in Epifania Parish."
+msgstr ""
+"Iwe wewe ni Mkatoliki wa maisha yote au unatafuta kwa mara ya kwanza — "
+"kuna nafasi yako katika Parokia ya Epifania."
+
+#: .\templates\public\home.html:985
+msgid "Contact Us Today"
+msgstr "Wasiliana Nasi Leo"
+
+#: .\templates\public\home.html:988
+msgid "View Events"
+msgstr "Ona Matukio"
+
+#: .\venv\Lib\site-packages\django\contrib\messages\apps.py:16
+msgid "Messages"
+msgstr "Ujumbe"
+
+#: .\venv\Lib\site-packages\django\contrib\sitemaps\apps.py:8
+msgid "Site Maps"
+msgstr "Ramani za Tovuti"
+
+#: .\venv\Lib\site-packages\django\contrib\staticfiles\apps.py:9
+msgid "Static Files"
+msgstr "Faili za Kudumu"
+
+#: .\venv\Lib\site-packages\django\contrib\syndication\apps.py:7
+msgid "Syndication"
+msgstr "Usambazaji"
+
+#. Translators: String used to replace omitted page numbers in elided page
+#. range generated by paginators, e.g. [1, 2, '…', 5, 6, 7, '…', 9, 10].
+#: .\venv\Lib\site-packages\django\core\paginator.py:33
+msgid "…"
+msgstr "…"
+
+#: .\venv\Lib\site-packages\django\core\paginator.py:35
+msgid "That page number is not an integer"
+msgstr "Nambari hiyo ya ukurasa si nambari kamili"
+
+#: .\venv\Lib\site-packages\django\core\paginator.py:36
+msgid "That page number is less than 1"
+msgstr "Nambari hiyo ya ukurasa ni chini ya 1"
+
+#: .\venv\Lib\site-packages\django\core\paginator.py:37
+msgid "That page contains no results"
+msgstr "Ukurasa huo hauna matokeo"
+
+#: .\venv\Lib\site-packages\django\core\validators.py:22
+msgid "Enter a valid value."
+msgstr "Ingiza thamani sahihi."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:70
+msgid "Enter a valid domain name."
+msgstr "Ingiza jina sahihi la kikoa."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:153
+#: .\venv\Lib\site-packages\django\forms\fields.py:773
+msgid "Enter a valid URL."
+msgstr "Ingiza URL sahihi."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:200
+msgid "Enter a valid integer."
+msgstr "Ingiza nambari kamili sahihi."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:211
+msgid "Enter a valid email address."
+msgstr "Ingiza anwani sahihi ya barua pepe."
+
+#. Translators: "letters" means latin letters: a-z and A-Z.
+#: .\venv\Lib\site-packages\django\core\validators.py:289
+msgid ""
+"Enter a valid “slug” consisting of letters, numbers, underscores or hyphens."
+msgstr ""
+"Ingiza “slug” sahihi inayoundwa na herufi, nambari, vistari vya chini au vistari."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:297
+msgid ""
+"Enter a valid “slug” consisting of Unicode letters, numbers, underscores, or "
+"hyphens."
+msgstr ""
+"Ingiza “slug” sahihi inayoundwa na herufi za Unicode, nambari, vistari vya chini, "
+"au vistari."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:309
+#: .\venv\Lib\site-packages\django\core\validators.py:318
+#: .\venv\Lib\site-packages\django\core\validators.py:332
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2220
+#, python-format
+msgid "Enter a valid %(protocol)s address."
+msgstr "Ingiza anwani sahihi ya %(protocol)s."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:311
+msgid "IPv4"
+msgstr "IPv4"
+
+#: .\venv\Lib\site-packages\django\core\validators.py:320
+#: .\venv\Lib\site-packages\django\utils\ipv6.py:43
+msgid "IPv6"
+msgstr "IPv6"
+
+#: .\venv\Lib\site-packages\django\core\validators.py:334
+msgid "IPv4 or IPv6"
+msgstr "IPv4 au IPv6"
+
+#: .\venv\Lib\site-packages\django\core\validators.py:375
+msgid "Enter only digits separated by commas."
+msgstr "Ingiza nambari tu zilizotenganishwa na makoma."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:381
+#, python-format
+msgid "Ensure this value is %(limit_value)s (it is %(show_value)s)."
+msgstr "Hakikisha thamani hii ni %(limit_value)s (ni %(show_value)s)."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:416
+#, python-format
+msgid "Ensure this value is less than or equal to %(limit_value)s."
+msgstr "Hakikisha thamani hii ni chini ya au sawa na %(limit_value)s."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:425
+#, python-format
+msgid "Ensure this value is greater than or equal to %(limit_value)s."
+msgstr "Hakikisha thamani hii ni kubwa kuliko au sawa na %(limit_value)s."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:434
+#, python-format
+msgid "Ensure this value is a multiple of step size %(limit_value)s."
+msgstr "Hakikisha thamani hii ni mzidisho wa hatua ya %(limit_value)s."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:441
+#, python-format
+msgid ""
+"Ensure this value is a multiple of step size %(limit_value)s, starting from "
+"%(offset)s, e.g. %(offset)s, %(valid_value1)s, %(valid_value2)s, and so on."
+msgstr ""
+"Hakikisha thamani hii ni mzidisho wa hatua ya %(limit_value)s, ukianza "
+"kutoka %(offset)s, mfano %(offset)s, %(valid_value1)s, %(valid_value2)s, na kadhalika."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:473
+#, python-format
+msgid ""
+"Ensure this value has at least %(limit_value)d character (it has "
+"%(show_value)d)."
+msgid_plural ""
+"Ensure this value has at least %(limit_value)d characters (it has "
+"%(show_value)d)."
+msgstr[0] ""
+"Hakikisha thamani hii ina herufi angalau %(limit_value)d (ina %(show_value)d)."
+msgstr[1] ""
+"Hakikisha thamani hii ina herufi angalau %(limit_value)d (ina %(show_value)d)."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:491
+#, python-format
+msgid ""
+"Ensure this value has at most %(limit_value)d character (it has "
+"%(show_value)d)."
+msgid_plural ""
+"Ensure this value has at most %(limit_value)d characters (it has "
+"%(show_value)d)."
+msgstr[0] ""
+"Hakikisha thamani hii ina herufi si zaidi ya %(limit_value)d (ina %(show_value)d)."
+msgstr[1] ""
+"Hakikisha thamani hii ina herufi si zaidi ya %(limit_value)d (ina %(show_value)d)."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:514
+#: .\venv\Lib\site-packages\django\forms\fields.py:364
+#: .\venv\Lib\site-packages\django\forms\fields.py:403
+msgid "Enter a number."
+msgstr "Ingiza nambari."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:516
+#, python-format
+msgid "Ensure that there are no more than %(max)s digit in total."
+msgid_plural "Ensure that there are no more than %(max)s digits in total."
+msgstr[0] "Hakikisha kuna tarakimu si zaidi ya %(max)s jumla."
+msgstr[1] "Hakikisha kuna tarakimu si zaidi ya %(max)s jumla."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:521
+#, python-format
+msgid "Ensure that there are no more than %(max)s decimal place."
+msgid_plural "Ensure that there are no more than %(max)s decimal places."
+msgstr[0] "Hakikisha kuna nafasi za desimali si zaidi ya %(max)s."
+msgstr[1] "Hakikisha kuna nafasi za desimali si zaidi ya %(max)s."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:526
+#, python-format
+msgid ""
+"Ensure that there are no more than %(max)s digit before the decimal point."
+msgid_plural ""
+"Ensure that there are no more than %(max)s digits before the decimal point."
+msgstr[0] "Hakikisha kuna tarakimu si zaidi ya %(max)s kabla ya nukta ya desimali."
+msgstr[1] "Hakikisha kuna tarakimu si zaidi ya %(max)s kabla ya nukta ya desimali."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:597
+#, python-format
+msgid ""
+"File extension “%(extension)s” is not allowed. Allowed extensions are: "
+"%(allowed_extensions)s."
+msgstr ""
+"Kiambatisho cha faili “%(extension)s” hairuhusiwi. Viambatisho vinavyoruhusiwa ni: "
+"%(allowed_extensions)s."
+
+#: .\venv\Lib\site-packages\django\core\validators.py:659
+msgid "Null characters are not allowed."
+msgstr "Herufi tupu haziruhusiwi."
+
+#: .\venv\Lib\site-packages\django\db\models\base.py:1633
+#: .\venv\Lib\site-packages\django\forms\models.py:932
+msgid "and"
+msgstr "na"
+
+#: .\venv\Lib\site-packages\django\db\models\base.py:1635
+#, python-format
+msgid "%(model_name)s with this %(field_labels)s already exists."
+msgstr "%(model_name)s yenye %(field_labels)s hii tayari ipo."
+
+#: .\venv\Lib\site-packages\django\db\models\constraints.py:20
+#, python-format
+msgid "Constraint “%(name)s” is violated."
+msgstr "Kikwazo “%(name)s” kimevunjwa."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:134
+#, python-format
+msgid "Value %(value)r is not a valid choice."
+msgstr "Thamani %(value)r si chaguo sahihi."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:135
+msgid "This field cannot be null."
+msgstr "Sehemu hii haiwezi kuwa tupu."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:136
+msgid "This field cannot be blank."
+msgstr "Sehemu hii haiwezi kuachwa wazi."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:137
+#, python-format
+msgid "%(model_name)s with this %(field_label)s already exists."
+msgstr "%(model_name)s yenye %(field_label)s hii tayari ipo."
+
+#. Translators: The 'lookup_type' is one of 'date', 'year' or
+#. 'month'. Eg: "Title must be unique for pub_date year"
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:141
+#, python-format
+msgid ""
+"%(field_label)s must be unique for %(date_field_label)s %(lookup_type)s."
+msgstr ""
+"%(field_label)s lazima iwe ya kipekee kwa %(date_field_label)s %(lookup_type)s."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:180
+#, python-format
+msgid "Field of type: %(field_type)s"
+msgstr "Sehemu ya aina: %(field_type)s"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1161
+#, python-format
+msgid "“%(value)s” value must be either True or False."
+msgstr "Thamani “%(value)s” lazima iwe Kweli au Uongo."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1162
+#, python-format
+msgid "“%(value)s” value must be either True, False, or None."
+msgstr "Thamani “%(value)s” lazima iwe Kweli, Uongo, au Tupu."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1164
+msgid "Boolean (Either True or False)"
+msgstr "Buliani (Kweli au Uongo)"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1214
+#, python-format
+msgid "String (up to %(max_length)s)"
+msgstr "Mfuatano (hadi %(max_length)s)"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1216
+msgid "String (unlimited)"
+msgstr "Mfuatano (usio na kikomo)"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1325
+msgid "Comma-separated integers"
+msgstr "Nambari kamili zilizotenganishwa na makoma"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1426
+#, python-format
+msgid ""
+"“%(value)s” value has an invalid date format. It must be in YYYY-MM-DD "
+"format."
+msgstr ""
+"Thamani “%(value)s” ina muundo usio sahihi wa tarehe. Lazima iwe katika "
+"muundo wa YYYY-MM-DD."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1430
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1565
+#, python-format
+msgid ""
+"“%(value)s” value has the correct format (YYYY-MM-DD) but it is an invalid "
+"date."
+msgstr ""
+"Thamani “%(value)s” ina muundo sahihi (YYYY-MM-DD) lakini ni tarehe isiyo sahihi."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1434
+msgid "Date (without time)"
+msgstr "Tarehe (bila saa)"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1561
+#, python-format
+msgid ""
+"“%(value)s” value has an invalid format. It must be in YYYY-MM-DD "
+"HH:MM[:ss[.uuuuuu]][TZ] format."
+msgstr ""
+"Thamani “%(value)s” ina muundo usio sahihi. Lazima iwe katika muundo wa "
+"YYYY-MM-DD HH:MM[:ss[.uuuuuu]][TZ]."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1569
+#, python-format
+msgid ""
+"“%(value)s” value has the correct format (YYYY-MM-DD HH:MM[:ss[.uuuuuu]]"
+"[TZ]) but it is an invalid date/time."
+msgstr ""
+"Thamani “%(value)s” ina muundo sahihi (YYYY-MM-DD HH:MM[:ss[.uuuuuu]][TZ]) "
+"lakini ni tarehe/saa isiyo sahihi."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1574
+msgid "Date (with time)"
+msgstr "Tarehe (na saa)"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1701
+#, python-format
+msgid "“%(value)s” value must be a decimal number."
+msgstr "Thamani “%(value)s” lazima iwe nambari ya desimali."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1703
+msgid "Decimal number"
+msgstr "Nambari ya desimali"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1864
+#, python-format
+msgid ""
+"“%(value)s” value has an invalid format. It must be in [DD] "
+"[[HH:]MM:]ss[.uuuuuu] format."
+msgstr ""
+"Thamani “%(value)s” ina muundo usio sahihi. Lazima iwe katika muundo wa "
+"[DD] [[HH:]MM:]ss[.uuuuuu]."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1868
+msgid "Duration"
+msgstr "Muda"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1920
+msgid "Email address"
+msgstr "Anwani ya barua pepe"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:1945
+msgid "File path"
+msgstr "Njia ya faili"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2023
+#, python-format
+msgid "“%(value)s” value must be a float."
+msgstr "Thamani “%(value)s” lazima iwe nambari ya desimali inayoelea."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2025
+msgid "Floating point number"
+msgstr "Nambari inayoelea"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2065
+#, python-format
+msgid "“%(value)s” value must be an integer."
+msgstr "Thamani “%(value)s” lazima iwe nambari kamili."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2067
+msgid "Integer"
+msgstr "Nambari kamili"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2163
+msgid "Big (8 byte) integer"
+msgstr "Nambari kamili kubwa (baiti 8)"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2180
+msgid "Small integer"
+msgstr "Nambari kamili ndogo"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2188
+msgid "IPv4 address"
+msgstr "Anwani ya IPv4"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2219
+msgid "IP address"
+msgstr "Anwani ya IP"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2310
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2311
+#, python-format
+msgid "“%(value)s” value must be either None, True or False."
+msgstr "Thamani “%(value)s” lazima iwe Tupu, Kweli au Uongo."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2313
+msgid "Boolean (Either True, False or None)"
+msgstr "Buliani (Kweli, Uongo au Tupu)"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2364
+msgid "Positive big integer"
+msgstr "Nambari kamili kubwa chanya"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2379
+msgid "Positive integer"
+msgstr "Nambari kamili chanya"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2394
+msgid "Positive small integer"
+msgstr "Nambari kamili ndogo chanya"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2410
+#, python-format
+msgid "Slug (up to %(max_length)s)"
+msgstr "Slug (hadi %(max_length)s)"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2446
+msgid "Text"
+msgstr "Maandishi"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2526
+#, python-format
+msgid ""
+"“%(value)s” value has an invalid format. It must be in HH:MM[:ss[.uuuuuu]] "
+"format."
+msgstr ""
+"Thamani “%(value)s” ina muundo usio sahihi. Lazima iwe katika muundo wa "
+"HH:MM[:ss[.uuuuuu]]."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2530
+#, python-format
+msgid ""
+"“%(value)s” value has the correct format (HH:MM[:ss[.uuuuuu]]) but it is an "
+"invalid time."
+msgstr ""
+"Thamani “%(value)s” ina muundo sahihi (HH:MM[:ss[.uuuuuu]]) lakini ni saa "
+"isiyo sahihi."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2642
+msgid "URL"
+msgstr "URL"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2666
+msgid "Raw binary data"
+msgstr "Data ya binary ghafi"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2731
+#, python-format
+msgid "“%(value)s” is not a valid UUID."
+msgstr "“%(value)s” si UUID sahihi."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\__init__.py:2733
+msgid "Universally unique identifier"
+msgstr "Kitambulisho kipekee cha ulimwenguni"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\files.py:244
+msgid "File"
+msgstr "Faili"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\files.py:420
+msgid "Image"
+msgstr "Picha"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\json.py:24
+msgid "A JSON object"
+msgstr "Kitu cha JSON"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\json.py:26
+msgid "Value must be valid JSON."
+msgstr "Thamani lazima iwe JSON sahihi."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\related.py:974
+#, python-format
+msgid "%(model)s instance with %(field)s %(value)r is not a valid choice."
+msgstr "Nakala ya %(model)s yenye %(field)s %(value)r si chaguo sahihi."
+
+#: .\venv\Lib\site-packages\django\db\models\fields\related.py:977
+msgid "Foreign Key (type determined by related field)"
+msgstr "Ufunguo wa Kigeni (aina inayoamuliwa na sehemu inayohusiana)"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\related.py:1271
+msgid "One-to-one relationship"
+msgstr "Uhusiano wa moja-kwa-moja"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\related.py:1328
+#, python-format
+msgid "%(from)s-%(to)s relationship"
+msgstr "Uhusiano wa %(from)s-%(to)s"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\related.py:1330
+#, python-format
+msgid "%(from)s-%(to)s relationships"
+msgstr "Uhusiano wa %(from)s-%(to)s"
+
+#: .\venv\Lib\site-packages\django\db\models\fields\related.py:1378
+msgid "Many-to-many relationship"
+msgstr "Uhusiano wa wengi-kwa-wengi"
+
+#. Translators: If found as last label character, these punctuation
+#. characters will prevent the default label_suffix to be appended to
+#. the label
+#: .\venv\Lib\site-packages\django\forms\boundfield.py:188
+msgid ":?.!"
+msgstr ":?.!"
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:91
+msgid "This field is required."
+msgstr "Sehemu hii inahitajika."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:313
+msgid "Enter a whole number."
+msgstr "Ingiza nambari kamili."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:484
+#: .\venv\Lib\site-packages\django\forms\fields.py:1241
+msgid "Enter a valid date."
+msgstr "Ingiza tarehe sahihi."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:507
+#: .\venv\Lib\site-packages\django\forms\fields.py:1242
+msgid "Enter a valid time."
+msgstr "Ingiza saa sahihi."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:534
+msgid "Enter a valid date/time."
+msgstr "Ingiza tarehe/saa sahihi."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:568
+msgid "Enter a valid duration."
+msgstr "Ingiza muda sahihi."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:569
+#, python-brace-format
+msgid "The number of days must be between {min_days} and {max_days}."
+msgstr "Idadi ya siku lazima iwe kati ya {min_days} na {max_days}."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:638
+msgid "No file was submitted. Check the encoding type on the form."
+msgstr "Hakuna faili iliyowasilishwa. Angalia aina ya usimbaji kwenye fomu."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:639
+msgid "No file was submitted."
+msgstr "Hakuna faili iliyowasilishwa."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:640
+msgid "The submitted file is empty."
+msgstr "Faili iliyowasilishwa iko tupu."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:642
+#, python-format
+msgid "Ensure this filename has at most %(max)d character (it has %(length)d)."
+msgid_plural ""
+"Ensure this filename has at most %(max)d characters (it has %(length)d)."
+msgstr[0] "Hakikisha jina hili la faili lina herufi si zaidi ya %(max)d (lina %(length)d)."
+msgstr[1] "Hakikisha jina hili la faili lina herufi si zaidi ya %(max)d (lina %(length)d)."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:647
+msgid "Please either submit a file or check the clear checkbox, not both."
+msgstr "Tafadhali wasilisha faili au bonyeza kisanduku cha kufuta, si vyote viwili."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:715
+msgid ""
+"Upload a valid image. The file you uploaded was either not an image or a "
+"corrupted image."
+msgstr ""
+"Pakia picha sahihi. Faili uliyopakia haikuwa picha au ilikuwa picha iliyoharibika."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:862
+#: .\venv\Lib\site-packages\django\forms\fields.py:949
+#: .\venv\Lib\site-packages\django\forms\models.py:1621
+#, python-format
+msgid "Select a valid choice. %(value)s is not one of the available choices."
+msgstr "Chagua chaguo sahihi. %(value)s si moja ya chaguzi zinazopatikana."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:951
+#: .\venv\Lib\site-packages\django\forms\fields.py:1070
+#: .\venv\Lib\site-packages\django\forms\models.py:1619
+msgid "Enter a list of values."
+msgstr "Ingiza orodha ya thamani."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:1071
+msgid "Enter a complete value."
+msgstr "Ingiza thamani kamili."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:1313
+msgid "Enter a valid UUID."
+msgstr "Ingiza UUID sahihi."
+
+#: .\venv\Lib\site-packages\django\forms\fields.py:1343
+msgid "Enter a valid JSON."
+msgstr "Ingiza JSON sahihi."
+
+#. Translators: This is the default suffix added to form field labels
+#: .\venv\Lib\site-packages\django\forms\forms.py:97
+msgid ":"
+msgstr ":"
+
+#: .\venv\Lib\site-packages\django\forms\forms.py:239
+#, python-format
+msgid "(Hidden field %(name)s) %(error)s"
+msgstr "(Sehemu iliyofichwa %(name)s) %(error)s"
+
+#: .\venv\Lib\site-packages\django\forms\formsets.py:61
+#, python-format
+msgid ""
+"ManagementForm data is missing or has been tampered with. Missing fields: "
+"%(field_names)s. You may need to file a bug report if the issue persists."
+msgstr ""
+"Data ya ManagementForm imepotea au imebadilishwa. Sehemu zinazokosekana: "
+"%(field_names)s. Huenda ukahitaji kuripoti hitilafu ikiwa tatizo linaendelea."
+
+#: .\venv\Lib\site-packages\django\forms\formsets.py:65
+#, python-format
+msgid "Please submit at most %(num)d form."
+msgid_plural "Please submit at most %(num)d forms."
+msgstr[0] "Tafadhali wasilisha fomu si zaidi ya %(num)d."
+msgstr[1] "Tafadhali wasilisha fomu si zaidi ya %(num)d."
+
+#: .\venv\Lib\site-packages\django\forms\formsets.py:70
+#, python-format
+msgid "Please submit at least %(num)d form."
+msgid_plural "Please submit at least %(num)d forms."
+msgstr[0] "Tafadhali wasilisha angalau fomu %(num)d."
+msgstr[1] "Tafadhali wasilisha angalau fomu %(num)d."
+
+#: .\venv\Lib\site-packages\django\forms\formsets.py:484
+#: .\venv\Lib\site-packages\django\forms\formsets.py:491
+msgid "Order"
+msgstr "Mpangilio"
+
+#: .\venv\Lib\site-packages\django\forms\formsets.py:499
+msgid "Delete"
+msgstr "Futa"
+
+#: .\venv\Lib\site-packages\django\forms\models.py:925
+#, python-format
+msgid "Please correct the duplicate data for %(field)s."
+msgstr "Tafadhali sahihisha data inayorudiwa kwa %(field)s."
+
+#: .\venv\Lib\site-packages\django\forms\models.py:930
+#, python-format
+msgid "Please correct the duplicate data for %(field)s, which must be unique."
+msgstr "Tafadhali sahihisha data inayorudiwa kwa %(field)s, ambayo lazima iwe ya kipekee."
+
+#: .\venv\Lib\site-packages\django\forms\models.py:937
+#, python-format
+msgid ""
+"Please correct the duplicate data for %(field_name)s which must be unique "
+"for the %(lookup)s in %(date_field)s."
+msgstr ""
+"Tafadhali sahihisha data inayorudiwa kwa %(field_name)s ambayo lazima iwe ya "
+"kipekee kwa %(lookup)s katika %(date_field)s."
+
+#: .\venv\Lib\site-packages\django\forms\models.py:946
+msgid "Please correct the duplicate values below."
+msgstr "Tafadhali sahihisha thamani zinazorudiwa hapa chini."
+
+#: .\venv\Lib\site-packages\django\forms\models.py:1383
+msgid "The inline value did not match the parent instance."
+msgstr "Thamani ya ndani haikuoana na nakala ya mzazi."
+
+#: .\venv\Lib\site-packages\django\forms\models.py:1474
+msgid "Select a valid choice. That choice is not one of the available choices."
+msgstr "Chagua chaguo sahihi. Chaguo hilo si moja ya chaguzi zinazopatikana."
+
+#: .\venv\Lib\site-packages\django\forms\models.py:1623
+#, python-format
+msgid "“%(pk)s” is not a valid value."
+msgstr "“%(pk)s” si thamani sahihi."
+
+#: .\venv\Lib\site-packages\django\forms\utils.py:229
+#, python-format
+msgid ""
+"%(datetime)s couldn’t be interpreted in time zone %(current_timezone)s; it "
+"may be ambiguous or it may not exist."
+msgstr ""
+"%(datetime)s haikuweza kufasiriwa katika eneo la saa %(current_timezone)s; "
+"huenda ikawa na utata au huenda haipo."
+
+#: .\venv\Lib\site-packages\django\forms\widgets.py:528
+msgid "Clear"
+msgstr "Futa"
+
+#: .\venv\Lib\site-packages\django\forms\widgets.py:529
+msgid "Currently"
+msgstr "Kwa sasa"
+
+#: .\venv\Lib\site-packages\django\forms\widgets.py:530
+msgid "Change"
+msgstr "Badilisha"
+
+#: .\venv\Lib\site-packages\django\forms\widgets.py:869
+msgid "Unknown"
+msgstr "Haijulikani"
+
+#: .\venv\Lib\site-packages\django\forms\widgets.py:870
+msgid "Yes"
+msgstr "Ndiyo"
+
+#: .\venv\Lib\site-packages\django\forms\widgets.py:871
+msgid "No"
+msgstr "Hapana"
+
+#: .\venv\Lib\site-packages\django\tasks\base.py:34
+msgctxt "Task"
+msgid "Ready"
+msgstr "Tayari"
+
+#: .\venv\Lib\site-packages\django\tasks\base.py:36
+msgctxt "Task"
+msgid "Running"
+msgstr "Inaendesha"
+
+#: .\venv\Lib\site-packages\django\tasks\base.py:38
+msgctxt "Task"
+msgid "Failed"
+msgstr "Imeshindwa"
+
+#: .\venv\Lib\site-packages\django\tasks\base.py:40
+msgctxt "Task"
+msgid "Successful"
+msgstr "Imefanikiwa"
+
+#. Translators: Please do not add spaces around commas.
+#: .\venv\Lib\site-packages\django\template\defaultfilters.py:878
+msgid "yes,no,maybe"
+msgstr "ndiyo,hapana,labda"
+
+#: .\venv\Lib\site-packages\django\template\defaultfilters.py:908
+#: .\venv\Lib\site-packages\django\template\defaultfilters.py:925
+#, python-format
+msgid "%(size)d byte"
+msgid_plural "%(size)d bytes"
+msgstr[0] "%(size)d baiti"
+msgstr[1] "%(size)d baiti"
+
+#: .\venv\Lib\site-packages\django\template\defaultfilters.py:927
+#, python-format
+msgid "%s KB"
+msgstr "%s KB"
+
+#: .\venv\Lib\site-packages\django\template\defaultfilters.py:929
+#, python-format
+msgid "%s MB"
+msgstr "%s MB"
+
+#: .\venv\Lib\site-packages\django\template\defaultfilters.py:931
+#, python-format
+msgid "%s GB"
+msgstr "%s GB"
+
+#: .\venv\Lib\site-packages\django\template\defaultfilters.py:933
+#, python-format
+msgid "%s TB"
+msgstr "%s TB"
+
+#: .\venv\Lib\site-packages\django\template\defaultfilters.py:935
+#, python-format
+msgid "%s PB"
+msgstr "%s PB"
+
+#: .\venv\Lib\site-packages\django\utils\dateformat.py:74
+msgid "p.m."
+msgstr "alasiri"
+
+#: .\venv\Lib\site-packages\django\utils\dateformat.py:75
+msgid "a.m."
+msgstr "asubuhi"
+
+#: .\venv\Lib\site-packages\django\utils\dateformat.py:80
+msgid "PM"
+msgstr "Alasiri"
+
+#: .\venv\Lib\site-packages\django\utils\dateformat.py:81
+msgid "AM"
+msgstr "Asubuhi"
+
+#: .\venv\Lib\site-packages\django\utils\dateformat.py:153
+msgid "midnight"
+msgstr "usiku wa manane"
+
+#: .\venv\Lib\site-packages\django\utils\dateformat.py:155
+msgid "noon"
+msgstr "adhuhuri"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:7
+msgid "Monday"
+msgstr "Jumatatu"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:8
+msgid "Tuesday"
+msgstr "Jumanne"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:9
+msgid "Wednesday"
+msgstr "Jumatano"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:10
+msgid "Thursday"
+msgstr "Alhamisi"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:11
+msgid "Friday"
+msgstr "Ijumaa"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:16
+msgid "Mon"
+msgstr "Jtt"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:17
+msgid "Tue"
+msgstr "Jnn"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:18
+msgid "Wed"
+msgstr "Jtn"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:19
+msgid "Thu"
+msgstr "Alh"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:20
+msgid "Fri"
+msgstr "Iju"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:21
+msgid "Sat"
+msgstr "Jms"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:22
+msgid "Sun"
+msgstr "Jpl"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:25
+msgid "January"
+msgstr "Januari"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:26
+msgid "February"
+msgstr "Februari"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:27
+msgid "March"
+msgstr "Machi"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:28
+msgid "April"
+msgstr "Aprili"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:29
+msgid "May"
+msgstr "Mei"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:30
+msgid "June"
+msgstr "Juni"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:31
+msgid "July"
+msgstr "Julai"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:32
+msgid "August"
+msgstr "Agosti"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:33
+msgid "September"
+msgstr "Septemba"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:34
+msgid "October"
+msgstr "Oktoba"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:35
+msgid "November"
+msgstr "Novemba"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:36
+msgid "December"
+msgstr "Desemba"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:39
+msgid "jan"
+msgstr "jan"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:40
+msgid "feb"
+msgstr "feb"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:41
+msgid "mar"
+msgstr "mac"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:42
+msgid "apr"
+msgstr "apr"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:43
+msgid "may"
+msgstr "mei"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:44
+msgid "jun"
+msgstr "jun"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:45
+msgid "jul"
+msgstr "jul"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:46
+msgid "aug"
+msgstr "ago"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:47
+msgid "sep"
+msgstr "sep"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:48
+msgid "oct"
+msgstr "okt"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:49
+msgid "nov"
+msgstr "nov"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:50
+msgid "dec"
+msgstr "des"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:53
+msgctxt "abbrev. month"
+msgid "Jan."
+msgstr "Jan."
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:54
+msgctxt "abbrev. month"
+msgid "Feb."
+msgstr "Feb."
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:55
+msgctxt "abbrev. month"
+msgid "March"
+msgstr "Mac."
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:56
+msgctxt "abbrev. month"
+msgid "April"
+msgstr "Apr."
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:57
+msgctxt "abbrev. month"
+msgid "May"
+msgstr "Mei"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:58
+msgctxt "abbrev. month"
+msgid "June"
+msgstr "Jun."
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:59
+msgctxt "abbrev. month"
+msgid "July"
+msgstr "Jul."
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:60
+msgctxt "abbrev. month"
+msgid "Aug."
+msgstr "Ago."
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:61
+msgctxt "abbrev. month"
+msgid "Sept."
+msgstr "Sep."
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:62
+msgctxt "abbrev. month"
+msgid "Oct."
+msgstr "Okt."
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:63
+msgctxt "abbrev. month"
+msgid "Nov."
+msgstr "Nov."
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:64
+msgctxt "abbrev. month"
+msgid "Dec."
+msgstr "Des."
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:67
+msgctxt "alt. month"
+msgid "January"
+msgstr "Januari"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:68
+msgctxt "alt. month"
+msgid "February"
+msgstr "Februari"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:69
+msgctxt "alt. month"
+msgid "March"
+msgstr "Machi"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:70
+msgctxt "alt. month"
+msgid "April"
+msgstr "Aprili"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:71
+msgctxt "alt. month"
+msgid "May"
+msgstr "Mei"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:72
+msgctxt "alt. month"
+msgid "June"
+msgstr "Juni"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:73
+msgctxt "alt. month"
+msgid "July"
+msgstr "Julai"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:74
+msgctxt "alt. month"
+msgid "August"
+msgstr "Agosti"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:75
+msgctxt "alt. month"
+msgid "September"
+msgstr "Septemba"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:76
+msgctxt "alt. month"
+msgid "October"
+msgstr "Oktoba"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:77
+msgctxt "alt. month"
+msgid "November"
+msgstr "Novemba"
+
+#: .\venv\Lib\site-packages\django\utils\dates.py:78
+msgctxt "alt. month"
+msgid "December"
+msgstr "Desemba"
+
+#: .\venv\Lib\site-packages\django\utils\ipv6.py:20
+msgid "This is not a valid IPv6 address."
+msgstr "Hii si anwani sahihi ya IPv6."
+
+#: .\venv\Lib\site-packages\django\utils\text.py:76
+#, python-format
+msgctxt "String to return when truncating text"
+msgid "%(truncated_text)s…"
+msgstr "%(truncated_text)s…"
+
+#: .\venv\Lib\site-packages\django\utils\text.py:282
+msgid "or"
+msgstr "au"
+
+#. Translators: This string is used as a separator between list elements
+#: .\venv\Lib\site-packages\django\utils\text.py:301
+#: .\venv\Lib\site-packages\django\utils\timesince.py:135
+msgid ", "
+msgstr ", "
+
+#: .\venv\Lib\site-packages\django\utils\timesince.py:8
+#, python-format
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d mwaka"
+msgstr[1] "%(num)d miaka"
+
+#: .\venv\Lib\site-packages\django\utils\timesince.py:9
+#, python-format
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d mwezi"
+msgstr[1] "%(num)d miezi"
+
+#: .\venv\Lib\site-packages\django\utils\timesince.py:10
+#, python-format
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d wiki"
+msgstr[1] "%(num)d wiki"
+
+#: .\venv\Lib\site-packages\django\utils\timesince.py:11
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d siku"
+msgstr[1] "%(num)d siku"
+
+#: .\venv\Lib\site-packages\django\utils\timesince.py:12
+#, python-format
+msgid "%(num)d hour"
+msgid_plural "%(num)d hours"
+msgstr[0] "%(num)d saa"
+msgstr[1] "%(num)d saa"
+
+#: .\venv\Lib\site-packages\django\utils\timesince.py:13
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] "%(num)d dakika"
+msgstr[1] "%(num)d dakika"
+
+#: .\venv\Lib\site-packages\django\views\csrf.py:29
+msgid "Forbidden"
+msgstr "Imekatazwa"
+
+#: .\venv\Lib\site-packages\django\views\csrf.py:30
+msgid "CSRF verification failed. Request aborted."
+msgstr "Uthibitishaji wa CSRF umeshindwa. Ombi limeachwa."
+
+#: .\venv\Lib\site-packages\django\views\csrf.py:34
+msgid ""
+"You are seeing this message because this HTTPS site requires a “Referer "
+"header” to be sent by your web browser, but none was sent. This header is "
+"required for security reasons, to ensure that your browser is not being "
+"hijacked by third parties."
+msgstr ""
+"Unaona ujumbe huu kwa sababu tovuti hii ya HTTPS inahitaji kivinjari chako "
+"kutuma “kichwa cha Referer”, lakini hakuna kilichotumwa. Kichwa hiki "
+"kinahitajika kwa sababu za usalama, ili kuhakikisha kivinjari chako "
+"hakijarobiwa na wahusika wengine."
+
+#: .\venv\Lib\site-packages\django\views\csrf.py:40
+msgid ""
+"If you have configured your browser to disable “Referer” headers, please re-"
+"enable them, at least for this site, or for HTTPS connections, or for “same-"
+"origin” requests."
+msgstr ""
+"Ikiwa umesanidi kivinjari chako kuzima vichwa vya “Referer”, tafadhali "
+"viwezesha tena, angalau kwa tovuti hii, au kwa miunganiko ya HTTPS, au kwa "
+"maombi ya “chanzo kimoja”."
+
+#: .\venv\Lib\site-packages\django\views\csrf.py:45
+msgid ""
+"If you are using the <meta name=\"referrer\" content=\"no-referrer\"> tag or "
+"including the “Referrer-Policy: no-referrer” header, please remove them. The "
+"CSRF protection requires the “Referer” header to do strict referer checking. "
+"If you’re concerned about privacy, use alternatives like <a "
+"rel=\"noreferrer\" …> for links to third-party sites."
+msgstr ""
+"Ikiwa unatumia lebo ya <meta name=\"referrer\" content=\"no-referrer\"> au "
+"ukijumuisha kichwa cha “Referrer-Policy: no-referrer”, tafadhali viondoe. "
+"Ulinzi wa CSRF unahitaji kichwa cha “Referer” kufanya ukaguzi mkali wa referer. "
+"Ikiwa una wasiwasi kuhusu faragha, tumia mbadala kama <a rel=\"noreferrer\" …> "
+"kwa viungo vya tovuti za wahusika wengine."
+
+#: .\venv\Lib\site-packages\django\views\csrf.py:54
+msgid ""
+"You are seeing this message because this site requires a CSRF cookie when "
+"submitting forms. This cookie is required for security reasons, to ensure "
+"that your browser is not being hijacked by third parties."
+msgstr ""
+"Unaona ujumbe huu kwa sababu tovuti hii inahitaji kuki ya CSRF wakati wa "
+"kuwasilisha fomu. Kuki hii inahitajika kwa sababu za usalama, ili kuhakikisha "
+"kivinjari chako hakijarobiwa na wahusika wengine."
+
+#: .\venv\Lib\site-packages\django\views\csrf.py:60
+msgid ""
+"If you have configured your browser to disable cookies, please re-enable "
+"them, at least for this site, or for “same-origin” requests."
+msgstr ""
+"Ikiwa umesanidi kivinjari chako kuzima kuki, tafadhali ziwezesha tena, "
+"angalau kwa tovuti hii, au kwa maombi ya “chanzo kimoja”."
+
+#: .\venv\Lib\site-packages\django\views\csrf.py:66
+msgid "More information is available with DEBUG=True."
+msgstr "Maelezo zaidi yanapatikana ukiweka DEBUG=True."
+
+#: .\venv\Lib\site-packages\django\views\generic\dates.py:44
+msgid "No year specified"
+msgstr "Hakuna mwaka uliotajwa"
+
+#: .\venv\Lib\site-packages\django\views\generic\dates.py:64
+#: .\venv\Lib\site-packages\django\views\generic\dates.py:115
+#: .\venv\Lib\site-packages\django\views\generic\dates.py:214
+msgid "Date out of range"
+msgstr "Tarehe iko nje ya muda"
+
+#: .\venv\Lib\site-packages\django\views\generic\dates.py:94
+msgid "No month specified"
+msgstr "Hakuna mwezi uliotajwa"
+
+#: .\venv\Lib\site-packages\django\views\generic\dates.py:147
+msgid "No day specified"
+msgstr "Hakuna siku iliyotajwa"
+
+#: .\venv\Lib\site-packages\django\views\generic\dates.py:194
+msgid "No week specified"
+msgstr "Hakuna wiki iliyotajwa"
+
+#: .\venv\Lib\site-packages\django\views\generic\dates.py:353
+#: .\venv\Lib\site-packages\django\views\generic\dates.py:384
+#, python-format
+msgid "No %(verbose_name_plural)s available"
+msgstr "Hakuna %(verbose_name_plural)s zinazopatikana"
+
+#: .\venv\Lib\site-packages\django\views\generic\dates.py:680
+#, python-format
+msgid ""
+"Future %(verbose_name_plural)s not available because "
+"%(class_name)s.allow_future is False."
+msgstr ""
+"%(verbose_name_plural)s za baadaye hazipatikani kwa sababu "
+"%(class_name)s.allow_future ni Uongo."
+
+#: .\venv\Lib\site-packages\django\views\generic\dates.py:720
+#, python-format
+msgid "Invalid date string “%(datestr)s” given format “%(format)s”"
+msgstr "Mfuatano wa tarehe usio sahihi “%(datestr)s” ukipewa muundo “%(format)s”"
+
+#: .\venv\Lib\site-packages\django\views\generic\detail.py:56
+#, python-format
+msgid "No %(verbose_name)s found matching the query"
+msgstr "Hakuna %(verbose_name)s inayolingana na swali"
+
+#: .\venv\Lib\site-packages\django\views\generic\list.py:70
+msgid "Page is not “last”, nor can it be converted to an int."
+msgstr "Ukurasa si “mwisho”, wala hauwezi kubadilishwa kuwa nambari kamili."
+
+#: .\venv\Lib\site-packages\django\views\generic\list.py:77
+#, python-format
+msgid "Invalid page (%(page_number)s): %(message)s"
+msgstr "Ukurasa usio sahihi (%(page_number)s): %(message)s"
+
+#: .\venv\Lib\site-packages\django\views\generic\list.py:173
+#, python-format
+msgid "Empty list and “%(class_name)s.allow_empty” is False."
+msgstr "Orodha tupu na “%(class_name)s.allow_empty” ni Uongo."
+
+#: .\venv\Lib\site-packages\django\views\static.py:49
+msgid "Directory indexes are not allowed here."
+msgstr "Faharasa za saraka haziruhusiwi hapa."
+
+#: .\venv\Lib\site-packages\django\views\static.py:51
+#, python-format
+msgid "“%(path)s” does not exist"
+msgstr "“%(path)s” haipo"
+
+#: .\venv\Lib\site-packages\django\views\static.py:68
+#: .\venv\Lib\site-packages\django\views\templates\directory_index.html:8
+#: .\venv\Lib\site-packages\django\views\templates\directory_index.html:11
+#, python-format
+msgid "Index of %(directory)s"
+msgstr "Faharasa ya %(directory)s"
+
+#: .\venv\Lib\site-packages\django\views\templates\default_urlconf.html:7
+#: .\venv\Lib\site-packages\django\views\templates\default_urlconf.html:204
+msgid "The install worked successfully! Congratulations!"
+msgstr "Usakinishaji ulifanikiwa! Hongera!"
+
+#: .\venv\Lib\site-packages\django\views\templates\default_urlconf.html:206
+#, python-format
+msgid ""
+"View <a href=\"https://docs.djangoproject.com/en/%(version)s/releases/\" "
+"target=\"_blank\" rel=\"noopener\">release notes</a> for Django %(version)s"
+msgstr ""
+"Angalia <a href=\"https://docs.djangoproject.com/en/%(version)s/releases/\" "
+"target=\"_blank\" rel=\"noopener\">maelezo ya toleo</a> kwa Django %(version)s"
+
+#: .\venv\Lib\site-packages\django\views\templates\default_urlconf.html:208
+#, python-format
+msgid ""
+"You are seeing this page because <a href=\"https://docs.djangoproject.com/en/"
+"%(version)s/ref/settings/#debug\" target=\"_blank\" "
+"rel=\"noopener\">DEBUG=True</a> is in your settings file and you have not "
+"configured any URLs."
+msgstr ""
+"Unaona ukurasa huu kwa sababu <a href=\"https://docs.djangoproject.com/en/"
+"%(version)s/ref/settings/#debug\" target=\"_blank\" "
+"rel=\"noopener\">DEBUG=True</a> ipo katika faili yako ya mipangilio na hujasanidi "
+"URL yoyote."
+
+#: .\venv\Lib\site-packages\django\views\templates\default_urlconf.html:217
+msgid "Django Documentation"
+msgstr "Nyaraka za Django"
+
+#: .\venv\Lib\site-packages\django\views\templates\default_urlconf.html:218
+msgid "Topics, references, &amp; how-to’s"
+msgstr "Mada, marejeo, &amp; jinsi ya kufanya"
+
+#: .\venv\Lib\site-packages\django\views\templates\default_urlconf.html:226
+msgid "Tutorial: A Polling App"
+msgstr "Mafunzo: Programu ya Kura"
+
+#: .\venv\Lib\site-packages\django\views\templates\default_urlconf.html:227
+msgid "Get started with Django"
+msgstr "Anza na Django"
+
+#: .\venv\Lib\site-packages\django\views\templates\default_urlconf.html:235
+msgid "Django Community"
+msgstr "Jumuiya ya Django"
+
+#: .\venv\Lib\site-packages\django\views\templates\default_urlconf.html:236
+msgid "Connect, get help, or contribute"
+msgstr "Unganika, pata msaada, au changia"

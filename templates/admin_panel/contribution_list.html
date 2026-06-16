@@ -1,0 +1,377 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Contributions - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s;
+        text-align: center;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .filter-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
+    .main-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+    }
+    .required-field::after { content: ' *'; color: red; }
+    .is-invalid { border-color: #dc3545 !important; }
+    .invalid-feedback { display: block; width: 100%; margin-top: 0.25rem; font-size: 0.875em; color: #dc3545; }
+    .select2-container--default .select2-selection--single {
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+        height: 42px;
+        padding: 0.3rem 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-hand-holding-usd me-2"></i>Contributions</h1>
+                <p class="mb-0">Track Zaka, Sadaka, Mavuno and other offerings</p>
+            </div>
+            <div>
+                <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                    <i class="fas fa-list me-2"></i>Total Records: {{ total_count }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value">TZS {{ total_amount|floatformat:0 }}</div><div class="stat-label">Total Amount</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_count }}</div><div class="stat-label">Total Transactions</div></div>
+        {% for type, label in contribution_types %}
+        <div class="stat-card"><div class="stat-value">TZS {{ type_summary|default:0|floatformat:0 }}</div><div class="stat-label">{{ label }}</div></div>
+        {% endfor %}
+    </div>
+
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <form method="get" id="filterForm" class="row g-3">
+            <div class="col-md-3">
+                <select name="member" class="form-control select2-filter">
+                    <option value="">All Members</option>
+                    {% for m in members %}
+                    <option value="{{ m.id }}" {% if selected_member == m.id %}selected{% endif %}>{{ m.christian_name }} {{ m.family_name }} ({{ m.household.community.name|default:'—' }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="type" class="form-control">
+                    <option value="">All Types</option>
+                    {% for value, label in contribution_types %}
+                    <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2"><input type="date" name="date_from" class="form-control" placeholder="From" value="{{ date_from }}"></div>
+            <div class="col-md-2"><input type="date" name="date_to" class="form-control" placeholder="To" value="{{ date_to }}"></div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-search me-1"></i> Filter</button>
+                <a href="{% url 'accounts:contribution_list' %}" class="btn btn-secondary"><i class="fas fa-redo me-1"></i> Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Contributions Table -->
+    <div class="main-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5><i class="fas fa-list me-2"></i>All Contributions</h5>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addContributionModal">
+                <i class="fas fa-plus me-1"></i> New Contribution
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table id="contributionsTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Type</th>
+                        <th>Amount (TZS)</th>
+                        <th>Date</th>
+                        <th>Receipt No.</th>
+                        <th>Remarks</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in contributions %}
+                    <tr id="contrib-row-{{ c.id }}">
+                        <td>{{ c.member.christian_name }} {{ c.member.family_name }}<br><small class="text-muted">{{ c.member.household.community.name|default:'—' }}</small></td>
+                        <td><span class="badge bg-primary">{{ c.get_contribution_type_display }}</span></td>
+                        <td>{{ c.amount|floatformat:0 }}</td>
+                        <td>{{ c.date|date:"Y-m-d" }}</td>
+                        <td><code>{{ c.receipt_number }}</code></td>
+                        <td>{{ c.remarks|truncatechars:30|default:'—' }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-warning edit-contrib"
+                                    data-id="{{ c.id }}"
+                                    data-member="{{ c.member_id }}"
+                                    data-type="{{ c.contribution_type }}"
+                                    data-amount="{{ c.amount }}"
+                                    data-date="{{ c.date|date:'Y-m-d' }}"
+                                    data-remarks="{{ c.remarks|default:'' }}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger delete-contrib"
+                                    data-id="{{ c.id }}"
+                                    data-member="{{ c.member.christian_name }}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addContributionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5><i class="fas fa-plus-circle"></i> Add Contribution</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addContributionForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create">
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label required-field">Member</label><select name="member" class="form-control select2-member-modal" required>{% for m in members %}<option value="{{ m.id }}">{{ m.christian_name }} {{ m.family_name }} ({{ m.household.community.name|default:'—' }})</option>{% endfor %}</select></div>
+                    <div class="row">
+                        <div class="col-md-6"><label class="form-label required-field">Contribution Type</label><select name="contribution_type" class="form-control" required>{% for value, label in contribution_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+                        <div class="col-md-6"><label class="form-label required-field">Amount (TZS)</label><input type="number" name="amount" class="form-control" step="0.01" min="0" required></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6"><label class="form-label required-field">Date</label><input type="date" name="date" class="form-control" value="{% now 'Y-m-d' %}" required></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Remarks</label><textarea name="remarks" class="form-control" rows="2"></textarea></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editContributionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5><i class="fas fa-edit"></i> Edit Contribution</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editContributionForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="id" id="edit-id">
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label required-field">Member</label><select name="member" id="edit-member" class="form-control select2-member-modal" required>{% for m in members %}<option value="{{ m.id }}">{{ m.christian_name }} {{ m.family_name }} ({{ m.household.community.name|default:'—' }})</option>{% endfor %}</select></div>
+                    <div class="row">
+                        <div class="col-md-6"><label class="form-label required-field">Contribution Type</label><select name="contribution_type" id="edit-type" class="form-control" required>{% for value, label in contribution_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+                        <div class="col-md-6"><label class="form-label required-field">Amount (TZS)</label><input type="number" name="amount" id="edit-amount" class="form-control" step="0.01" min="0" required></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6"><label class="form-label required-field">Date</label><input type="date" name="date" id="edit-date" class="form-control" required></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Remarks</label><textarea name="remarks" id="edit-remarks" class="form-control" rows="2"></textarea></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-warning">Update</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteContributionModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white"><h5><i class="fas fa-exclamation-triangle"></i> Confirm Delete</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><p>Delete contribution from <strong id="delete-contrib-name"></strong>? This action cannot be undone.</p></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#contributionsTable').DataTable({ order: [[3, 'desc']], pageLength: 25, responsive: true });
+    $('.select2-filter').select2({ width: '100%', placeholder: 'Select member...', allowClear: true });
+
+    function initModalSelect2(modalId) {
+        $(modalId + ' .select2-member-modal').each(function() {
+            if (!$(this).data('select2')) {
+                $(this).select2({ width: '100%', placeholder: 'Select member...', allowClear: true, dropdownParent: $(modalId) });
+            }
+        });
+    }
+    $('#addContributionModal').on('shown.bs.modal', function() { initModalSelect2('#addContributionModal'); });
+    $('#editContributionModal').on('shown.bs.modal', function() { initModalSelect2('#editContributionModal'); });
+
+    const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+
+    function showNotification(msg, type='success') {
+        Swal.fire({ icon: type, title: type==='success'?'Success':'Error', text: msg, toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true });
+    }
+
+    function clearErrors(form) {
+        $(form).find('.is-invalid').removeClass('is-invalid');
+        $(form).find('.invalid-feedback').remove();
+        $(form).closest('.modal-body').find('.alert-general-error').remove();
+    }
+
+    function displayErrors(form, errors) {
+        clearErrors(form);
+        let hasGeneral = false;
+        if (errors.__all__ && errors.__all__.length) {
+            hasGeneral = true;
+            const errorHtml = `<div class="alert alert-danger alert-dismissible fade show alert-general-error">${errors.__all__.join('<br>')}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+            $(form).closest('.modal-body').prepend(errorHtml);
+            $(form).closest('.modal-body').animate({ scrollTop: 0 }, 200);
+        }
+        $.each(errors, function(field, msgs) {
+            if (field === '__all__') return;
+            let input = $(form).find(`[name="${field}"]`);
+            if (input.length) {
+                input.addClass('is-invalid');
+                input.after(`<div class="invalid-feedback d-block">${msgs.join('<br>')}</div>`);
+                if (!hasGeneral && $(form).find('.is-invalid').length === 1) {
+                    const modalBody = input.closest('.modal-body');
+                    modalBody.animate({ scrollTop: input.offset().top - modalBody.offset().top + modalBody.scrollTop() - 20 }, 200);
+                    input.focus();
+                }
+            }
+        });
+    }
+
+    // CREATE
+    $('#addContributionForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        $.ajax({
+            url: "{% url 'accounts:contribution_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $(this).serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#addContributionModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) displayErrors('#addContributionForm', data.errors);
+                    else showNotification(data.message || 'Error', 'error');
+                    $btn.prop('disabled', false).html('Save');
+                }
+            },
+            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Save'); }
+        });
+    });
+
+    // EDIT: populate
+    $(document).on('click', '.edit-contrib', function() {
+        $('#edit-id').val($(this).data('id'));
+        $('#edit-member').val($(this).data('member')).trigger('change');
+        $('#edit-type').val($(this).data('type'));
+        $('#edit-amount').val($(this).data('amount'));
+        $('#edit-date').val($(this).data('date'));
+        $('#edit-remarks').val($(this).data('remarks'));
+        clearErrors('#editContributionForm');
+        $('#editContributionModal').modal('show');
+    });
+
+    $('#editContributionForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Updating...');
+        $.ajax({
+            url: "{% url 'accounts:contribution_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $(this).serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#editContributionModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) displayErrors('#editContributionForm', data.errors);
+                    else showNotification(data.message || 'Error', 'error');
+                    $btn.prop('disabled', false).html('Update');
+                }
+            },
+            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Update'); }
+        });
+    });
+
+    // DELETE
+    let deleteId = null;
+    $(document).on('click', '.delete-contrib', function() {
+        deleteId = $(this).data('id');
+        $('#delete-contrib-name').text($(this).data('member'));
+        $('#deleteContributionModal').modal('show');
+    });
+    $('#confirmDeleteBtn').on('click', function() {
+        if (!deleteId) return;
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Deleting...');
+        $.ajax({
+            url: "{% url 'accounts:contribution_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: { action: 'delete', id: deleteId },
+            success: function(data) {
+                if (data.success) {
+                    $('#deleteContributionModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showNotification(data.message || 'Error', 'error');
+                    $btn.prop('disabled', false).html('Delete');
+                }
+            },
+            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Delete'); }
+        });
+    });
+});
+</script>
+{% endblock %}
