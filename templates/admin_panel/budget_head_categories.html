@@ -1,0 +1,124 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Kasma Ndogo za {{ budget_head.name }} - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 1rem; padding: 1.5rem; margin-bottom: 2rem; color: white; }
+    .breadcrumb-link { color: rgba(255,255,255,0.85); text-decoration: none; }
+    .breadcrumb-link:hover { color: white; text-decoration: underline; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: white; border-radius: 1rem; padding: 1rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); text-align: center; }
+    .stat-value { font-size: 1.6rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .main-card { background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05); overflow-x: auto; }
+    .balance-negative { color: #dc3545; font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header">
+        <a href="{% url 'accounts:budget_head_list' %}" class="breadcrumb-link small">
+            <i class="fas fa-arrow-left me-1"></i> Rudi kwenye Vikundi vya Bajeti
+        </a>
+        <h1 class="mt-2"><i class="fas fa-sitemap me-2"></i>Kasma Ndogo za {{ budget_head.name }}</h1>
+        <p class="mb-0">Mwaka wa Fedha {{ budget_head.financial_year.name }}</p>
+    </div>
+
+    <!-- Muhtasari wa Kasma Kuu -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">TZS {{ budget_head.planned_amount|floatformat:0 }}</div>
+            <div class="stat-label">Bajeti Iliyopangwa (Kasma Kuu)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value text-success">TZS {{ budget_head.actual_amount|floatformat:0 }}</div>
+            <div class="stat-label">Kiasi Halisi (Kasma Kuu Nzima)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value {% if budget_head.balance < 0 %}balance-negative{% endif %}">TZS {{ budget_head.balance|floatformat:0 }}</div>
+            <div class="stat-label">Salio</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ categories|length }}</div>
+            <div class="stat-label">Idadi ya Kasma Ndogo</div>
+        </div>
+    </div>
+
+    <div class="main-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Kasma Ndogo</h5>
+            <a href="{% url 'accounts:cash_category_list' %}?budget_head={{ budget_head.id }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus me-1"></i> Simamia / Ongeza Kasma Ndogo
+            </a>
+        </div>
+        <table class="table table-bordered table-hover" id="categoriesTable">
+            <thead>
+                <tr>
+                    <th>Jina la Kasma Ndogo</th>
+                    <th>Aina</th>
+                    <th>Idadi ya Miamala</th>
+                    <th>Jumla ya Kiasi (TZS)</th>
+                    <th>Hali</th>
+                    <th>Vitendo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in categories %}
+                <tr>
+                    <td><strong>{{ c.name }}</strong></td>
+                    <td>
+                        <span class="badge {% if c.category_type == 'INCOME' %}bg-success{% else %}bg-danger{% endif %}">
+                            {{ c.get_category_type_display }}
+                        </span>
+                    </td>
+                    <td>{{ c.entries_count }}</td>
+                    <td>{{ c.total_amount|default:0|floatformat:0 }}</td>
+                    <td>
+                        {% if c.is_active %}
+                            <span class="badge bg-success">Hai</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Imezimwa</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'accounts:cashbook_list' %}?category={{ c.id }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-book me-1"></i> Ona Miamala
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        Hakuna kasma ndogo bado kwa "{{ budget_head.name }}".
+                        <a href="{% url 'accounts:cash_category_list' %}?budget_head={{ budget_head.id }}">Bofya hapa kuongeza moja</a>.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="fw-bold" style="background:#f0edf9;">
+                    <td colspan="3">JUMLA KUTOKA KASMA NDOGO ZOTE</td>
+                    <td>{{ total_from_categories|floatformat:0 }}</td>
+                    <td colspan="2"></td>
+                </tr>
+            </tfoot>
+        </table>
+        <p class="text-muted small mt-2">
+            <i class="fas fa-info-circle me-1"></i>
+            "Kiasi Halisi (Kasma Kuu Nzima)" hapo juu pia hujumuisha michango ya wanajumuiya (Zaka/Mavuno) iliyounganishwa
+            moja kwa moja na Kasma Kuu hii, si tu jumla ya Kasma Ndogo zilizoorodheshwa hapa.
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#categoriesTable').DataTable({ paging: false, info: false, order: [] });
+});
+</script>
+{% endblock %}

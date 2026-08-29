@@ -1,7 +1,7 @@
 from django.contrib import admin
 from import_export import resources
 from import_export.admin import ImportExportModelAdmin
-from .models import FinancialYear, BudgetHead, Contribution
+from .models import FinancialYear, BudgetHead, Contribution, CollectionBatch, HouseholdPledge
 
 class ContributionResource(resources.ModelResource):
     class Meta:
@@ -25,3 +25,6 @@ class ContributionAdmin(ImportExportModelAdmin):
     list_filter = ('contribution_type', 'date')
     search_fields = ('member__christian_name', 'receipt_number')
     date_hierarchy = 'date'
+
+admin.site.register(CollectionBatch)
+admin.site.register(HouseholdPledge)

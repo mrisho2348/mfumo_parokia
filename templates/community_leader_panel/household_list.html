@@ -1,0 +1,542 @@
+{% extends 'community_leader_panel/base.html' %}
+{% load static %}
+
+{% block title %}Kaya za Jumuiya - Community Leader{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #2d8a4e 0%, #1a5e34 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s;
+        text-align: center;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .filter-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
+    .main-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+        overflow-x: auto;
+    }
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255,255,255,0.8);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    .loading-overlay.show { display: flex; }
+    .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #2d8a4e;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .select2-container--default .select2-selection--single {
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+        height: 42px;
+        padding: 0.3rem 1rem;
+    }
+    .select2-container--default .select2-selection--single:focus {
+        border-color: #2d8a4e;
+        box-shadow: 0 0 0 3px rgba(45,138,78,0.25);
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px;
+    }
+    .select2-dropdown {
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+    }
+    .select2-results__option--highlighted {
+        background-color: #2d8a4e !important;
+    }
+
+    .is-invalid { border-color: #dc3545 !important; }
+    .invalid-feedback { display: block; width: 100%; margin-top: 0.25rem; font-size: 0.875em; color: #dc3545; }
+    .required-field::after { content: ' *'; color: #dc3545; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-house me-2"></i>Kaya za Jumuiya</h1>
+                <p class="mb-0">Usajili na usimamizi wa kaya za Jumuiya yako</p>
+            </div>
+            <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                <i class="fas fa-home me-2"></i>Jumla: {{ total_households }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon text-primary"><i class="fas fa-home"></i></div>
+            <div class="stat-value">{{ total_households }}</div>
+            <div class="stat-label">Kaya</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-success"><i class="fas fa-users"></i></div>
+            <div class="stat-value">{{ total_members }}</div>
+            <div class="stat-label">Waumini</div>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <form method="GET" id="filterForm">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label class="form-label fw-semibold">Tafuta</label>
+                    <input type="text" name="search" class="form-control" placeholder="Mkuu wa kaya, simu au jumuiya..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">&nbsp;</label>
+                    <button type="submit" class="btn btn-success w-100"><i class="fas fa-search me-1"></i> Tafuta</button>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">&nbsp;</label>
+                    <a href="{% url 'community_leader:households' %}" class="btn btn-secondary w-100"><i class="fas fa-redo me-1"></i> Rudisha</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="main-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5><i class="fas fa-list me-2"></i>Orodha ya Kaya</h5>
+            <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addHouseholdModal">
+                <i class="fas fa-plus me-1"></i> Sajili Kaya
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table id="householdsTable" class="table table-hover text-nowrap">
+                <thead>
+                    <tr>
+                        <th>Mkuu wa Kaya</th>
+                        <th>Simu</th>
+                        <th>Jumuiya</th>
+                        <th>Usajili</th>
+                        <th>Wanachama</th>
+                        <th>Vitendo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in households %}
+                    <tr id="household-row-{{ h.id }}">
+                        <td>
+                            <strong>{{ h.head_of_household }}</strong><br>
+                            <small class="text-muted">{{ h.address|default:'—'|truncatechars:40 }}</small>
+                        </td>
+                        <td>{{ h.phone|default:'—' }}</td>
+                        <td>{{ h.community.name }}</td>
+                        <td>{{ h.registration_date|date:'Y-m-d' }}</td>
+                        <td>{{ h.member_set.count }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'community_leader:household_detail' h.id %}" 
+                                   class="btn btn-sm btn-outline-info" 
+                                   title="Ona Taarifa Kamili">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <button class="btn btn-outline-warning edit-household"
+                                        data-id="{{ h.id }}"
+                                        data-head="{{ h.head_of_household }}"
+                                        data-phone="{{ h.phone|default:'' }}"
+                                        data-address="{{ h.address|default:'' }}"
+                                        data-size="{{ h.number_of_family_members }}"
+                                        data-remarks="{{ h.remarks|default:'' }}"
+                                        data-date="{{ h.registration_date|date:'Y-m-d' }}"
+                                        title="Hariri">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-outline-danger delete-household"
+                                        data-id="{{ h.id }}"
+                                        data-name="{{ h.head_of_household }}"
+                                        title="Futa">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Hakuna kaya zilizosajiliwa katika Jumuiya yako.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ========== ADD MODAL ========== -->
+<div class="modal fade" id="addHouseholdModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5><i class="fas fa-plus-circle me-2"></i>Sajili Kaya Mpya</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addHouseholdForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Mkuu wa Kaya</label>
+                            <input type="text" name="head_of_household" class="form-control" required placeholder="Jina kamili">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Namba ya Simu</label>
+                            <input type="text" name="phone" class="form-control" placeholder="Mfano: 0712345678">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Anwani</label>
+                            <textarea name="address" class="form-control" rows="2" placeholder="Anwani ya makazi"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Idadi ya Wanafamilia</label>
+                            <input type="number" name="number_of_family_members" class="form-control" min="1" value="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Tarehe ya Usajili</label>
+                            <input type="date" name="registration_date" class="form-control" value="{% now 'Y-m-d' %}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Maelezo</label>
+                            <textarea name="remarks" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-success">Hifadhi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ========== EDIT MODAL ========== -->
+<div class="modal fade" id="editHouseholdModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5><i class="fas fa-edit me-2"></i>Hariri Kaya</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editHouseholdForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="id" id="edit-household-id">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Mkuu wa Kaya</label>
+                            <input type="text" name="head_of_household" id="edit-head" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Namba ya Simu</label>
+                            <input type="text" name="phone" id="edit-phone" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Anwani</label>
+                            <textarea name="address" id="edit-address" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Idadi ya Wanafamilia</label>
+                            <input type="number" name="number_of_family_members" id="edit-size" class="form-control" min="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Tarehe ya Usajili</label>
+                            <input type="date" name="registration_date" id="edit-date" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Maelezo</label>
+                            <textarea name="remarks" id="edit-remarks" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-warning">Sasisha</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ========== DELETE MODAL ========== -->
+<div class="modal fade" id="deleteHouseholdModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5><i class="fas fa-exclamation-triangle me-2"></i>Thibitisha Kufuta</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Una uhakika unataka kufuta kaya ya <strong id="delete-household-name"></strong>?</p>
+                <p class="text-danger">Kitendo hiki hakiwezi kutenduliwa.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Futa</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // ---------- DATATABLE ----------
+    function initDataTable() {
+        var table = $('#householdsTable');
+        if ($.fn.DataTable.isDataTable(table)) {
+            table.DataTable().destroy();
+        }
+        table.DataTable({
+            order: [[0, 'asc']],
+            pageLength: 25,
+            responsive: true,
+            language: {
+                search: "Tafuta:",
+                lengthMenu: "Onyesha _MENU_ kaya",
+                info: "Inaonyesha _START_ hadi _END_ kati ya _TOTAL_",
+                infoEmpty: "Hakuna kaya",
+                infoFiltered: "(imechujwa kutoka _MAX_ jumla)"
+            },
+            columnDefs: [
+                { orderable: false, targets: -1 } // disable ordering on Actions column
+            ]
+        });
+    }
+    initDataTable();
+
+    // ---------- SWEETALERT2 TOAST ----------
+    function showNotification(msg, type = 'success') {
+        Swal.fire({
+            icon: type,
+            title: type === 'success' ? 'Imefanikiwa' : 'Hitilafu',
+            text: msg,
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+        });
+    }
+
+    const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+
+    // ---------- FORM ERROR HELPERS ----------
+    function clearErrors(form) {
+        $(form).find('.is-invalid').removeClass('is-invalid');
+        $(form).find('.invalid-feedback').remove();
+        $(form).find('.alert-danger').remove();
+    }
+
+    function displayErrors(form, errors) {
+        clearErrors(form);
+        $.each(errors, function(field, msgs) {
+            let input = $(form).find(`[name="${field}"]`);
+            if (input.length) {
+                input.addClass('is-invalid');
+                input.after(`<div class="invalid-feedback d-block">${msgs.join('<br>')}</div>`);
+            } else {
+                if (field === '__all__') {
+                    $(form).prepend(`<div class="alert alert-danger alert-dismissible fade show">${msgs.join('<br>')}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`);
+                }
+            }
+        });
+        // Scroll to first error
+        const firstError = $(form).find('.is-invalid').first();
+        if (firstError.length) {
+            const modalBody = firstError.closest('.modal-body');
+            modalBody.animate({
+                scrollTop: firstError.offset().top - modalBody.offset().top + modalBody.scrollTop() - 20
+            }, 200);
+            firstError.focus();
+        }
+    }
+
+    // ---------- ADD ----------
+    $('#addHouseholdForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type="submit"]');
+        const originalText = $btn.html();
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inahifadhi...');
+
+        $.ajax({
+            url: "{% url 'community_leader:household_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $(this).serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#addHouseholdModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) {
+                        displayErrors('#addHouseholdForm', data.errors);
+                    } else {
+                        showNotification(data.message || 'Hitilafu wakati wa kuhifadhi', 'error');
+                    }
+                    $btn.prop('disabled', false).html(originalText);
+                }
+            },
+            error: function(xhr) {
+                let msg = 'Hitilafu ya seva';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    msg = xhr.responseJSON.message;
+                }
+                showNotification(msg, 'error');
+                $btn.prop('disabled', false).html(originalText);
+            }
+        });
+    });
+
+    // ---------- EDIT ----------
+    $(document).on('click', '.edit-household', function() {
+        const btn = $(this);
+        $('#edit-household-id').val(btn.data('id'));
+        $('#edit-head').val(btn.data('head'));
+        $('#edit-phone').val(btn.data('phone'));
+        $('#edit-address').val(btn.data('address'));
+        $('#edit-size').val(btn.data('size'));
+        $('#edit-remarks').val(btn.data('remarks'));
+        $('#edit-date').val(btn.data('date'));
+
+        clearErrors('#editHouseholdForm');
+        $('#editHouseholdModal').modal('show');
+    });
+
+    $('#editHouseholdForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type="submit"]');
+        const originalText = $btn.html();
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inasasisha...');
+
+        $.ajax({
+            url: "{% url 'community_leader:household_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $(this).serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#editHouseholdModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) {
+                        displayErrors('#editHouseholdForm', data.errors);
+                    } else {
+                        showNotification(data.message || 'Hitilafu wakati wa kusasisha', 'error');
+                    }
+                    $btn.prop('disabled', false).html(originalText);
+                }
+            },
+            error: function(xhr) {
+                let msg = 'Hitilafu ya seva';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    msg = xhr.responseJSON.message;
+                }
+                showNotification(msg, 'error');
+                $btn.prop('disabled', false).html(originalText);
+            }
+        });
+    });
+
+    // ---------- DELETE ----------
+    let deleteId = null;
+    $(document).on('click', '.delete-household', function() {
+        deleteId = $(this).data('id');
+        $('#delete-household-name').text($(this).data('name'));
+        $('#deleteHouseholdModal').modal('show');
+    });
+
+    $('#confirmDeleteBtn').on('click', function() {
+        if (!deleteId) return;
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inafuta...');
+
+        $.ajax({
+            url: "{% url 'community_leader:household_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: { action: 'delete', id: deleteId },
+            success: function(data) {
+                if (data.success) {
+                    $('#deleteHouseholdModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showNotification(data.message || 'Hitilafu wakati wa kufuta', 'error');
+                    $btn.prop('disabled', false).html('Futa');
+                }
+            },
+            error: function() {
+                showNotification('Hitilafu ya seva', 'error');
+                $btn.prop('disabled', false).html('Futa');
+            }
+        });
+    });
+
+    // ---------- FILTER FORM ----------
+    $('#filterForm').on('submit', function(e) {
+        e.preventDefault();
+        window.location.href = window.location.pathname + '?' + $(this).serialize();
+    });
+});
+</script>
+{% endblock %}

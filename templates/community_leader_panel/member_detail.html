@@ -1,0 +1,582 @@
+{% extends 'community_leader_panel/base.html' %}
+{% load static %}
+
+{% block title %}{{ member.christian_name }} {{ member.family_name }} - Member Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #2d8a4e 0%, #1a5e34 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+        animation: rotate 30s linear infinite;
+    }
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.25rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: 1px solid #e9ecef;
+        text-align: center;
+    }
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1);
+    }
+    .stat-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        color: #2d8a4e;
+    }
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #1a3c2a;
+    }
+    .stat-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    .info-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+        border: 1px solid #e9ecef;
+        transition: box-shadow 0.2s;
+    }
+    .info-card:hover {
+        box-shadow: 0 1rem 2rem rgba(0,0,0,0.1);
+    }
+    .card-header-custom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #e9ecef;
+    }
+    .card-header-left {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .card-header-left i {
+        font-size: 1.5rem;
+        color: #2d8a4e;
+    }
+    .card-header-left h5 {
+        margin: 0;
+        font-weight: 600;
+        color: #1a3c2a;
+    }
+    .info-row {
+        display: flex;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid #f1f3f5;
+    }
+    .info-label {
+        font-weight: 600;
+        width: 180px;
+        flex-shrink: 0;
+        color: #495057;
+    }
+    .info-value {
+        color: #212529;
+    }
+    .badge-success {
+        background-color: #28a745;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 2rem;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    .badge-secondary {
+        background-color: #6c757d;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 2rem;
+        font-size: 0.75rem;
+    }
+    .table thead th {
+        background: #f8f9fa;
+        font-weight: 600;
+        border-bottom: 2px solid #dee2e6;
+    }
+    .btn-sm i {
+        font-size: 0.85rem;
+    }
+    @media (max-width: 768px) {
+        .info-row {
+            flex-direction: column;
+        }
+        .info-label {
+            width: auto;
+            margin-bottom: 0.25rem;
+        }
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-user-circle me-2"></i>{{ member.christian_name }} {{ member.family_name }}</h1>
+                <p class="mb-0 mt-2 opacity-75">Profile kamili ya muumini – Taarifa za kibinafsi, sakramenti na michango</p>
+            </div>
+            <div>
+                <a href="{% url 'community_leader:members' %}" class="btn btn-light rounded-pill shadow-sm">
+                    <i class="fas fa-arrow-left me-2"></i>Rudi kwenye Orodha
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-church"></i></div>
+            <div class="stat-value">{{ sacraments|length }}</div>
+            <div class="stat-label">Sakramenti Alizopokea</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-hand-holding-usd"></i></div>
+            <div class="stat-value">{{ contributions|length }}</div>
+            <div class="stat-label">Michango Yote</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-coins"></i></div>
+            <div class="stat-value">{{ total_amount|floatformat:0|default:"0" }}</div>
+            <div class="stat-label">Jumla ya Kiasi (TZS)</div>
+        </div>
+    </div>
+
+    <!-- Personal Information -->
+    <div class="info-card">
+        <div class="card-header-custom">
+            <div class="card-header-left">
+                <i class="fas fa-user-circle"></i>
+                <h5>Taarifa za Kibinafsi</h5>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="info-row"><div class="info-label">Jina la Kikristo:</div><div class="info-value">{{ member.christian_name }}</div></div>
+                <div class="info-row"><div class="info-label">Jina la Familia:</div><div class="info-value">{{ member.family_name|default:"—" }}</div></div>
+                <div class="info-row"><div class="info-label">Jinsia:</div><div class="info-value">{{ member.get_gender_display }}</div></div>
+                <div class="info-row"><div class="info-label">Tarehe ya Kuzaliwa:</div><div class="info-value">{{ member.date_of_birth|date:"Y-m-d"|default:"—" }}</div></div>
+                <div class="info-row"><div class="info-label">Umri:</div><div class="info-value">{{ member.age|default:"—" }}</div></div>
+                <div class="info-row"><div class="info-label">Simu:</div><div class="info-value">{{ member.phone|default:"—" }}</div></div>
+            </div>
+            <div class="col-md-6">
+                <div class="info-row"><div class="info-label">Kaya:</div><div class="info-value">{{ member.household.head_of_household }}</div></div>
+                <div class="info-row"><div class="info-label">Jumuiya:</div><div class="info-value">{{ member.household.community.name|default:"—" }}</div></div>
+                <div class="info-row"><div class="info-label">Kanda:</div><div class="info-value">{{ member.household.community.zone.name|default:"—" }}</div></div>
+                <div class="info-row"><div class="info-label">Nafasi Kwenye Kaya:</div><div class="info-value">{{ member.get_role_in_household_display }}</div></div>
+                <div class="info-row"><div class="info-label">Mwanapostolato:</div><div class="info-value">{% if member.is_apostolate_member %}<span class="badge-success"><i class="fas fa-check-circle"></i> Ndiyo</span>{% else %}<span class="badge-secondary"><i class="fas fa-times-circle"></i> Hapana</span>{% endif %}</div></div>
+            </div>
+            <div class="col-12 mt-2">
+                <div class="info-row"><div class="info-label">Maelezo:</div><div class="info-value">{{ member.notes|default:"—" }}</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sacraments (Read-only) -->
+    <div class="info-card">
+        <div class="card-header-custom">
+            <div class="card-header-left">
+                <i class="fas fa-church"></i>
+                <h5>Sakramenti</h5>
+            </div>
+            <span class="text-muted small">Taarifa za kumbukumbu tu</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Sakramenti</th>
+                        <th>Tarehe</th>
+                        <th>Msimamizi</th>
+                        <th>Namba ya Cheti</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sac in sacraments %}
+                    <tr>
+                        <td>{{ sac.get_sacrament_type_display }}</td>
+                        <td>{{ sac.date|date:"Y-m-d" }}</td>
+                        <td>{{ sac.minister }}</td>
+                        <td>{{ sac.certificate_number|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted">Hakuna sakramenti zilizorekodiwa.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Contributions (with edit/delete) -->
+    <div class="info-card">
+        <div class="card-header-custom">
+            <div class="card-header-left">
+                <i class="fas fa-hand-holding-usd"></i>
+                <h5>Michango (Zaka, Sadaka, Mavuno)</h5>
+            </div>
+            <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#addContributionModal">
+                <i class="fas fa-plus me-1"></i> Ongeza Mchango
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table id="contributionsTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Aina</th>
+                        <th>Kiasi (TZS)</th>
+                        <th>Tarehe</th>
+                        <th>Namba ya Risiti</th>
+                        <th>Maelezo</th>
+                        <th>Vitendo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for con in contributions %}
+                    <tr id="contrib-row-{{ con.id }}">
+                        <td>{{ con.get_contribution_type_display }}</td>
+                        <td>{{ con.amount|floatformat:0 }}</td>
+                        <td>{{ con.date|date:"Y-m-d" }}</td>
+                        <td><code>{{ con.receipt_number|default:"—" }}</code></td>
+                        <td>{{ con.remarks|default:"—" }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-warning edit-contribution"
+                                        data-id="{{ con.id }}"
+                                        data-type="{{ con.contribution_type }}"
+                                        data-amount="{{ con.amount }}"
+                                        data-date="{{ con.date|date:'Y-m-d' }}"
+                                        data-remarks="{{ con.remarks|default:'' }}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-outline-danger delete-contribution"
+                                        data-id="{{ con.id }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted">Hakuna michango iliyorekodiwa.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ========== CONTRIBUTION MODALS ========== -->
+
+<!-- Add Contribution Modal -->
+<div class="modal fade" id="addContributionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5><i class="fas fa-plus-circle me-2"></i>Ongeza Mchango</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addContributionForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create">
+                <input type="hidden" name="member" value="{{ member.id }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required-field">Aina ya Mchango</label>
+                        <select name="contribution_type" class="form-control" required>
+                            <option value="">Chagua...</option>
+                            <option value="ZAKA">Zaka</option>
+                            <option value="SADAKA">Sadaka</option>
+                            <option value="MAVUNO">Mavuno</option>
+                            <option value="SADAKA_10">Sadaka 10%</option>
+                            <option value="ZAKA_SPECIAL">Zaka Maalum</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Kiasi (TZS)</label>
+                            <input type="number" name="amount" class="form-control" step="0.01" min="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Tarehe</label>
+                            <input type="date" name="date" class="form-control" value="{% now 'Y-m-d' %}" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Maelezo</label>
+                        <textarea name="remarks" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-success">Hifadhi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Contribution Modal -->
+<div class="modal fade" id="editContributionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5><i class="fas fa-edit me-2"></i>Hariri Mchango</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editContributionForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="id" id="edit-contrib-id">
+                <input type="hidden" name="member" value="{{ member.id }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required-field">Aina ya Mchango</label>
+                        <select name="contribution_type" id="edit-contrib-type" class="form-control" required>
+                            <option value="ZAKA">Zaka</option>
+                            <option value="SADAKA">Sadaka</option>
+                            <option value="MAVUNO">Mavuno</option>
+                            <option value="SADAKA_10">Sadaka 10%</option>
+                            <option value="ZAKA_SPECIAL">Zaka Maalum</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Kiasi (TZS)</label>
+                            <input type="number" name="amount" id="edit-contrib-amount" class="form-control" step="0.01" min="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Tarehe</label>
+                            <input type="date" name="date" id="edit-contrib-date" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Maelezo</label>
+                        <textarea name="remarks" id="edit-contrib-remarks" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-warning">Sasisha</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Contribution Modal -->
+<div class="modal fade" id="deleteContributionModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5><i class="fas fa-exclamation-triangle me-2"></i>Thibitisha Kufuta</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Una uhakika unataka kufuta mchango huu? Kitendo hiki hakiwezi kutenduliwa.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Futa</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay"><div class="loading-spinner"></div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+
+    // Helper: notification
+    function showNotification(msg, type = 'success') {
+        Swal.fire({
+            icon: type,
+            title: type === 'success' ? 'Imefanikiwa' : 'Hitilafu',
+            text: msg,
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+        });
+    }
+
+    // Helper: clear errors
+    function clearErrors(form) {
+        $(form).find('.is-invalid').removeClass('is-invalid');
+        $(form).find('.invalid-feedback').remove();
+        $(form).closest('.modal-body').find('.alert-danger').remove();
+    }
+
+    // Helper: display errors
+    function displayErrors(form, errors) {
+        clearErrors(form);
+        if (errors.__all__) {
+            $(form).closest('.modal-body').prepend(`<div class="alert alert-danger alert-dismissible fade show">${errors.__all__.join('<br>')}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`);
+        }
+        $.each(errors, function(field, msgs) {
+            const input = $(form).find(`[name="${field}"]`);
+            if (input.length) {
+                input.addClass('is-invalid');
+                input.after(`<div class="invalid-feedback d-block">${msgs.join('<br>')}</div>`);
+            }
+        });
+    }
+
+    // ---------- ADD CONTRIBUTION ----------
+    $('#addContributionForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inahifadhi...');
+
+        $.ajax({
+            url: "{% url 'community_leader:contribution_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $(this).serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#addContributionModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) {
+                        displayErrors('#addContributionForm', data.errors);
+                    } else {
+                        showNotification(data.message || 'Hitilafu', 'error');
+                    }
+                    $btn.prop('disabled', false).html('Hifadhi');
+                }
+            },
+            error: function() {
+                showNotification('Hitilafu ya seva', 'error');
+                $btn.prop('disabled', false).html('Hifadhi');
+            }
+        });
+    });
+
+    // ---------- EDIT CONTRIBUTION ----------
+    $(document).on('click', '.edit-contribution', function() {
+        const data = $(this).data();
+        $('#edit-contrib-id').val(data.id);
+        $('#edit-contrib-type').val(data.type);
+        $('#edit-contrib-amount').val(data.amount);
+        $('#edit-contrib-date').val(data.date);
+        $('#edit-contrib-remarks').val(data.remarks);
+        clearErrors('#editContributionForm');
+        $('#editContributionModal').modal('show');
+    });
+
+    $('#editContributionForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inasasisha...');
+
+        $.ajax({
+            url: "{% url 'community_leader:contribution_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $(this).serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#editContributionModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) {
+                        displayErrors('#editContributionForm', data.errors);
+                    } else {
+                        showNotification(data.message || 'Hitilafu', 'error');
+                    }
+                    $btn.prop('disabled', false).html('Sasisha');
+                }
+            },
+            error: function() {
+                showNotification('Hitilafu ya seva', 'error');
+                $btn.prop('disabled', false).html('Sasisha');
+            }
+        });
+    });
+
+    // ---------- DELETE CONTRIBUTION ----------
+    let deleteId = null;
+    $(document).on('click', '.delete-contribution', function() {
+        deleteId = $(this).data('id');
+        $('#deleteContributionModal').modal('show');
+    });
+
+    $('#confirmDeleteBtn').on('click', function() {
+        if (!deleteId) return;
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inafuta...');
+
+        $.ajax({
+            url: "{% url 'community_leader:contribution_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: { action: 'delete', id: deleteId },
+            success: function(data) {
+                if (data.success) {
+                    $('#deleteContributionModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showNotification(data.message || 'Hitilafu', 'error');
+                    $btn.prop('disabled', false).html('Futa');
+                }
+            },
+            error: function() {
+                showNotification('Hitilafu ya seva', 'error');
+                $btn.prop('disabled', false).html('Futa');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

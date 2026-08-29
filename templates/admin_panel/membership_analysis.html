@@ -1,0 +1,176 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+{% load report_extras %}
+
+{% block title %}Taarifa za Waumini - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 1rem; padding: 1.5rem; margin-bottom: 2rem; color: white; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: white; border-radius: 1rem; padding: 1rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); text-align: center; }
+    .stat-value { font-size: 1.5rem; font-weight: 700; }
+    .stat-label { color: #6c757d; font-size: 0.85rem; }
+    .filter-card { background: white; border-radius: 1rem; padding: 1rem; margin-bottom: 2rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); }
+    .main-card { background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05); overflow-x: auto; }
+    table.membership-table { font-size: 0.82rem; white-space: nowrap; }
+    table.membership-table th.amount, table.membership-table td.amount { text-align: right; }
+    tr.grand-total-row { background: #eef2ff; font-weight: 700; border-top: 2px solid #667eea; }
+    .balance-owed { color: #dc3545; font-weight: 700; }
+    .balance-excess { color: #198754; font-weight: 700; }
+    .select2-container--default .select2-selection--multiple {
+        border: 1.5px solid #d1d5db; border-radius: 0.5rem; min-height: 42px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-users me-2"></i>Taarifa za Waumini</h1>
+                <p class="mb-0">Demografia, sakramenti, na ada ya ubatizo kwa kila Jumuiya</p>
+            </div>
+            <a href="{% url 'accounts:report_index' %}" class="btn btn-light">
+                <i class="fas fa-arrow-left me-2"></i>Rudi kwenye Ripoti
+            </a>
+        </div>
+    </div>
+
+    <div class="filter-card">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Mwaka wa Fedha</label>
+                <select name="financial_year" class="form-control">
+                    {% for fy in financial_years %}
+                    <option value="{{ fy.id }}" {% if report.financial_year.id == fy.id %}selected{% endif %}>
+                        {{ fy.name }}{% if fy.is_active %} (Hai){% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Chagua Jumuiya <small class="text-muted">(acha wazi kuona zote)</small></label>
+                <select name="community" class="form-control select2-communities" multiple>
+                    {% for c in communities %}
+                    <option value="{{ c.id }}" {% if c.id in selected_communities %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i> Onyesha</button>
+            </div>
+        </form>
+        <div class="d-flex gap-2 mt-3">
+            <a id="excelBtn" href="#" class="btn btn-outline-success btn-sm"><i class="fas fa-file-excel me-1"></i> Pakua Excel</a>
+            <a id="pdfBtn" href="#" class="btn btn-outline-danger btn-sm"><i class="fas fa-file-pdf me-1"></i> Pakua PDF</a>
+        </div>
+    </div>
+
+    {% if report %}
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value">{{ report.totals.total_members }}</div><div class="stat-label">Jumla Wanajumuiya</div></div>
+        <div class="stat-card"><div class="stat-value">{{ report.totals.household_count }}</div><div class="stat-label">Idadi ya Kaya</div></div>
+        <div class="stat-card"><div class="stat-value">{{ report.totals.baptized }}</div><div class="stat-label">Waliobatizwa</div></div>
+        <div class="stat-card"><div class="stat-value text-success">TZS {{ report.totals.amount_expected|floatformat:0 }}</div><div class="stat-label">Inayopaswa Kulipwa</div></div>
+        <div class="stat-card"><div class="stat-value text-primary">TZS {{ report.totals.amount_paid|floatformat:0 }}</div><div class="stat-label">Iliyolipwa</div></div>
+        <div class="stat-card">
+            <div class="stat-value {% if report.totals.balance > 0 %}balance-owed{% elif report.totals.balance < 0 %}balance-excess{% endif %}">
+                TZS {{ report.totals.balance|floatformat:0 }}
+            </div>
+            <div class="stat-label">Salio (Deni/Kilichozidi)</div>
+        </div>
+    </div>
+
+    <div class="main-card">
+        <table class="table table-bordered table-hover membership-table" id="membershipTable">
+            <thead>
+                <tr>
+                    <th>Na.</th><th>Jumuiya</th>
+                    <th class="amount">ME</th><th class="amount">KE</th>
+                    {% for band in age_bands %}<th class="amount">{{ band }}</th>{% endfor %}
+                    <th class="amount">Waliobatizwa</th><th class="amount">Wasiobatizwa</th>
+                    <th class="amount">Komunio</th><th class="amount">Kipaimara</th><th class="amount">Wanandoa</th>
+                    <th class="amount">Jumla</th><th class="amount">Kaya</th>
+                    <th class="amount">Kiasi/Mtu</th><th class="amount">Inayopaswa</th>
+                    <th class="amount">Ilyolipwa</th><th class="amount">Salio</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in report.rows %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ r.community.name }}</td>
+                    <td class="amount">{{ r.male }}</td>
+                    <td class="amount">{{ r.female }}</td>
+                    {% for band in age_bands %}<td class="amount">{{ r.age_counts|dict_get:band }}</td>{% endfor %}
+                    <td class="amount">{{ r.baptized }}</td>
+                    <td class="amount">{{ r.not_baptized }}</td>
+                    <td class="amount">{{ r.communion }}</td>
+                    <td class="amount">{{ r.confirmed }}</td>
+                    <td class="amount">{{ r.married }}</td>
+                    <td class="amount"><strong>{{ r.total_members }}</strong></td>
+                    <td class="amount">{{ r.household_count }}</td>
+                    <td class="amount">{{ r.levy_rate|floatformat:0 }}</td>
+                    <td class="amount">{{ r.amount_expected|floatformat:0 }}</td>
+                    <td class="amount">{{ r.amount_paid|floatformat:0 }}</td>
+                    <td class="amount {% if r.balance > 0 %}balance-owed{% elif r.balance < 0 %}balance-excess{% endif %}">
+                        {% if r.balance < 0 %}
+                            Kilichozidi={{ r.balance|floatformat:0|slice:"1:" }}
+                        {% else %}
+                            {{ r.balance|floatformat:0 }}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="{{ age_bands|length|add:15 }}" class="text-center text-muted py-4">Hakuna Jumuiya iliyopatikana.</td></tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="grand-total-row">
+                    <td colspan="2">JUMLA KUU</td>
+                    <td class="amount">{{ report.totals.male }}</td>
+                    <td class="amount">{{ report.totals.female }}</td>
+                    {% for band in age_bands %}<td class="amount">{{ report.totals.age_counts|dict_get:band }}</td>{% endfor %}
+                    <td class="amount">{{ report.totals.baptized }}</td>
+                    <td class="amount">{{ report.totals.not_baptized }}</td>
+                    <td class="amount">{{ report.totals.communion }}</td>
+                    <td class="amount">{{ report.totals.confirmed }}</td>
+                    <td class="amount">{{ report.totals.married }}</td>
+                    <td class="amount">{{ report.totals.total_members }}</td>
+                    <td class="amount">{{ report.totals.household_count }}</td>
+                    <td class="amount">-</td>
+                    <td class="amount">{{ report.totals.amount_expected|floatformat:0 }}</td>
+                    <td class="amount">{{ report.totals.amount_paid|floatformat:0 }}</td>
+                    <td class="amount {% if report.totals.balance > 0 %}balance-owed{% elif report.totals.balance < 0 %}balance-excess{% endif %}">
+                        {{ report.totals.balance|floatformat:0 }}
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+        <p class="text-muted small mt-2">
+            <i class="fas fa-info-circle me-1"></i>
+            "Inayopaswa Kulipwa" inahesabiwa moja kwa moja kutoka idadi ya waliobatizwa <strong>sasa hivi</strong> ×
+            kiwango cha ada — inaongezeka kiotomatiki mtu anapobatizwa mpya, bila kuhitaji kusasishwa kwa mkono.
+            Nambari nyekundu inamaanisha Jumuiya bado ina deni; nambari ya kijani inamaanisha imelipa zaidi ya inavyodaiwa.
+        </p>
+    </div>
+    {% else %}
+    <div class="main-card text-center text-muted py-5">Hakuna Mwaka wa Fedha uliopatikana. Tengeneza mmoja kwanza.</div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('.select2-communities').select2({ width: '100%', placeholder: 'Chagua Jumuiya...', allowClear: true });
+    $('#membershipTable').DataTable({ paging: false, info: false, order: [] });
+
+    const qs = window.location.search.replace(/^\?/, '');
+    $('#excelBtn').attr('href', "{% url 'accounts:export_membership_analysis_excel' %}?" + qs);
+    $('#pdfBtn').attr('href', "{% url 'accounts:export_membership_analysis_pdf' %}?" + qs);
+});
+</script>
+{% endblock %}

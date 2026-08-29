@@ -1,0 +1,208 @@
+{% extends 'community_leader_panel/base.html' %}
+
+{% block title %}Community Leader Dashboard{% endblock %}
+
+{% block page_title %}Community Leader Dashboard{% endblock %}
+{% block extra_css %}
+<style>
+    .stat-card { background: white; border-radius: 1rem; padding: 1rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); text-align: center; transition: transform 0.2s; }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .page-header {
+        background: linear-gradient(135deg, #2d8a4e 0%, #1a5e34 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1><i class="fas fa-users me-2"></i>Jumuiya Yangu</h1>
+                <p class="mb-0">Usimamizi wa kaya, waumini na michango ya jumuiya ulizokabidhiwa.</p>
+            </div>
+            <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                <i class="fas fa-shield-alt me-2"></i>Community Leader
+            </span>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon text-primary"><i class="fas fa-users"></i></div>
+            <div class="stat-value">{{ total_communities }}</div>
+            <div class="stat-label">Jumuiya</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-info"><i class="fas fa-house"></i></div>
+            <div class="stat-value">{{ total_households }}</div>
+            <div class="stat-label">Kaya</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-warning"><i class="fas fa-user-friends"></i></div>
+            <div class="stat-value">{{ total_members }}</div>
+            <div class="stat-label">Waumini</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-success"><i class="fas fa-water"></i></div>
+            <div class="stat-value">{{ baptized_members }}</div>
+            <div class="stat-label">Waliobatizwa</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-danger"><i class="fas fa-receipt"></i></div>
+            <div class="stat-value">{{ total_contributions }}</div>
+            <div class="stat-label">Michango</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-success"><i class="fas fa-coins"></i></div>
+            <div class="stat-value">TZS {{ total_amount|floatformat:0 }}</div>
+            <div class="stat-label">Jumla ya Michango</div>
+        </div>
+    </div>
+
+    <!-- Row with three columns -->
+    <div class="row g-4">
+        <!-- Communities I Lead -->
+        <div class="col-lg-4">
+            <div class="main-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5><i class="fas fa-users me-2"></i>Jumuiya Nilizokabidhiwa</h5>
+                    <a href="{% url 'community_leader:communities' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                {% if communities %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Jina</th>
+                                <th>Kaya</th>
+                                <th>Waumini</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for community in communities %}
+                            <tr>
+                                <td><strong>{{ community.name }}</strong><br><small class="text-muted">{{ community.zone.name|default:'No zone' }}</small></td>
+                                <td>{{ community.household_count }}</td>
+                                <td>{{ community.member_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">Hakuna jumuiya iliyokabidhiwa.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Members -->
+        <div class="col-lg-4">
+            <div class="main-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5><i class="fas fa-user-plus me-2"></i>Waumini Wapya</h5>
+                    <a href="{% url 'community_leader:members' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                {% if recent_members %}
+                <ul class="list-unstyled">
+                    {% for member in recent_members %}
+                    <li class="border-bottom py-2 d-flex justify-content-between">
+                        <span>{{ member.christian_name }} {{ member.family_name }}</span>
+                        <small class="text-muted">{{ member.household.community.name }}</small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">Hakuna waumini wapya katika siku 7 zilizopita.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Contributions -->
+        <div class="col-lg-4">
+            <div class="main-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5><i class="fas fa-hand-holding-heart me-2"></i>Michango ya Karibuni</h5>
+                    <a href="{% url 'community_leader:contributions' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                {% if recent_contributions %}
+                <ul class="list-unstyled">
+                    {% for contrib in recent_contributions %}
+                    <li class="border-bottom py-2 d-flex justify-content-between">
+                        <span>{{ contrib.member.christian_name }} {{ contrib.member.family_name }}</span>
+                        <span class="text-success fw-bold">TZS {{ contrib.amount|floatformat:0 }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">Hakuna michango katika siku 7 zilizopita.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom row: Top Households -->
+    <div class="row mt-4">
+        <div class="col-lg-6">
+            <div class="main-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5><i class="fas fa-home me-2"></i>Kaya Zenye Waumini Wengi</h5>
+                    <a href="{% url 'community_leader:households' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                {% if top_households %}
+                <ul class="list-unstyled">
+                    {% for h in top_households %}
+                    <li class="border-bottom py-2 d-flex justify-content-between">
+                        <span>{{ h.head_of_household }}</span>
+                        <span class="badge bg-primary">{{ h.member_count }} waumini</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">Hakuna kaya zilizopatikana.</p>
+                {% endif %}
+            </div>
+        </div>
+        <!-- Optional: Additional card for quick stats or actions -->
+        <div class="col-lg-6">
+            <div class="main-card">
+                <h5 class="mb-3"><i class="fas fa-chart-pie me-2"></i>Muhtasari wa Haraka</h5>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded text-center">
+                            <div class="h4 mb-0">{{ baptized_members }}</div>
+                            <small class="text-muted">Waliobatizwa</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded text-center">
+                            <div class="h4 mb-0">{{ confirmed_members }}</div>
+                            <small class="text-muted">Kipaimara</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded text-center">
+                            <div class="h4 mb-0">{{ apostolate_members }}</div>
+                            <small class="text-muted">Wanapostolato</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded text-center">
+                            <div class="h4 mb-0">{{ total_communities }}</div>
+                            <small class="text-muted">Jumuiya</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

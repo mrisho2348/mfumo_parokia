@@ -1,0 +1,105 @@
+{% extends 'member_panel/base.html' %}
+{% load static %}
+
+{% block title %}Michango Yangu - Member Portal{% endblock %}
+
+{% block page_title %}Michango Yangu{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1><i class="fas fa-receipt me-2"></i>Michango Yangu</h1>
+                <p class="mb-0">Orodha ya michango yako yote.</p>
+            </div>
+            <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                Jumla: {{ total_count }} | TZS {{ total_amount|floatformat:0 }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="filter-card">
+        <form method="get" id="filterForm" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Aina ya Mchango</label>
+                <select name="type" class="form-control">
+                    <option value="">Zote</option>
+                    {% for value, label in contribution_types %}
+                    <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Kuanzia</label>
+                <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Hadi</label>
+                <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Tafuta</label>
+                <input type="text" name="search" class="form-control" placeholder="Risiti au maelezo..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-search me-1"></i> Tafuta</button>
+                <a href="{% url 'member:contributions' %}" class="btn btn-secondary"><i class="fas fa-redo"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="main-card">
+        <h5><i class="fas fa-list me-2"></i>Orodha ya Michango</h5>
+        <div class="table-responsive">
+            <table id="contributionsTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Tarehe</th>
+                        <th>Aina</th>
+                        <th>Kiasi (TZS)</th>
+                        <th>Risiti</th>
+                        <th>Maelezo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in contributions %}
+                    <tr>
+                        <td>{{ c.date|date:'Y-m-d' }}</td>
+                        <td><span class="badge bg-primary">{{ c.get_contribution_type_display }}</span></td>
+                        <td class="fw-bold">{{ c.amount|floatformat:0 }}</td>
+                        <td><code>{{ c.receipt_number|default:'—' }}</code></td>
+                        <td>{{ c.remarks|default:'—' }}</td>
+                    </tr>                  
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    var table = $('#contributionsTable');
+    if ($.fn.DataTable.isDataTable(table)) {
+        table.DataTable().destroy();
+    }
+    table.DataTable({
+        order: [[0, 'desc']],
+        pageLength: 25,
+        responsive: true,
+        language: {
+            search: "Tafuta:",
+            lengthMenu: "Onyesha _MENU_ michango",
+            info: "Inaonyesha _START_ hadi _END_ kati ya _TOTAL_",
+            infoEmpty: "Hakuna michango",
+            infoFiltered: "(imechujwa kutoka _MAX_ jumla)"
+        }
+    });
+});
+</script>
+{% endblock %}

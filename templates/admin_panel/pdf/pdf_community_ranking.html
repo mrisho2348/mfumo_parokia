@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    @page { size: A4 landscape; margin: 1.5cm; }
+    body { font-family: 'Times New Roman', serif; font-size: 11pt; color: #222; }
+    .title-block { text-align: center; margin-bottom: 1rem; }
+    .title-block h1 { font-size: 15pt; margin: 0 0 0.2rem 0; }
+    .title-block h2 { font-size: 12pt; margin: 0; font-weight: normal; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #999; padding: 5px 8px; text-align: right; }
+    th { background: #4472C4; color: white; text-align: center; }
+    td:nth-child(1), td:nth-child(2) { text-align: left; }
+    tr:nth-child(even) { background: #f5f6fa; }
+    .footer-note { margin-top: 1rem; font-size: 9pt; color: #666; }
+</style>
+</head>
+<body>
+    <div class="title-block">
+        <h1>PAROKIA YA EPIFANIA</h1>
+        <h2>ULINGANISHO WA JUMUIYA (WASTANI KWA MWANACHAMA) - MWAKA {{ year }}</h2>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nafasi</th><th>Jumuiya</th><th>Jumla ya Zaka (TZS)</th>
+                <th>Wanachama Wote</th><th>Waliochangia</th>
+                <th>Wastani/Mwanachama</th><th>Wastani/Mchangiaji</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                <td style="text-align:center;">{{ forloop.counter }}</td>
+                <td>{{ row.name }}</td>
+                <td>{{ row.total_zaka|default:0|floatformat:0 }}</td>
+                <td style="text-align:center;">{{ row.total_members }}</td>
+                <td style="text-align:center;">{{ row.contributors }}</td>
+                <td>{{ row.per_capita_all|floatformat:0 }}</td>
+                <td>{{ row.per_capita_contributors|floatformat:0 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p class="footer-note">Imetolewa: {{ generated_on }}</p>
+</body>
+</html>

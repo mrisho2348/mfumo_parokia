@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    @page { size: A4; margin: 1.5cm; }
+    body { font-family: 'Times New Roman', serif; font-size: 10.5pt; color: #222; }
+    .title-block { text-align: center; margin-bottom: 1rem; }
+    .title-block h1 { font-size: 15pt; margin: 0 0 0.2rem 0; }
+    .title-block h2 { font-size: 12pt; margin: 0 0 0.1rem 0; font-weight: normal; }
+    .title-block h3 { font-size: 11pt; margin: 0; font-weight: normal; color: #555; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #999; padding: 5px 8px; }
+    th { background: #614385; color: white; text-align: center; }
+    td.num { text-align: right; }
+    td.center { text-align: center; }
+    tr:nth-child(even) { background: #f5f6fa; }
+    tr.total-row { background: #f0edf9; font-weight: bold; border-top: 2px solid #614385; }
+    .over-budget { color: #dc3545; font-weight: bold; }
+    .footer-note { margin-top: 1rem; font-size: 9pt; color: #666; }
+</style>
+</head>
+<body>
+    <div class="title-block">
+        <h1>PAROKIA YA EPIFANIA</h1>
+        <h2>MUHTASARI WA BAJETI — BAJETI DHIDI YA HALISI</h2>
+        <h3>MWAKA WA FEDHA {{ financial_year.name }}</h3>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th><th>Kikundi / Fungu</th><th>Bajeti (TZS)</th>
+                <th>% ya Bajeti</th><th>Halisi (TZS)</th><th>Salio (TZS)</th><th>% Utekelezaji</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in report.rows %}
+            <tr>
+                <td class="center">{{ forloop.counter }}</td>
+                <td>{{ r.name }}</td>
+                <td class="num">{{ r.planned_amount|floatformat:0 }}</td>
+                <td class="num">{{ r.pct_of_budget|floatformat:1 }}%</td>
+                <td class="num">{{ r.actual_amount|floatformat:0 }}</td>
+                <td class="num {% if r.balance < 0 %}over-budget{% endif %}">{{ r.balance|floatformat:0 }}</td>
+                <td class="num">{{ r.pct_implementation|floatformat:1 }}%</td>
+            </tr>
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="2">JUMLA KUU — MATUMIZI/MAPATO YOTE</td>
+                <td class="num">{{ report.total_planned|floatformat:0 }}</td>
+                <td class="num">100.0%</td>
+                <td class="num">{{ report.total_actual|floatformat:0 }}</td>
+                <td class="num {% if report.total_balance < 0 %}over-budget{% endif %}">{{ report.total_balance|floatformat:0 }}</td>
+                <td class="num">{{ report.overall_pct|floatformat:1 }}%</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p class="footer-note">Imetolewa: {{ generated_on }}</p>
+</body>
+</html>

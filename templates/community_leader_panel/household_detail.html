@@ -1,0 +1,157 @@
+{% extends 'community_leader_panel/base.html' %}
+
+{% block title %}Taarifa za Kaya{% endblock %}
+
+{% block page_title %}Taarifa za Kaya{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Page Header -->
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="fas fa-house-user me-2"></i>{{ household.head_of_household }}</h1>
+            <p class="mb-0">Taarifa kamili za kaya — {{ household.community.name }}</p>
+        </div>
+        <a class="btn btn-light" href="{% url 'community_leader:households' %}">
+            <i class="fas fa-arrow-left me-1"></i>Rudi kwenye Kaya
+        </a>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="main-card h-100">
+                <h5>Taarifa za Mkuu wa Kaya</h5>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Mkuu wa Kaya</dt>
+                    <dd class="col-sm-7">{{ household.head_of_household }}</dd>
+
+                    <dt class="col-sm-5">Simu</dt>
+                    <dd class="col-sm-7">{{ household.phone|default:'-' }}</dd>
+
+                    <dt class="col-sm-5">Jumuiya</dt>
+                    <dd class="col-sm-7">{{ household.community.name }}</dd>
+
+                    <dt class="col-sm-5">Kanda</dt>
+                    <dd class="col-sm-7">{{ household.community.zone.name|default:'-' }}</dd>
+
+                    <dt class="col-sm-5">Anwani</dt>
+                    <dd class="col-sm-7">{{ household.address|default:'-' }}</dd>
+
+                    <dt class="col-sm-5">Usajili</dt>
+                    <dd class="col-sm-7">{{ household.registration_date|date:'d/m/Y' }}</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">{{ members.count }}</div>
+                    <div class="stat-label">Wanajumuiya</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">TZS {{ contribution_total|floatformat:0 }}</div>
+                    <div class="stat-label">Michango yote</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ attendance_records|length }}</div>
+                    <div class="stat-label">Mahudhurio ya karibuni</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Members Table -->
+    <div class="main-card mb-4">
+        <h5>Watu Walio Chini ya Kaya Hii</h5>
+        <div class="table-responsive">
+            <table id="membersTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Jina</th>
+                        <th>Nafasi</th>
+                        <th>Jinsia</th>
+                        <th>Simu</th>
+                        <th>Sakramenti</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in members %}
+                    <tr>
+                        <td>{{ member.christian_name }} {{ member.family_name }}</td>
+                        <td>{{ member.get_role_in_household_display }}</td>
+                        <td>{{ member.get_gender_display }}</td>
+                        <td>{{ member.phone|default:'-' }}</td>
+                        <td>
+                            {% if member.is_baptized %}<span class="badge bg-success">Ubatizo</span>{% endif %}
+                            {% if member.has_first_communion %}<span class="badge bg-info">Ekaristi</span>{% endif %}
+                            {% if member.is_confirmed %}<span class="badge bg-primary">Kipaimara</span>{% endif %}
+                            {% if member.is_married %}<span class="badge bg-warning text-dark">Ndoa</span>{% endif %}
+                        </td>
+                    </tr>                  
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pledges and Contributions -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="main-card">
+                <h5>Ahadi na Salio</h5>
+                <div class="table-responsive">
+                    <table id="pledgesTable" class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Mwaka</th>
+                                <th>Ahadi</th>
+                                <th>Imelipwa</th>
+                                <th>Salio</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pledge in pledges %}
+                            <tr>
+                                <td>{{ pledge.financial_year.name }}</td>
+                                <td>{{ pledge.pledged_amount|floatformat:0 }}</td>
+                                <td>{{ pledge.paid_amount|floatformat:0 }}</td>
+                                <td>{{ pledge.balance|floatformat:0 }}</td>
+                            </tr>                        
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="main-card">
+                <h5>Michango ya Karibuni</h5>
+                <div class="table-responsive">
+                    <table id="contributionsTable" class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Tarehe</th>
+                                <th>Muumini</th>
+                                <th>Aina</th>
+                                <th>Kiasi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in contributions %}
+                            <tr>
+                                <td>{{ item.date|date:'d/m/Y' }}</td>
+                                <td>{{ item.member.christian_name }}</td>
+                                <td>{{ item.get_contribution_type_display }}</td>
+                                <td>{{ item.amount|floatformat:0 }}</td>
+                            </tr>                          
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

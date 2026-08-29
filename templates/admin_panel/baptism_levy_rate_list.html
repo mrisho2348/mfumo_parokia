@@ -1,0 +1,314 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Viwango vya Ada ya Ubatizo - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 1rem; padding: 1.5rem; margin-bottom: 2rem; color: white; }
+    .filter-card { background: white; border-radius: 1rem; padding: 1rem; margin-bottom: 2rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); }
+    .main-card { background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05); }
+    .required-field::after { content: ' *'; color: red; }
+    .is-invalid { border-color: #dc3545 !important; }
+    .invalid-feedback { display: block; width: 100%; margin-top: 0.25rem; font-size: 0.875em; color: #dc3545; }
+    .select2-container--default .select2-selection--single { border: 1.5px solid #d1d5db; border-radius: 0.5rem; height: 42px; padding: 0.3rem 1rem; }
+    .gap-warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 0.75rem 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; color: #664d03; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-money-check-alt me-2"></i>Viwango vya Ada ya Ubatizo</h1>
+                <p class="mb-0">Weka kiasi kinachotakiwa kwa kila mtu anayebatizwa, kwa kila Jumuiya na Mwaka wa Fedha</p>
+            </div>
+            <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                <i class="fas fa-list me-2"></i>Jumla: {{ rates|length }}
+            </span>
+        </div>
+    </div>
+
+    {% if communities_without_rate %}
+    <div class="gap-warning">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>Jumuiya {{ communities_without_rate|length }} bado hazina kiwango</strong> kwa mwaka
+        "{{ active_fy_for_gap_check.name }}": {{ communities_without_rate|join:", " }}.
+        Bila kiwango, "Inayopaswa Kulipwa" ya Jumuiya hizo itaonekana TZS 0 kwenye ripoti ya Taarifa za Waumini.
+    </div>
+    {% endif %}
+
+    <!-- Kichujio -->
+    <div class="filter-card">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <select name="financial_year" class="form-control select2-filter">
+                    <option value="">Miaka Yote</option>
+                    {% for fy in financial_years %}
+                    <option value="{{ fy.id }}" {% if selected_year == fy.id %}selected{% endif %}>{{ fy.name }}{% if fy.is_active %} (Hai){% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <input type="text" name="search" class="form-control" placeholder="Tafuta kwa jina la Jumuiya..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-search me-1"></i> Chuja</button>
+                <a href="{% url 'accounts:baptism_levy_rate_list' %}" class="btn btn-secondary"><i class="fas fa-redo"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <div class="main-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Viwango Vilivyowekwa</h5>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addRateModal">
+                <i class="fas fa-plus me-1"></i> Weka Kiwango Kipya
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table id="rateTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Jumuiya</th>
+                        <th>Mwaka wa Fedha</th>
+                        <th>Kiasi kwa Kila Aliyebatizwa (TZS)</th>
+                        <th>Vitendo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rates %}
+                    <tr id="rate-row-{{ r.id }}">
+                        <td><strong>{{ r.community.name }}</strong></td>
+                        <td>{{ r.financial_year.name }}</td>
+                        <td>{{ r.amount_per_member|floatformat:0 }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-warning edit-rate"
+                                    data-id="{{ r.id }}" data-community="{{ r.community_id }}"
+                                    data-year="{{ r.financial_year_id }}" data-amount="{{ r.amount_per_member }}"
+                                    title="Hariri"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-outline-danger delete-rate"
+                                    data-id="{{ r.id }}" data-name="{{ r.community.name }} ({{ r.financial_year.name }})"
+                                    title="Futa"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>                 
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal ya Kuongeza -->
+<div class="modal fade" id="addRateModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5><i class="fas fa-plus-circle"></i> Weka Kiwango Kipya</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addRateForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required-field">Jumuiya</label>
+                        <select name="community" class="form-control select2-modal" required>
+                            <option value="">Chagua Jumuiya...</option>
+                            {% for c in communities %}
+                            <option value="{{ c.id }}">{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Mwaka wa Fedha</label>
+                        <select name="financial_year" class="form-control select2-modal" required>
+                            {% for fy in financial_years %}
+                            <option value="{{ fy.id }}" {% if fy.is_active %}selected{% endif %}>{{ fy.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Kiasi kwa Kila Aliyebatizwa (TZS)</label>
+                        <input type="number" name="amount_per_member" class="form-control" step="0.01" min="0" placeholder="mfano: 2000" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-primary">Hifadhi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal ya Kuhariri -->
+<div class="modal fade" id="editRateModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5><i class="fas fa-edit"></i> Hariri Kiwango</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editRateForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="id" id="edit-id">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required-field">Jumuiya</label>
+                        <select name="community" id="edit-community" class="form-control select2-modal" required>
+                            {% for c in communities %}
+                            <option value="{{ c.id }}">{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Mwaka wa Fedha</label>
+                        <select name="financial_year" id="edit-year" class="form-control select2-modal" required>
+                            {% for fy in financial_years %}
+                            <option value="{{ fy.id }}">{{ fy.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Kiasi kwa Kila Aliyebatizwa (TZS)</label>
+                        <input type="number" name="amount_per_member" id="edit-amount" class="form-control" step="0.01" min="0" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-warning">Sasisha</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal ya Kufuta -->
+<div class="modal fade" id="deleteRateModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5><i class="fas fa-exclamation-triangle"></i> Thibitisha Kufuta</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Una uhakika unataka kufuta kiwango cha <strong id="delete-rate-name"></strong>?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Futa</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#rateTable').DataTable({ order: [[1, 'desc'], [0, 'asc']], pageLength: 25, responsive: true, language: { search: "Tafuta:" } });
+    $('.select2-filter').select2({ width: '100%', placeholder: 'Chagua mwaka...', allowClear: true });
+
+    function initModalSelect2(modalId) {
+        $(modalId + ' .select2-modal').each(function() {
+            if (!$(this).data('select2')) {
+                $(this).select2({ width: '100%', dropdownParent: $(modalId) });
+            }
+        });
+    }
+    $('#addRateModal').on('shown.bs.modal', function() { initModalSelect2('#addRateModal'); });
+    $('#editRateModal').on('shown.bs.modal', function() { initModalSelect2('#editRateModal'); });
+
+    const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+
+    function showNotification(msg, type='success') {
+        Swal.fire({ icon: type, title: type==='success' ? 'Imefanikiwa' : 'Hitilafu', text: msg, toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true });
+    }
+    function clearErrors(form) {
+        $(form).find('.is-invalid').removeClass('is-invalid');
+        $(form).find('.invalid-feedback').remove();
+    }
+    function displayErrors(form, errors) {
+        clearErrors(form);
+        $.each(errors, function(field, msgs) {
+            let input = $(form).find(`[name="${field}"]`);
+            if (input.length) {
+                input.addClass('is-invalid');
+                input.after(`<div class="invalid-feedback">${msgs.join('<br>')}</div>`);
+            } else if (field === '__all__') {
+                $(form).find('.modal-body').prepend(`<div class="alert alert-danger">${msgs.join('<br>')}</div>`);
+            }
+        });
+    }
+
+    $('#addRateForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type=submit]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inahifadhi...');
+        $.ajax({
+            url: "{% url 'accounts:baptism_levy_rate_crud' %}", method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $(this).serialize(),
+            success: function(data) {
+                if (data.success) { $('#addRateModal').modal('hide'); showNotification(data.message); setTimeout(() => location.reload(), 1200); }
+                else { if (data.errors) displayErrors('#addRateForm', data.errors); else showNotification(data.message, 'error'); }
+                $btn.prop('disabled', false).html('Hifadhi');
+            },
+            error: function() { showNotification('Hitilafu ya seva', 'error'); $btn.prop('disabled', false).html('Hifadhi'); }
+        });
+    });
+
+    $(document).on('click', '.edit-rate', function() {
+        $('#edit-id').val($(this).data('id'));
+        $('#edit-community').val($(this).data('community')).trigger('change');
+        $('#edit-year').val($(this).data('year')).trigger('change');
+        $('#edit-amount').val($(this).data('amount'));
+        clearErrors('#editRateForm');
+        $('#editRateModal').modal('show');
+    });
+
+    $('#editRateForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $(this).find('button[type=submit]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inasasisha...');
+        $.ajax({
+            url: "{% url 'accounts:baptism_levy_rate_crud' %}", method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $(this).serialize(),
+            success: function(data) {
+                if (data.success) { $('#editRateModal').modal('hide'); showNotification(data.message); setTimeout(() => location.reload(), 1200); }
+                else { if (data.errors) displayErrors('#editRateForm', data.errors); else showNotification(data.message, 'error'); }
+                $btn.prop('disabled', false).html('Sasisha');
+            },
+            error: function() { showNotification('Hitilafu ya seva', 'error'); $btn.prop('disabled', false).html('Sasisha'); }
+        });
+    });
+
+    let deleteId = null;
+    $(document).on('click', '.delete-rate', function() {
+        deleteId = $(this).data('id');
+        $('#delete-rate-name').text($(this).data('name'));
+        $('#deleteRateModal').modal('show');
+    });
+    $('#confirmDeleteBtn').on('click', function() {
+        if (!deleteId) return;
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inafuta...');
+        $.ajax({
+            url: "{% url 'accounts:baptism_levy_rate_crud' %}", method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: { action: 'delete', id: deleteId },
+            success: function(data) {
+                if (data.success) { $('#deleteRateModal').modal('hide'); showNotification(data.message); setTimeout(() => location.reload(), 1200); }
+                else { showNotification(data.message, 'error'); }
+                $btn.prop('disabled', false).html('Futa');
+            },
+            error: function() { showNotification('Hitilafu ya seva', 'error'); $btn.prop('disabled', false).html('Futa'); }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -12,6 +12,14 @@ urlpatterns = [
     
     # Include app URLs
     path('accounts/', include('accounts.urls')),
+    path('community-leader/', include('accounts.community_leader_urls')),
+    path('member/', include('accounts.member_urls')),
+    path('apostolate-leader/', include('accounts.apostolate_leader_urls')),
+    path('secretary/', include('accounts.secretary_urls')),
+    path('accountant/', include('accounts.accountant_urls')),
+    path('priest/', include('accounts.priest_urls')),
+    path('catechist/', include('accounts.catechist_urls')),
+    path('staff-portal/', include('accounts.staff_urls')),
     path('staff/', include('wafanyakazi.urls', namespace='wafanyakazi')),
     path('community/', include('wanajumuiya.urls', namespace='wanajumuiya')),
     path('finances/', include('mali.urls', namespace='mali')),

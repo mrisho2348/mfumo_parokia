@@ -173,5 +173,42 @@
             </div>
         </div>
     </div>
+
+    {% if staff.user.member_profile %}
+    <!-- Linked Parish Member Details Card -->
+    <div class="info-card">
+        <div class="card-header-custom">
+            <i class="fas fa-church"></i>
+            <h5>Parish Member Details</h5>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="info-row"><div class="info-label">Christian Name:</div><div class="info-value">{{ staff.user.member_profile.christian_name }}</div></div>
+                <div class="info-row"><div class="info-label">Family Name:</div><div class="info-value">{{ staff.user.member_profile.family_name|default:"—" }}</div></div>
+                <div class="info-row"><div class="info-label">Gender:</div><div class="info-value">{{ staff.user.member_profile.get_gender_display }}</div></div>
+                <div class="info-row"><div class="info-label">Date of Birth:</div><div class="info-value">{{ staff.user.member_profile.date_of_birth|date:"Y-m-d"|default:"—" }}</div></div>
+                <div class="info-row"><div class="info-label">Age:</div><div class="info-value">{{ staff.user.member_profile.age|default:"—" }}</div></div>
+                <div class="info-row"><div class="info-label">Phone:</div><div class="info-value">{{ staff.user.member_profile.phone|default:"—" }}</div></div>
+                <div class="info-row"><div class="info-label">Card Number:</div><div class="info-value">{{ staff.user.member_profile.card_number|default:"—" }}</div></div>
+            </div>
+            <div class="col-md-6">
+                <div class="info-row"><div class="info-label">Household:</div><div class="info-value">{{ staff.user.member_profile.household.head_of_household }}</div></div>
+                <div class="info-row"><div class="info-label">Household Role:</div><div class="info-value">{{ staff.user.member_profile.get_role_in_household_display }}</div></div>
+                <div class="info-row"><div class="info-label">Community:</div><div class="info-value">{{ staff.user.member_profile.household.community.name|default:"—" }}</div></div>
+                <div class="info-row"><div class="info-label">Zone:</div><div class="info-value">{{ staff.user.member_profile.household.community.zone.name|default:"—" }}</div></div>
+                <div class="info-row"><div class="info-label">Baptized:</div><div class="info-value">{% if staff.user.member_profile.is_baptized %}<span class="badge-success">Yes</span>{% else %}<span class="badge-danger">No</span>{% endif %}</div></div>
+                <div class="info-row"><div class="info-label">First Communion:</div><div class="info-value">{% if staff.user.member_profile.has_first_communion %}<span class="badge-success">Yes</span>{% else %}<span class="badge-danger">No</span>{% endif %}</div></div>
+                <div class="info-row"><div class="info-label">Confirmed:</div><div class="info-value">{% if staff.user.member_profile.is_confirmed %}<span class="badge-success">Yes</span>{% else %}<span class="badge-danger">No</span>{% endif %}</div></div>
+                <div class="info-row"><div class="info-label">Married:</div><div class="info-value">{% if staff.user.member_profile.is_married %}<span class="badge-success">Yes</span>{% else %}<span class="badge-danger">No</span>{% endif %}</div></div>
+                <div class="info-row"><div class="info-label">Apostolate Member:</div><div class="info-value">{% if staff.user.member_profile.is_apostolate_member %}<span class="badge-success">Yes</span>{% else %}<span class="badge-danger">No</span>{% endif %}</div></div>
+            </div>
+            <div class="col-12 mt-2">
+                <div class="info-row"><div class="info-label">Member Notes:</div><div class="info-value">{{ staff.user.member_profile.notes|default:"—" }}</div></div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="info-card"><div class="card-header-custom"><i class="fas fa-church"></i><h5>Parish Member Details</h5></div><p class="text-muted mb-0">This Staff account is not linked to a parish Member record.</p></div>
+    {% endif %}
 </div>
 {% endblock %}

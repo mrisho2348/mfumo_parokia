@@ -1,0 +1,108 @@
+{% extends 'member_panel/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Member Portal{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Welcome Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1><i class="fas fa-user-circle me-2"></i>Karibu, {{ member.christian_name }}</h1>
+                <p class="mb-0">Muhtasari wa michango yako na taarifa za kibinafsi.</p>
+            </div>
+            <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                <i class="fas fa-id-card me-2"></i>{{ member.card_number|default:'—' }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon text-primary"><i class="fas fa-receipt"></i></div>
+            <div class="stat-value">{{ total_contributions }}</div>
+            <div class="stat-label">Michango Yote</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-success"><i class="fas fa-coins"></i></div>
+            <div class="stat-value">TZS {{ total_amount|floatformat:0 }}</div>
+            <div class="stat-label">Jumla ya Kiasi</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-info"><i class="fas fa-church"></i></div>
+            <div class="stat-value">{{ sacraments|length }}</div>
+            <div class="stat-label">Sakramenti</div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Contributions -->
+        <div class="col-lg-7">
+            <div class="main-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5><i class="fas fa-hand-holding-heart me-2"></i>Michango ya Karibuni</h5>
+                    <a href="{% url 'member:contributions' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                {% if recent_contributions %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Tarehe</th>
+                                <th>Aina</th>
+                                <th>Kiasi (TZS)</th>
+                                <th>Risiti</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in recent_contributions %}
+                            <tr>
+                                <td>{{ c.date|date:'Y-m-d' }}</td>
+                                <td>{{ c.get_contribution_type_display }}</td>
+                                <td class="fw-bold">{{ c.amount|floatformat:0 }}</td>
+                                <td><code>{{ c.receipt_number|default:'—' }}</code></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">Hakuna michango ya karibuni.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Personal Info & Sacraments -->
+        <div class="col-lg-5">
+            <div class="main-card h-100">
+                <h5><i class="fas fa-user me-2"></i>Taarifa Zangu</h5>
+                <dl class="row">
+                    <dt class="col-5">Jina</dt>
+                    <dd class="col-7">{{ member.christian_name }} {{ member.family_name }}</dd>
+                    <dt class="col-5">Jinsia</dt>
+                    <dd class="col-7">{{ member.get_gender_display }}</dd>
+                    <dt class="col-5">Simu</dt>
+                    <dd class="col-7">{{ member.phone|default:'—' }}</dd>
+                    <dt class="col-5">Kaya</dt>
+                    <dd class="col-7">{{ member.household.head_of_household }}</dd>
+                    <dt class="col-5">Jumuiya</dt>
+                    <dd class="col-7">{{ member.household.community.name|default:'—' }}</dd>
+                </dl>
+                <hr>
+                <h6><i class="fas fa-church me-2"></i>Sakramenti</h6>
+                <ul class="list-unstyled">
+                    {% for sac in sacraments %}
+                    <li class="border-bottom py-1">{{ sac.get_sacrament_type_display }} — {{ sac.date|date:'Y-m-d' }}</li>
+                    {% empty %}
+                    <li class="text-muted">Hakuna sakramenti zilizorekodiwa.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

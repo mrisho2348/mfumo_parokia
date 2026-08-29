@@ -1,16 +1,19 @@
+from datetime import datetime, timedelta
 from django.views.generic import TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.decorators import method_decorator
-from django.db.models import Sum, Count
+from django.db.models import Sum, Count, Q
 from accounts.decorators import role_required
 from django.contrib.admin.models import LogEntry
-from wafanyakazi.models import CustomUser, Staff
+
+# Imports za mifumo mingine ya Parokia
+from wafanyakazi.models import Staff
 from wanajumuiya.models import Zone, Community, Household, Member
 from liturujia.models import Sacrament
-from fedha.models import Contribution, BudgetHead, FinancialYear
+from fedha.models import Contribution, BudgetHead, FinancialYear, CashbookEntry  # CashbookEntry imeongezwa hapa
 from matukio.models import Event
 from mali.models import AssetItem
-from datetime import datetime, timedelta
+
 
 @method_decorator(role_required(allowed_user_types=['ADMIN']), name='dispatch')
 class AdminDashboardView(LoginRequiredMixin, TemplateView):
@@ -32,25 +35,62 @@ class AdminDashboardView(LoginRequiredMixin, TemplateView):
         ctx['total_staff'] = Staff.objects.count()
         ctx['active_staff'] = Staff.objects.filter(user__is_active=True).count()
 
-        # ========== Financial Summary ==========
-        # Total planned vs actual for active financial year
+        # ========== Financial & Budget Summary (Active FY) ==========
         active_fy = FinancialYear.objects.filter(is_active=True).first()
         if active_fy:
-            budget_heads = BudgetHead.objects.filter(financial_year=active_fy)
             ctx['active_fy_name'] = active_fy.name
-            ctx['total_planned'] = budget_heads.aggregate(total=Sum('planned_amount'))['total'] or 0
-            ctx['total_actual'] = budget_heads.aggregate(total=Sum('actual_amount'))['total'] or 0
-            ctx['budget_balance'] = ctx['total_planned'] - ctx['total_actual']
-            if ctx['total_planned'] > 0:
-                ctx['budget_percentage'] = (ctx['total_actual'] / ctx['total_planned']) * 100
+            
+            # Kuchukua bajeti zote za mwaka huu ulio hai optimized
+            budget_heads = BudgetHead.objects.filter(financial_year=active_fy)
+            
+            # 1. Kupata jumla ya makadirio ya bajeti (Planned) kutoka database
+            total_planned = budget_heads.aggregate(total=Sum('planned_amount'))['total'] or 0
+            ctx['total_planned'] = total_planned
+            
+            # 2. Kupata jumla ya utekelezaji halisi (Actual) live kutoka kwenye @property yetu
+            total_actual = sum(budget.actual_amount for budget in budget_heads)
+            ctx['total_actual'] = total_actual
+            
+            # 3. Mahesabu ya baki la bajeti na asilimia ya utekelezaji parokiani
+            ctx['budget_balance'] = total_planned - total_actual
+            if total_planned > 0:
+                ctx['budget_percentage'] = (total_actual / total_planned) * 100
             else:
                 ctx['budget_percentage'] = 0
+
+            # 4. Taswira ya Uhasibu wa Jumla: Mapato Halisi (Incomes) vs Matumizi Halisi (Expenses)
+            # Kupata jumla ya sadaka za kapu n.k.
+            cashbook_income = CashbookEntry.objects.filter(
+                category__category_type='INCOME',
+                date__range=(active_fy.start_date, active_fy.end_date)
+            ).aggregate(total=Sum('amount'))['total'] or 0
+            
+            # Kupata jumla ya michango yote ya waumini (Zaka, mavuno n.k.) ya mwaka huu
+            member_contributions_income = Contribution.objects.filter(
+                date__range=(active_fy.start_date, active_fy.end_date)
+            ).aggregate(total=Sum('amount'))['total'] or 0
+            
+            # Jumla kuu ya mapato yote ya Parokia
+            ctx['parish_total_income'] = cashbook_income + member_contributions_income
+
+            # Kupata jumla kuu ya matumizi yote ya parokia (Luku, mishahara, ukarabati n.k.)
+            ctx['parish_total_expense'] = CashbookEntry.objects.filter(
+                category__category_type='EXPENSE',
+                date__range=(active_fy.start_date, active_fy.end_date)
+            ).aggregate(total=Sum('amount'))['total'] or 0
+            
+            # Baki halisi lililopo kwenye akaunti/kasiki ya Parokia kwa mwaka huu wa fedha
+            ctx['parish_net_cash'] = ctx['parish_total_income'] - ctx['parish_total_expense']
+
         else:
             ctx['active_fy_name'] = 'None'
             ctx['total_planned'] = 0
             ctx['total_actual'] = 0
             ctx['budget_balance'] = 0
             ctx['budget_percentage'] = 0
+            ctx['parish_total_income'] = 0
+            ctx['parish_total_expense'] = 0
+            ctx['parish_net_cash'] = 0
 
         # ========== Contribution Summary by Type ==========
         contrib_by_type = Contribution.objects.values('contribution_type').annotate(

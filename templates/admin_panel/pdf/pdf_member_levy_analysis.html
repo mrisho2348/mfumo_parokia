@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    @page { size: A4 landscape; margin: 1cm; }
+    body { font-family: 'Times New Roman', serif; font-size: 8.5pt; color: #222; }
+    .title-block { text-align: center; margin-bottom: 0.8rem; }
+    .title-block h1 { font-size: 14pt; margin: 0 0 0.2rem 0; }
+    .title-block h2 { font-size: 11pt; margin: 0; font-weight: normal; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #999; padding: 3px 5px; }
+    th { background: #4472C4; color: white; text-align: center; }
+    td.num { text-align: right; }
+    tr:nth-child(even) { background: #f5f6fa; }
+    tr.total-row { background: #eef2ff; font-weight: bold; border-top: 2px solid #667eea; }
+    .balance-owed { color: #dc3545; font-weight: bold; }
+    .balance-excess { color: #198754; font-weight: bold; }
+    .footer-note { margin-top: 0.8rem; font-size: 8pt; color: #666; }
+</style>
+</head>
+<body>
+    <div class="title-block">
+        <h1>PAROKIA YA EPIFANIA</h1>
+        <h2>UCHAMBUZI WA ADA YA UBATIZO KWA MUUMINI</h2>
+        <h2>MWAKA {{ report.financial_year.name }}</h2>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Na.</th>
+                <th>Jina la Muumini</th>
+                <th>Jumuiya</th>
+                <th>Namba ya Kadi</th>
+                <th>Amebatizwa?</th>
+                <th>Ada Inayopaswa (TZS)</th>
+                <th>Iliyolipwa (TZS)</th>
+                <th>Salio (TZS)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in report.members %}
+            <tr>
+                <td style="text-align:center;">{{ forloop.counter }}</td>
+                <td>{{ m.christian_name }} {{ m.family_name }}</td>
+                <td>{{ m.community_name }}</td>
+                <td style="text-align:center;">{{ m.card_number|default:"-" }}</td>
+                <td style="text-align:center;">{% if m.baptized %}Ndiyo{% else %}Hapana{% endif %}</td>
+                <td class="num">{{ m.amount_expected|floatformat:0 }}</td>
+                <td class="num">{{ m.amount_paid|floatformat:0 }}</td>
+                <td class="num {% if m.balance > 0 %}balance-owed{% elif m.balance < 0 %}balance-excess{% endif %}">
+                    {% if m.balance < 0 %}Kilichozidi={{ m.balance|floatformat:0|slice:"1:" }}{% else %}{{ m.balance|floatformat:0 }}{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="5">JUMLA KUU</td>
+                <td class="num">{{ report.totals.total_expected|floatformat:0 }}</td>
+                <td class="num">{{ report.totals.total_paid|floatformat:0 }}</td>
+                <td class="num">{{ report.totals.total_expected|add:report.totals.total_paid|negate|floatformat:0 }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p class="footer-note">Imetolewa: {{ generated_on }}</p>
+</body>
+</html>

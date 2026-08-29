@@ -1,7 +1,7 @@
 {% extends 'admin_panel/base.html' %}
 {% load static %}
 
-{% block title %}Reports - Parish Management{% endblock %}
+{% block title %}Ripoti - Parish Management{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -52,71 +52,159 @@
         color: white;
         border-color: #667eea;
     }
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 700;
+        color: #495057;
+        margin: 2rem 0 1rem 0;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e9ecef;
+    }
+    .section-heading:first-of-type { margin-top: 0.5rem; }
+    .section-heading i { color: #667eea; }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container-fluid px-0">
     <div class="page-header">
-        <h1><i class="fas fa-chart-bar me-2"></i>Reports</h1>
-        <p class="mb-0">Generate and export parish reports</p>
+        <h1><i class="fas fa-chart-bar me-2"></i>Ripoti</h1>
+        <p class="mb-0">Tengeneza na pakua ripoti mbalimbali za parokia</p>
     </div>
 
+    <!-- ═══════════════ FEDHA NA MICHANGO ═══════════════ -->
+    <div class="section-heading"><i class="fas fa-hand-holding-usd"></i> Fedha na Michango</div>
     <div class="row g-4">
         <div class="col-md-4 col-lg-3">
             <div class="report-card">
                 <div class="report-icon"><i class="fas fa-hand-holding-usd"></i></div>
-                <div class="report-title">Contributions Report</div>
-                <div class="report-desc">Zaka, Sadaka, Mavuno summaries</div>
-                <a href="{% url 'accounts:report_contributions' %}" class="btn btn-report">Generate <i class="fas fa-arrow-right ms-1"></i></a>
+                <div class="report-title">Ripoti ya Michango</div>
+                <div class="report-desc">Muhtasari wa Zaka, Sadaka na Mavuno</div>
+                <a href="{% url 'accounts:report_contributions' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
             </div>
         </div>
         <div class="col-md-4 col-lg-3">
             <div class="report-card">
-                <div class="report-icon"><i class="fas fa-users"></i></div>
-                <div class="report-title">Members Report</div>
-                <div class="report-desc">Member directory, baptisms, apostolate</div>
-                  <a href="{% url 'accounts:report_members' %}" class="btn btn-report">Generate <i class="fas fa-arrow-right ms-1"></i></a>
+                <div class="report-icon"><i class="fas fa-table"></i></div>
+                <div class="report-title">Jedwali la Michango kwa Mwanachama</div>
+                <div class="report-desc">Michango ya kila mwezi kwa mwanachama na jumuiya</div>
+                <a href="{% url 'accounts:member_contribution_matrix' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
             </div>
         </div>
         <div class="col-md-4 col-lg-3">
             <div class="report-card">
-                <div class="report-icon"><i class="fas fa-chart-matrix"></i></div>
-                <div class="report-title">Member Contribution Matrix</div>
-                <div class="report-desc">Monthly contributions by member & community</div>
-                <a href="{% url 'accounts:member_contribution_matrix' %}" class="btn btn-report">Generate <i class="fas fa-arrow-right ms-1"></i></a>
+                <div class="report-icon"><i class="fas fa-chart-pie"></i></div>
+                <div class="report-title">Uchambuzi wa Zaka</div>
+                <div class="report-desc">Muhtasari wa mwezi, robo, au jumuiya moja mmoja</div>
+                <a href="{% url 'accounts:report_zaka_analysis' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
             </div>
         </div>
         <div class="col-md-4 col-lg-3">
             <div class="report-card">
-                <div class="report-icon"><i class="fas fa-church"></i></div>
-                <div class="report-title">Sacraments Report</div>
-                <div class="report-desc">Baptisms, Confirmations, Marriages</div>
-                  <a href="{% url 'accounts:report_sacraments' %}" class="btn btn-report">Generate <i class="fas fa-arrow-right ms-1"></i></a>
+                <div class="report-icon"><i class="fas fa-user-slash"></i></div>
+                <div class="report-title">Wasiochangia Zaka</div>
+                <div class="report-desc">Wanajumuiya wasiochangia kwa mwezi, robo, au mwaka</div>
+                <a href="{% url 'accounts:report_non_contributors' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
+                <div class="report-icon"><i class="fas fa-balance-scale"></i></div>
+                <div class="report-title">Ulinganisho wa Jumuiya</div>
+                <div class="report-desc">Wastani wa mchango kwa mwanachama, si jumla peke yake</div>
+                <a href="{% url 'accounts:report_community_ranking' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
+                <div class="report-icon"><i class="fas fa-trophy"></i></div>
+                <div class="report-title">Wachangiaji Bora</div>
+                <div class="report-desc">Top wachangiaji na waliosimama kuchanga ghafla</div>
+                <a href="{% url 'accounts:report_leaderboard' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
+                <div class="report-icon"><i class="fas fa-shield-alt"></i></div>
+                <div class="report-title">Ukaguzi wa Data ya Zaka</div>
+                <div class="report-desc">Kukagua muamala wowote uliowekwa kimakosa mahali pasipo sahihi</div>
+                <a href="{% url 'accounts:report_zaka_integrity_check' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
+                <div class="report-icon"><i class="fas fa-file-invoice"></i></div>
+                <div class="report-title">Taarifa ya Zaka Binafsi</div>
+                <div class="report-desc">Taarifa ya mwaka mzima ya mchangiaji mmoja, tayari kuchapishwa</div>
+                <a href="{% url 'accounts:report_member_zaka_statement' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
+                <div class="report-icon"><i class="fas fa-book"></i></div>
+                <div class="report-title">Mapato na Matumizi</div>
+                <div class="report-desc">Angalia kwa mwezi mmoja, kipindi, au robo ya mwaka</div>
+                <a href="{% url 'accounts:report_cashbook_analysis' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
             </div>
         </div>
         <div class="col-md-4 col-lg-3">
             <div class="report-card">
                 <div class="report-icon"><i class="fas fa-chart-line"></i></div>
-                <div class="report-title">Budget Report</div>
-                <div class="report-desc">Budget vs Actual per financial year</div>
-                <a href="{% url 'accounts:report_budget' %}" class="btn btn-report">Generate <i class="fas fa-arrow-right ms-1"></i></a>
+                <div class="report-title">Ripoti ya Bajeti</div>
+                <div class="report-desc">Bajeti dhidi ya matumizi halisi kwa mwaka wa fedha</div>
+                <a href="{% url 'accounts:report_budget' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
             </div>
         </div>
         <div class="col-md-4 col-lg-3">
             <div class="report-card">
+                <div class="report-icon"><i class="fas fa-percentage"></i></div>
+                <div class="report-title">Muhtasari wa Bajeti (KASMA)</div>
+                <div class="report-desc">Kila kikundi cha bajeti - bajeti, halisi, salio, na utekelezaji</div>
+                <a href="{% url 'accounts:report_budget_analysis' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ WANAJUMUIYA ═══════════════ -->
+    <div class="section-heading"><i class="fas fa-users"></i> Wanajumuiya</div>
+    <div class="row g-4">
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
+                <div class="report-icon"><i class="fas fa-users"></i></div>
+                <div class="report-title">Ripoti ya Wanajumuiya</div>
+                <div class="report-desc">Orodha ya wanachama, ubatizo, na vikundi vya kitume</div>
+                <a href="{% url 'accounts:report_members' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
+                <div class="report-icon"><i class="fas fa-church"></i></div>
+                <div class="report-title">Ripoti ya Sakramenti</div>
+                <div class="report-desc">Ubatizo, Kipaimara, na Ndoa</div>
+                <a href="{% url 'accounts:report_sacraments' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ MATUKIO NA MALI ═══════════════ -->
+    <div class="section-heading"><i class="fas fa-boxes"></i> Matukio na Mali</div>
+    <div class="row g-4">
+        <div class="col-md-4 col-lg-3">
+            <div class="report-card">
                 <div class="report-icon"><i class="fas fa-calendar-alt"></i></div>
-                <div class="report-title">Events Report</div>
-                <div class="report-desc">Event calendar and attendance</div>
-                 <a href="{% url 'accounts:report_events' %}" class="btn btn-report">Generate <i class="fas fa-arrow-right ms-1"></i></a>
+                <div class="report-title">Ripoti ya Matukio</div>
+                <div class="report-desc">Kalenda ya matukio na mahudhurio</div>
+                <a href="{% url 'accounts:report_events' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
             </div>
         </div>
         <div class="col-md-4 col-lg-3">
             <div class="report-card">
                 <div class="report-icon"><i class="fas fa-boxes"></i></div>
-                <div class="report-title">Assets Report</div>
-                <div class="report-desc">Inventory and asset conditions</div>
-                  <a href="{% url 'accounts:report_assets' %}" class="btn btn-report">Generate <i class="fas fa-arrow-right ms-1"></i></a>
+                <div class="report-title">Ripoti ya Mali</div>
+                <div class="report-desc">Orodha na hali ya mali za parokia</div>
+                <a href="{% url 'accounts:report_assets' %}" class="btn btn-report">Tengeneza <i class="fas fa-arrow-right ms-1"></i></a>
             </div>
         </div>
     </div>

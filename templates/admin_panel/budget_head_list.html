@@ -1,7 +1,7 @@
 {% extends 'admin_panel/base.html' %}
 {% load static %}
 
-{% block title %}Budget Heads - Parish Management{% endblock %}
+{% block title %}Vikundi vya Bajeti - Parish Management{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -21,14 +21,15 @@
     .stat-card {
         background: white;
         border-radius: 1rem;
-        padding: 1rem;
+        padding: 1.1rem 1rem;
         box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
         transition: transform 0.2s;
         text-align: center;
     }
     .stat-card:hover { transform: translateY(-3px); }
-    .stat-value { font-size: 1.8rem; font-weight: 700; }
-    .stat-label { color: #6c757d; }
+    .stat-icon { font-size: 1.4rem; margin-bottom: 0.3rem; }
+    .stat-value { font-size: 1.7rem; font-weight: 700; }
+    .stat-label { color: #6c757d; font-size: 0.9rem; }
     .filter-card {
         background: white;
         border-radius: 1rem;
@@ -43,14 +44,24 @@
         box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
     }
     .progress {
-        height: 6px;
+        height: 7px;
         border-radius: 3px;
+        margin-top: 0.25rem;
     }
     .badge-percentage {
         font-size: 0.75rem;
-        padding: 0.25rem 0.5rem;
+        padding: 0.25rem 0.55rem;
         border-radius: 1rem;
     }
+    .badge-over-budget {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 1rem;
+        background: #f8d7da;
+        color: #842029;
+        margin-left: 0.4rem;
+    }
+    .balance-negative { color: #dc3545; font-weight: 600; }
     .required-field::after { content: ' *'; color: red; }
     .is-invalid { border-color: #dc3545 !important; }
     .invalid-feedback { display: block; width: 100%; margin-top: 0.25rem; font-size: 0.875em; color: #dc3545; }
@@ -68,139 +79,195 @@
     <div class="page-header">
         <div class="d-flex justify-content-between align-items-center flex-wrap">
             <div>
-                <h1><i class="fas fa-chart-line me-2"></i>Budget Heads</h1>
-                <p class="mb-0">Manage budget categories and track implementation</p>
+                <h1><i class="fas fa-chart-line me-2"></i>Vikundi vya Bajeti</h1>
+                <p class="mb-0">Simamia makundi ya bajeti na ufuatilie utekelezaji wake dhidi ya matumizi/mapato halisi</p>
             </div>
-            <div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'accounts:report_budget_analysis' %}" class="btn btn-sm btn-light">
+                    <i class="fas fa-chart-pie me-1"></i> Ona Muhtasari Kamili
+                </a>
                 <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
-                    <i class="fas fa-list me-2"></i>Total Items: {{ budget_heads|length }}
+                    <i class="fas fa-list me-2"></i>Jumla ya Vikundi: {{ budget_heads|length }}
                 </span>
             </div>
         </div>
     </div>
 
-    <!-- Summary Cards -->
+    <!-- Muhtasari -->
     <div class="stats-grid">
-        <div class="stat-card"><div class="stat-value">TZS {{ total_planned|floatformat:0 }}</div><div class="stat-label">Total Planned</div></div>
-        <div class="stat-card"><div class="stat-value">TZS {{ total_actual|floatformat:0 }}</div><div class="stat-label">Total Actual</div></div>
-        <div class="stat-card"><div class="stat-value">TZS {{ total_balance|floatformat:0 }}</div><div class="stat-label">Remaining</div></div>
-        <div class="stat-card"><div class="stat-value">{{ overall_percentage|floatformat:1 }}%</div><div class="stat-label">Implementation</div></div>
+        <div class="stat-card">
+            <div class="stat-icon text-primary"><i class="fas fa-bullseye"></i></div>
+            <div class="stat-value">TZS {{ total_planned|floatformat:0 }}</div>
+            <div class="stat-label">Bajeti Iliyopangwa</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-success"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-value">TZS {{ total_actual|floatformat:0 }}</div>
+            <div class="stat-label">Kiasi Halisi (Actual)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon {% if total_balance < 0 %}text-danger{% else %}text-secondary{% endif %}"><i class="fas fa-wallet"></i></div>
+            <div class="stat-value {% if total_balance < 0 %}balance-negative{% endif %}">TZS {{ total_balance|floatformat:0 }}</div>
+            <div class="stat-label">Salio Lililobaki</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-info"><i class="fas fa-percentage"></i></div>
+            <div class="stat-value">{{ overall_percentage|floatformat:1 }}%</div>
+            <div class="stat-label">Utekelezaji kwa Ujumla</div>
+        </div>
     </div>
 
-    <!-- Filter Card -->
+    <!-- Kichujio -->
     <div class="filter-card">
         <form method="get" id="filterForm" class="row g-3">
             <div class="col-md-4">
                 <select name="year" class="form-control select2-filter">
-                    <option value="">All Financial Years</option>
+                    <option value="">Miaka Yote ya Fedha</option>
                     {% for year in financial_years %}
                     <option value="{{ year.id }}" {% if selected_year == year.id %}selected{% endif %}>{{ year.name }}</option>
                     {% endfor %}
                 </select>
             </div>
             <div class="col-md-5">
-                <input type="text" name="search" class="form-control" placeholder="Search by name..." value="{{ search_query }}">
+                <input type="text" name="search" class="form-control" placeholder="Tafuta kwa jina la kikundi..." value="{{ search_query }}">
             </div>
             <div class="col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-search me-1"></i> Filter</button>
-                <a href="{% url 'accounts:budget_head_list' %}" class="btn btn-secondary"><i class="fas fa-redo me-1"></i> Reset</a>
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-search me-1"></i> Chuja</button>
+                <a href="{% url 'accounts:budget_head_list' %}" class="btn btn-secondary"><i class="fas fa-redo me-1"></i> Futa</a>
             </div>
         </form>
     </div>
 
-    <!-- Budget Heads Table -->
+    <!-- Jedwali la Vikundi vya Bajeti -->
     <div class="main-card">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5><i class="fas fa-list me-2"></i>Budget Items</h5>
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Vikundi vya Bajeti</h5>
             <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addBudgetModal">
-                <i class="fas fa-plus me-1"></i> New Budget Head
+                <i class="fas fa-plus me-1"></i> Ongeza Kikundi Kipya
             </button>
         </div>
         <div class="table-responsive">
             <table id="budgetTable" class="table table-hover">
                 <thead>
                     <tr>
-                        <th>Name</th>
-                        <th>Financial Year</th>
-                        <th>Planned (TZS)</th>
-                        <th>Actual (TZS)</th>
-                        <th>Balance (TZS)</th>
-                        <th>Implementation</th>
-                        <th>Actions</th>
+                        <th>Jina la Kikundi</th>
+                        <th>Mwaka wa Fedha</th>
+                        <th>Bajeti Iliyopangwa (TZS)</th>
+                        <th>Kiasi Halisi (TZS)</th>
+                        <th>Salio (TZS)</th>
+                        <th>Utekelezaji</th>
+                        <th>Vitendo</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for b in budget_heads %}
                     <tr id="budget-row-{{ b.id }}">
-                        <td><strong>{{ b.name }}</strong><br><small class="text-muted">{{ b.remarks|truncatechars:30 }}</small></td>
+                        <td>
+                            <strong>{{ b.name }}</strong>
+                            {% if b.percentage_implementation >= 100 %}
+                                <span class="badge-over-budget">Imezidi Bajeti</span>
+                            {% endif %}
+                            <br><small class="text-muted">{{ b.remarks|truncatechars:30 }}</small>
+                        </td>
                         <td>{{ b.financial_year.name }}</td>
                         <td>{{ b.planned_amount|floatformat:0 }}</td>
                         <td>{{ b.actual_amount|floatformat:0 }}</td>
-                        <td>{{ b.balance|floatformat:0 }}</td>
+                        <td class="{% if b.balance < 0 %}balance-negative{% endif %}">{{ b.balance|floatformat:0 }}</td>
                         <td>
                             <div class="d-flex flex-column">
-                                <span>{{ b.percentage_implementation|floatformat:1 }}%</span>
+                                <span class="badge-percentage {% if b.percentage_implementation >= 100 %}bg-danger text-white{% elif b.percentage_implementation >= 75 %}bg-warning text-dark{% else %}bg-success text-white{% endif %}">
+                                    {{ b.percentage_implementation|floatformat:1 }}%
+                                </span>
                                 <div class="progress">
                                     <div class="progress-bar" style="width: {{ b.percentage_implementation }}%; background-color: {% if b.percentage_implementation >= 100 %}#dc3545{% elif b.percentage_implementation >= 75 %}#ffc107{% else %}#28a745{% endif %};"></div>
                                 </div>
                             </div>
                         </td>
                         <td>
+                            <a href="{% url 'accounts:budget_head_categories' b.id %}" class="btn btn-sm btn-outline-info" title="Ona Kasma Ndogo">
+                                <i class="fas fa-sitemap"></i> {{ b.categories_count }}
+                            </a>
                             <button class="btn btn-sm btn-outline-warning edit-budget"
                                     data-id="{{ b.id }}"
                                     data-name="{{ b.name }}"
                                     data-year="{{ b.financial_year_id }}"
                                     data-planned="{{ b.planned_amount }}"
-                                    data-actual="{{ b.actual_amount }}"
-                                    data-remarks="{{ b.remarks|default:'' }}">
+                                    data-remarks="{{ b.remarks|default:'' }}"
+                                    title="Hariri">
                                 <i class="fas fa-edit"></i>
                             </button>
                             <button class="btn btn-sm btn-outline-danger delete-budget"
                                     data-id="{{ b.id }}"
-                                    data-name="{{ b.name }}">
+                                    data-name="{{ b.name }}"
+                                    title="Futa">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </td>
                     </tr>
-              {% endfor %}
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            Hakuna vikundi vya bajeti vilivyopatikana. Bofya "Ongeza Kikundi Kipya" kuanza.
+                        </td>
+                    </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
 </div>
 
-<!-- Add Modal -->
+<!-- Modal ya Kuongeza -->
 <div class="modal fade" id="addBudgetModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5><i class="fas fa-plus-circle"></i> Add Budget Head</h5>
+                <h5><i class="fas fa-plus-circle"></i> Ongeza Kikundi cha Bajeti</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="addBudgetForm">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="create">
                 <div class="modal-body">
-                    <div class="mb-3"><label class="form-label required-field">Name</label><input type="text" name="name" class="form-control" required></div>
-                    <div class="mb-3"><label class="form-label required-field">Financial Year</label><select name="financial_year" class="form-control select2-year-modal" required>{% for y in financial_years %}<option value="{{ y.id }}">{{ y.name }}</option>{% endfor %}</select></div>
-                    <div class="row">
-                        <div class="col-md-6"><label class="form-label required-field">Planned Amount (TZS)</label><input type="number" name="planned_amount" class="form-control" step="0.01" min="0" required></div>
-                        <div class="col-md-6"><label class="form-label">Actual Amount (TZS)</label><input type="number" name="actual_amount" class="form-control" step="0.01" min="0" value="0"></div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Jina la Kikundi</label>
+                        <input type="text" name="name" class="form-control" placeholder="mfano: Mishahara, Ukarabati" required>
                     </div>
-                    <div class="mb-3"><label class="form-label">Remarks</label><textarea name="remarks" class="form-control" rows="2"></textarea></div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Mwaka wa Fedha</label>
+                        <select name="financial_year" class="form-control select2-year-modal" required>
+                            {% for y in financial_years %}
+                            <option value="{{ y.id }}" {% if y.is_active %}selected{% endif %}>{{ y.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Bajeti Iliyopangwa (TZS)</label>
+                        <input type="number" name="planned_amount" class="form-control" step="0.01" min="0" placeholder="mfano: 13920000" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Maelezo ya Ziada</label>
+                        <textarea name="remarks" class="form-control" rows="2" placeholder="Maelezo yoyote ya ziada kuhusu kikundi hiki (hiari)"></textarea>
+                    </div>
+                    <div class="text-muted small">
+                        <i class="fas fa-info-circle"></i> Kiasi Halisi (Actual) kinahesabiwa kiotomatiki kutoka kwenye michango na miamala ya Cashbook - hakihitaji kuingizwa kwa mkono.
+                    </div>
                 </div>
-                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-primary">Hifadhi</button>
+                </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Edit Modal -->
+<!-- Modal ya Kuhariri -->
 <div class="modal fade" id="editBudgetModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-warning text-white">
-                <h5><i class="fas fa-edit"></i> Edit Budget Head</h5>
+                <h5><i class="fas fa-edit"></i> Hariri Kikundi cha Bajeti</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="editBudgetForm">
@@ -208,27 +275,54 @@
                 <input type="hidden" name="action" value="update">
                 <input type="hidden" name="id" id="edit-id">
                 <div class="modal-body">
-                    <div class="mb-3"><label class="form-label required-field">Name</label><input type="text" name="name" id="edit-name" class="form-control" required></div>
-                    <div class="mb-3"><label class="form-label required-field">Financial Year</label><select name="financial_year" id="edit-year" class="form-control select2-year-modal" required>{% for y in financial_years %}<option value="{{ y.id }}">{{ y.name }}</option>{% endfor %}</select></div>
-                    <div class="row">
-                        <div class="col-md-6"><label class="form-label required-field">Planned Amount (TZS)</label><input type="number" name="planned_amount" id="edit-planned" class="form-control" step="0.01" min="0" required></div>
-                        <div class="col-md-6"><label class="form-label">Actual Amount (TZS)</label><input type="number" name="actual_amount" id="edit-actual" class="form-control" step="0.01" min="0"></div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Jina la Kikundi</label>
+                        <input type="text" name="name" id="edit-name" class="form-control" required>
                     </div>
-                    <div class="mb-3"><label class="form-label">Remarks</label><textarea name="remarks" id="edit-remarks" class="form-control" rows="2"></textarea></div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Mwaka wa Fedha</label>
+                        <select name="financial_year" id="edit-year" class="form-control select2-year-modal" required>
+                            {% for y in financial_years %}
+                            <option value="{{ y.id }}">{{ y.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Bajeti Iliyopangwa (TZS)</label>
+                        <input type="number" name="planned_amount" id="edit-planned" class="form-control" step="0.01" min="0" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Maelezo ya Ziada</label>
+                        <textarea name="remarks" id="edit-remarks" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="text-muted small">
+                        <i class="fas fa-info-circle"></i> Kiasi Halisi (Actual) kinahesabiwa kiotomatiki na hakiwezi kuhaririwa kwa mkono.
+                    </div>
                 </div>
-                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-warning">Update</button></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-warning">Sasisha</button>
+                </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Delete Modal -->
+<!-- Modal ya Kufuta -->
 <div class="modal fade" id="deleteBudgetModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header bg-danger text-white"><h5><i class="fas fa-exclamation-triangle"></i> Confirm Delete</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
-            <div class="modal-body"><p>Delete budget head <strong id="delete-budget-name"></strong>? This action cannot be undone.</p></div>
-            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button></div>
+            <div class="modal-header bg-danger text-white">
+                <h5><i class="fas fa-exclamation-triangle"></i> Thibitisha Kufuta</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Una uhakika unataka kufuta kikundi cha bajeti <strong id="delete-budget-name"></strong>? Kitendo hiki hakiwezi kutenguliwa.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Futa</button>
+            </div>
         </div>
     </div>
 </div>
@@ -237,13 +331,18 @@
 {% block extra_js %}
 <script>
 $(document).ready(function() {
-    $('#budgetTable').DataTable({ order: [[0, 'asc']], pageLength: 25, responsive: true });
-    $('.select2-filter').select2({ width: '100%', placeholder: 'Select year...', allowClear: true });
+    $('#budgetTable').DataTable({
+        order: [[0, 'asc']],
+        pageLength: 25,
+        responsive: true,
+        language: { search: "Tafuta:", lengthMenu: "Onyesha _MENU_ safu mlalo" }
+    });
+    $('.select2-filter').select2({ width: '100%', placeholder: 'Chagua mwaka...', allowClear: true });
 
     function initModalSelect2(modalId) {
         $(modalId + ' .select2-year-modal').each(function() {
             if (!$(this).data('select2')) {
-                $(this).select2({ width: '100%', placeholder: 'Select year...', allowClear: true, dropdownParent: $(modalId) });
+                $(this).select2({ width: '100%', placeholder: 'Chagua mwaka...', allowClear: true, dropdownParent: $(modalId) });
             }
         });
     }
@@ -253,7 +352,7 @@ $(document).ready(function() {
     const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
 
     function showNotification(msg, type='success') {
-        Swal.fire({ icon: type, title: type==='success'?'Success':'Error', text: msg, toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true });
+        Swal.fire({ icon: type, title: type==='success' ? 'Imefanikiwa' : 'Hitilafu', text: msg, toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true });
     }
 
     function clearErrors(form) {
@@ -286,11 +385,11 @@ $(document).ready(function() {
         });
     }
 
-    // CREATE
+    // ONGEZA
     $('#addBudgetForm').on('submit', function(e) {
         e.preventDefault();
         const $btn = $(this).find('button[type="submit"]');
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inahifadhi...');
         $.ajax({
             url: "{% url 'accounts:budget_head_crud' %}",
             method: 'POST',
@@ -303,27 +402,25 @@ $(document).ready(function() {
                     setTimeout(() => location.reload(), 1500);
                 } else {
                     if (data.errors) displayErrors('#addBudgetForm', data.errors);
-                    else showNotification(data.message || 'Error', 'error');
-                    $btn.prop('disabled', false).html('Save');
+                    else showNotification(data.message || 'Hitilafu imetokea', 'error');
+                    $btn.prop('disabled', false).html('Hifadhi');
                 }
             },
-            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Save'); }
+            error: function() { showNotification('Hitilafu ya seva', 'error'); $btn.prop('disabled', false).html('Hifadhi'); }
         });
     });
 
-    // EDIT: populate
+    // HARIRI: jaza fomu
     $(document).on('click', '.edit-budget', function() {
         const id = $(this).data('id');
         const name = $(this).data('name');
         const year = $(this).data('year');
         const planned = $(this).data('planned');
-        const actual = $(this).data('actual');
         const remarks = $(this).data('remarks');
         $('#edit-id').val(id);
         $('#edit-name').val(name);
         $('#edit-year').val(year).trigger('change');
         $('#edit-planned').val(planned);
-        $('#edit-actual').val(actual);
         $('#edit-remarks').val(remarks);
         clearErrors('#editBudgetForm');
         $('#editBudgetModal').modal('show');
@@ -332,7 +429,7 @@ $(document).ready(function() {
     $('#editBudgetForm').on('submit', function(e) {
         e.preventDefault();
         const $btn = $(this).find('button[type="submit"]');
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Updating...');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inasasisha...');
         $.ajax({
             url: "{% url 'accounts:budget_head_crud' %}",
             method: 'POST',
@@ -345,15 +442,15 @@ $(document).ready(function() {
                     setTimeout(() => location.reload(), 1500);
                 } else {
                     if (data.errors) displayErrors('#editBudgetForm', data.errors);
-                    else showNotification(data.message || 'Error', 'error');
-                    $btn.prop('disabled', false).html('Update');
+                    else showNotification(data.message || 'Hitilafu imetokea', 'error');
+                    $btn.prop('disabled', false).html('Sasisha');
                 }
             },
-            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Update'); }
+            error: function() { showNotification('Hitilafu ya seva', 'error'); $btn.prop('disabled', false).html('Sasisha'); }
         });
     });
 
-    // DELETE
+    // FUTA
     let deleteId = null;
     $(document).on('click', '.delete-budget', function() {
         deleteId = $(this).data('id');
@@ -363,7 +460,7 @@ $(document).ready(function() {
     $('#confirmDeleteBtn').on('click', function() {
         if (!deleteId) return;
         const $btn = $(this);
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Deleting...');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inafuta...');
         $.ajax({
             url: "{% url 'accounts:budget_head_crud' %}",
             method: 'POST',
@@ -375,11 +472,11 @@ $(document).ready(function() {
                     showNotification(data.message, 'success');
                     setTimeout(() => location.reload(), 1500);
                 } else {
-                    showNotification(data.message || 'Error', 'error');
-                    $btn.prop('disabled', false).html('Delete');
+                    showNotification(data.message || 'Hitilafu imetokea', 'error');
+                    $btn.prop('disabled', false).html('Futa');
                 }
             },
-            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Delete'); }
+            error: function() { showNotification('Hitilafu ya seva', 'error'); $btn.prop('disabled', false).html('Futa'); }
         });
     });
 });

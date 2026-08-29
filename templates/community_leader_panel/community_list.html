@@ -1,0 +1,179 @@
+{% extends 'community_leader_panel/base.html' %}
+{% load static %}
+
+{% block title %}Jumuiya Zangu - Community Leader{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #2d8a4e 0%, #1a5e34 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s;
+        text-align: center;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .filter-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
+    .main-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+        overflow-x: auto;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-users me-2"></i>Jumuiya Zangu</h1>
+                <p class="mb-0">Orodha ya jumuiya ulizokabidhiwa</p>
+            </div>
+            <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                <i class="fas fa-list me-2"></i>Jumla: {{ total_communities }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon text-primary"><i class="fas fa-users"></i></div>
+            <div class="stat-value">{{ total_communities }}</div>
+            <div class="stat-label">Jumuiya</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-info"><i class="fas fa-house"></i></div>
+            <div class="stat-value">{{ total_households|default:0 }}</div>
+            <div class="stat-label">Kaya</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-success"><i class="fas fa-user-friends"></i></div>
+            <div class="stat-value">{{ total_members|default:0 }}</div>
+            <div class="stat-label">Waumini</div>
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="filter-card">
+        <form method="GET" id="filterForm">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label class="form-label fw-semibold">Tafuta</label>
+                    <input type="text" name="search" class="form-control" placeholder="Jina la jumuiya..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">&nbsp;</label>
+                    <button type="submit" class="btn btn-success w-100"><i class="fas fa-search me-1"></i> Tafuta</button>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">&nbsp;</label>
+                    <a href="{% url 'community_leader:communities' %}" class="btn btn-secondary w-100"><i class="fas fa-redo me-1"></i> Rudisha</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="main-card">
+        <h5><i class="fas fa-list me-2"></i>Jumuiya Zangu</h5>
+        <div class="table-responsive">
+            <table id="communitiesTable" class="table table-hover text-nowrap">
+                <thead>
+                    <tr>
+                        <th>Jina</th>
+                        <th>Kanda</th>
+                        <th>Kaya</th>
+                        <th>Waumini</th>
+                        <th>Vitendo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for community in communities %}
+                    <tr>
+                        <td><strong>{{ community.name }}</strong></td>
+                        <td>{{ community.zone.name|default:'—' }}</td>
+                        <td>{{ community.household_count }}</td>
+                        <td>{{ community.member_count }}</td>
+                        <td>
+                            <a href="{% url 'community_leader:community_detail' community.id %}" 
+                               class="btn btn-sm btn-outline-info" 
+                               title="Ona Taarifa Kamili">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">Hakuna jumuiya iliyokabidhiwa.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // DataTable
+    function initDataTable() {
+        var table = $('#communitiesTable');
+        if ($.fn.DataTable.isDataTable(table)) {
+            table.DataTable().destroy();
+        }
+        table.DataTable({
+            order: [[0, 'asc']],
+            pageLength: 25,
+            responsive: true,
+            language: {
+                search: "Tafuta:",
+                lengthMenu: "Onyesha _MENU_ jumuiya",
+                info: "Inaonyesha _START_ hadi _END_ kati ya _TOTAL_",
+                infoEmpty: "Hakuna jumuiya",
+                infoFiltered: "(imechujwa kutoka _MAX_ jumla)"
+            },
+            columnDefs: [
+                { orderable: false, targets: -1 } // Actions column not orderable
+            ]
+        });
+    }
+    initDataTable();
+
+    // Filter form submit
+    $('#filterForm').on('submit', function(e) {
+        e.preventDefault();
+        window.location.href = window.location.pathname + '?' + $(this).serialize();
+    });
+});
+</script>
+{% endblock %}

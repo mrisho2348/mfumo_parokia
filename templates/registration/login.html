@@ -191,7 +191,7 @@
             </div>
         {% endif %}
 
-        {% if form.errors %}
+        {% if form.errors and not inactive_account %}
             <div class="error-message">
                 <p>⚠️ Invalid username or password. Please try again.</p>
             </div>

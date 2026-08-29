@@ -1,0 +1,155 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Ripoti ya Wasiochangia - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header { background: linear-gradient(135deg, #eb5757 0%, #f2994a 100%); border-radius: 1rem; padding: 1.5rem; margin-bottom: 2rem; color: white; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: white; border-radius: 1rem; padding: 1rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); text-align: center; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .filter-card { background: white; border-radius: 1rem; padding: 1rem; margin-bottom: 2rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); }
+    .main-card { background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05); overflow-x: auto; }
+    .pct-high { color: #dc3545; font-weight: 700; }
+    .pct-mid { color: #fd7e14; font-weight: 700; }
+    .pct-low { color: #198754; font-weight: 700; }
+    .select2-container--default .select2-selection--single {
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+        height: 42px;
+        padding: 0.3rem 1rem;
+    }
+    .select2-container--default .select2-selection--multiple {
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+        min-height: 42px;
+        padding: 0.2rem 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header">
+        <h1><i class="fas fa-user-slash me-2"></i>Ripoti ya Wasiochangia Zaka</h1>
+        <p class="mb-0">
+            {% if mode == 'detail' %}
+                Wanajumuiya wa {{ community.name }} wasiochangia
+            {% else %}
+                Muhtasari wa wasiochangia kwa Jumuiya zote
+            {% endif %}
+            - Mwaka {{ year }}{% if month %} - Mwezi {{ month }}{% endif %}
+        </p>
+    </div>
+
+    <div class="filter-card">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label">Mwaka</label>
+                <select name="year" class="form-control select2-filter">
+                    <option value="2025" {% if year == 2025 %}selected{% endif %}>2025</option>
+                    <option value="2026" {% if year == 2026 %}selected{% endif %}>2026</option>
+                    <option value="2027" {% if year == 2027 %}selected{% endif %}>2027</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Mwezi (hiari)</label>
+                <select name="month" class="form-control select2-filter">
+                    <option value="">Mwaka Mzima</option>
+                    {% for num, name in months_choices %}
+                    <option value="{{ num }}" {% if month == num %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label">Chagua Jumuiya <small class="text-muted">(chagua moja kuona majina)</small></label>
+                <select name="community" class="form-control select2-communities" multiple>
+                    {% for c in communities %}
+                    <option value="{{ c.id }}" {% if c.id in selected_communities %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-search me-1"></i> Onyesha</button>
+                <a href="{% url 'accounts:report_non_contributors' %}" class="btn btn-secondary"><i class="fas fa-redo"></i></a>
+                <a id="excelBtn" href="#" class="btn btn-outline-success" title="Pakua Excel"><i class="fas fa-file-excel"></i></a>
+                <a id="pdfBtn" href="#" class="btn btn-outline-danger" title="Pakua PDF"><i class="fas fa-file-pdf"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <div class="main-card">
+        {% if mode == 'detail' %}
+            <h5 class="mb-3"><i class="fas fa-list me-2"></i>Wasiochangia - {{ community.name }} ({{ members|length }})</h5>
+            <table class="table table-bordered table-hover">
+                <thead><tr><th>Na.</th><th>Namba Kadi</th><th>Jina</th><th>Simu</th></tr></thead>
+                <tbody>
+                    {% for m in members %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ m.card_number|default:"-" }}</td>
+                        <td>{{ m.christian_name }} {{ m.family_name }}</td>
+                        <td>{{ m.phone|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">Wanajumuiya wote wamechangia - hongera!</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <h5 class="mb-3"><i class="fas fa-table me-2"></i>Muhtasari kwa Jumuiya</h5>
+            <table class="table table-bordered table-hover" id="summaryTable">
+                <thead>
+                    <tr>
+                        <th>Jumuiya</th><th>Wanachama</th><th>Waliochangia</th>
+                        <th>Hawajachangia</th><th>% Hawajachangia</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td>{{ row.name }}</td>
+                        <td>{{ row.total_members }}</td>
+                        <td>{{ row.contributors }}</td>
+                        <td>{{ row.non_contributors }}</td>
+                        <td class="{% if row.non_contrib_pct >= 50 %}pct-high{% elif row.non_contrib_pct >= 20 %}pct-mid{% else %}pct-low{% endif %}">
+                            {{ row.non_contrib_pct|floatformat:1 }}%
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Initialize DataTable for summary
+    if ($('#summaryTable').length) {
+        $('#summaryTable').DataTable({ paging: false, info: false, order: [[4, 'desc']] });
+    }
+
+    // Initialize Select2 for all filter selects (year, month)
+    $('.select2-filter').select2({
+        width: '100%',
+        placeholder: 'Select...',
+        allowClear: true
+    });
+
+    // Initialize Select2 for multi-select communities
+    $('.select2-communities').select2({
+        width: '100%',
+        placeholder: 'Chagua Jumuiya...',
+        allowClear: true
+    });
+
+    $('#excelBtn').attr('href', "{% url 'accounts:export_non_contributors_excel' %}?" + window.location.search.replace(/^\?/, ''));
+    $('#pdfBtn').attr('href', "{% url 'accounts:export_non_contributors_pdf' %}?" + window.location.search.replace(/^\?/, ''));
+});
+</script>
+{% endblock %}

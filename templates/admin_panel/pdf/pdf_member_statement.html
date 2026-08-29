@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    @page { size: A4; margin: 2cm; }
+    body { font-family: 'Times New Roman', serif; font-size: 12pt; color: #222; }
+    .title-block { text-align: center; border-bottom: 3px solid #764ba2; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+    .title-block h1 { font-size: 16pt; margin: 0 0 0.3rem 0; }
+    .title-block h2 { font-size: 13pt; margin: 0; font-weight: normal; }
+    .member-info { width: 100%; margin-bottom: 1.5rem; }
+    .member-info td { padding: 0.2rem 0.5rem; }
+    table.contrib-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    table.contrib-table th, table.contrib-table td { border: 1px solid #999; padding: 6px 10px; }
+    table.contrib-table th { background: #4472C4; color: white; }
+    table.contrib-table td.num { text-align: right; }
+    .total-box { margin-top: 1.5rem; padding: 1rem; background: #f0edf9; border-radius: 6px; text-align: center; }
+    .total-box .amount { font-size: 16pt; font-weight: bold; color: #764ba2; }
+    .signature-block { margin-top: 3rem; display: flex; justify-content: space-between; }
+    .signature-line { border-top: 1px solid #333; width: 40%; text-align: center; padding-top: 0.3rem; font-size: 10pt; }
+</style>
+</head>
+<body>
+    <div class="title-block">
+        <h1>PAROKIA YA EPIFANIA</h1>
+        <h2>TAARIFA YA MICHANGO YA ZAKA - MWAKA {{ year }}</h2>
+    </div>
+
+    <table class="member-info">
+        <tr>
+            <td><strong>Jina:</strong> {{ statement.member.christian_name }} {{ statement.member.family_name }}</td>
+            <td><strong>Namba ya Kadi:</strong> {{ statement.member.card_number|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td><strong>Jumuiya:</strong> {{ statement.member.household.community.name|default:"-" }}</td>
+            <td><strong>Simu:</strong> {{ statement.member.phone|default:"-" }}</td>
+        </tr>
+    </table>
+
+    <table class="contrib-table">
+        <thead><tr><th>Na.</th><th>Tarehe</th><th>Kiasi (TZS)</th><th>Namba ya Risiti</th></tr></thead>
+        <tbody>
+            {% for c in statement.contributions %}
+            <tr>
+                <td style="text-align:center;">{{ forloop.counter }}</td>
+                <td>{{ c.date|date:"d M Y" }}</td>
+                <td class="num">{{ c.amount|floatformat:0 }}</td>
+                <td>{{ c.receipt_number|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" style="text-align:center;">Hakuna mchango uliorekodiwa.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="total-box">
+        <div>JUMLA YA ZAKA {{ year }}</div>
+        <div class="amount">TZS {{ statement.total|floatformat:0 }}</div>
+    </div>
+
+    <div class="signature-block">
+        <div class="signature-line">Sahihi ya Mhasibu</div>
+        <div class="signature-line">Muhuri wa Parokia</div>
+    </div>
+</body>
+</html>

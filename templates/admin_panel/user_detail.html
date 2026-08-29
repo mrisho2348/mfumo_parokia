@@ -1,0 +1,72 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}User Details - {{ user_record.username }}{% endblock %}
+{% block page_title %}User Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 1rem; padding: 1.5rem; margin-bottom: 2rem; color: white; }
+    .detail-card { background: white; border-radius: 1rem; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 .5rem 1rem rgba(0,0,0,.05); }
+    .detail-label { color: #6c757d; font-size: .8rem; text-transform: uppercase; }
+    .detail-value { font-weight: 600; margin-bottom: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div><h1><i class="fas fa-user me-2"></i>{{ user_record.get_full_name|default:user_record.username }}</h1><p class="mb-0">Complete system user profile</p></div>
+        <a href="{% url 'accounts:admin_user_list' %}" class="btn btn-light"><i class="fas fa-arrow-left me-1"></i> Back to users</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="detail-card"><h5 class="mb-4"><i class="fas fa-id-card me-2 text-primary"></i>Account Information</h5>
+                <div class="detail-label">Username</div><div class="detail-value">{{ user_record.username }}</div>
+                <div class="detail-label">Email</div><div class="detail-value">{{ user_record.email|default:'-' }}</div>
+                <div class="detail-label">Role</div><div class="detail-value"><span class="badge bg-primary">{{ user_record.get_user_type_display }}</span></div>
+                <div class="detail-label">Status</div><div class="detail-value">{% if user_record.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-danger">Inactive</span>{% endif %}</div>
+                <div class="detail-label">Date Joined</div><div class="detail-value">{{ user_record.date_joined|date:'Y-m-d H:i' }}</div>
+                <div class="detail-label">Last Login</div><div class="detail-value">{{ user_record.last_login|date:'Y-m-d H:i'|default:'Never' }}</div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="detail-card"><h5 class="mb-4"><i class="fas fa-briefcase me-2 text-success"></i>Staff Profile</h5>
+                {% if user_record.staff_profile %}
+                    <div class="detail-label">Position</div><div class="detail-value">{{ user_record.staff_profile.get_position_display }}</div>
+                    <div class="detail-label">Phone</div><div class="detail-value">{{ user_record.staff_profile.phone|default:'-' }}</div>
+                    <div class="detail-label">Start Date</div><div class="detail-value">{{ user_record.staff_profile.start_date|date:'Y-m-d' }}</div>
+                    <div class="detail-label">Salary</div><div class="detail-value">TZS {{ user_record.staff_profile.salary|floatformat:2 }}</div>
+                {% else %}<p class="text-muted mb-0">No staff employment profile linked.</p>{% endif %}
+            </div>
+            <div class="detail-card"><h5 class="mb-4"><i class="fas fa-user-friends me-2 text-warning"></i>Member Profile</h5>
+                {% if user_record.member_profile %}
+                    <div class="detail-label">Christian Name</div><div class="detail-value">{{ user_record.member_profile.christian_name }}</div>
+                    <div class="detail-label">Family Name</div><div class="detail-value">{{ user_record.member_profile.family_name|default:'-' }}</div>
+                    <div class="detail-label">Gender</div><div class="detail-value">{{ user_record.member_profile.get_gender_display }}</div>
+                    <div class="detail-label">Date of Birth / Age</div><div class="detail-value">{{ user_record.member_profile.date_of_birth|date:'Y-m-d'|default:'-' }} / {{ user_record.member_profile.age|default:'-' }}</div>
+                    <div class="detail-label">Phone</div><div class="detail-value">{{ user_record.member_profile.phone|default:'-' }}</div>
+                    <div class="detail-label">Card Number</div><div class="detail-value">{{ user_record.member_profile.card_number|default:'-' }}</div>
+                    <div class="detail-label">Household</div><div class="detail-value">{{ user_record.member_profile.household.head_of_household|default:'-' }}</div>
+                    <div class="detail-label">Household Role</div><div class="detail-value">{{ user_record.member_profile.get_role_in_household_display }}</div>
+                    <div class="detail-label">Community / Zone</div><div class="detail-value">{{ user_record.member_profile.household.community.name|default:'-' }} / {{ user_record.member_profile.household.community.zone.name|default:'-' }}</div>
+                    <div class="detail-label">Sacraments</div><div class="detail-value">Baptized: {{ user_record.member_profile.is_baptized|yesno:'Yes,No' }} | First Communion: {{ user_record.member_profile.has_first_communion|yesno:'Yes,No' }} | Confirmed: {{ user_record.member_profile.is_confirmed|yesno:'Yes,No' }} | Married: {{ user_record.member_profile.is_married|yesno:'Yes,No' }}</div>
+                    <div class="detail-label">Apostolate Member</div><div class="detail-value">{{ user_record.member_profile.is_apostolate_member|yesno:'Yes,No' }}</div>
+                    <div class="detail-label">Member Notes</div><div class="detail-value">{{ user_record.member_profile.notes|default:'-' }}</div>
+                {% else %}<p class="text-muted mb-0">No member profile linked.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-card"><h5 class="mb-4"><i class="fas fa-building me-2 text-info"></i>Led Communities</h5>
+        {% if user_record.led_communities.all %}<div class="row g-3">{% for community in user_record.led_communities.all %}<div class="col-md-4"><div class="border rounded p-3"><strong>{{ community.name }}</strong><br><small class="text-muted">{{ community.zone.name|default:'No zone' }}</small></div></div>{% endfor %}</div>{% else %}<p class="text-muted mb-0">No community assignments linked.</p>{% endif %}
+    </div>
+
+    {% if user_record.member_profile %}
+    <div class="row g-4">
+        <div class="col-lg-5"><div class="detail-card h-100"><h5 class="mb-4"><i class="fas fa-calendar-check me-2 text-success"></i>Recent Attendance</h5><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Date</th><th>Type</th><th>Status</th></tr></thead><tbody>{% for record in member_attendance %}<tr><td>{{ record.date|date:'Y-m-d' }}</td><td>{{ record.get_record_type_display }}</td><td>{% if record.present %}Present{% else %}Absent{% endif %}</td></tr>{% empty %}<tr><td colspan="3" class="text-muted">No attendance records.</td></tr>{% endfor %}</tbody></table></div></div></div>
+        <div class="col-lg-7"><div class="detail-card h-100"><h5 class="mb-4"><i class="fas fa-hand-holding-heart me-2 text-warning"></i>Contribution History <span class="badge bg-success">TZS {{ member_contribution_total|floatformat:2 }}</span></h5><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Date</th><th>Receipt</th><th>Type</th><th>Amount</th></tr></thead><tbody>{% for contribution in member_contributions %}<tr><td>{{ contribution.date|date:'Y-m-d' }}</td><td>{{ contribution.receipt_number|default:'-' }}</td><td>{{ contribution.get_contribution_type_display }}</td><td>{{ contribution.amount|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted">No contribution records.</td></tr>{% endfor %}</tbody></table></div></div></div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

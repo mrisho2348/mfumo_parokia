@@ -1,7 +1,7 @@
 {% extends 'admin_panel/base.html' %}
 {% load static %}
 
-{% block title %}Contributions - Parish Management{% endblock %}
+{% block title %}Michango ya Waumini - Parish Management{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -51,6 +51,25 @@
         height: 42px;
         padding: 0.3rem 1rem;
     }
+    .auto-budget-note {
+        display: block;
+        margin-top: 0.35rem;
+        color: #6c757d;
+    }
+    .advanced-budget-toggle {
+        color: #764ba2;
+        font-weight: 600;
+        text-decoration: none;
+        margin-left: 0.25rem;
+    }
+    .advanced-budget-toggle:hover { text-decoration: underline; }
+    .advanced-budget-wrap {
+        background: #f8f7fc;
+        border: 1px dashed #d7cdea;
+        border-radius: 0.5rem;
+        padding: 0.75rem;
+        margin-top: 0.5rem;
+    }
 </style>
 {% endblock %}
 
@@ -59,80 +78,99 @@
     <div class="page-header">
         <div class="d-flex justify-content-between align-items-center flex-wrap">
             <div>
-                <h1><i class="fas fa-hand-holding-usd me-2"></i>Contributions</h1>
-                <p class="mb-0">Track Zaka, Sadaka, Mavuno and other offerings</p>
+                <h1><i class="fas fa-hand-holding-usd me-2"></i>Michango ya Waumini</h1>
+                <p class="mb-0">Fuatilia Zaka, Sadaka, Mavuno na michango mingine ya waumini</p>
             </div>
             <div>
                 <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
-                    <i class="fas fa-list me-2"></i>Total Records: {{ total_count }}
+                    <i class="fas fa-list me-2"></i>Jumla ya Kumbukumbu: {{ total_count }}
                 </span>
             </div>
         </div>
     </div>
 
-    <!-- Statistics Cards -->
+    <!-- Kadi za Takwimu -->
     <div class="stats-grid">
-        <div class="stat-card"><div class="stat-value">TZS {{ total_amount|floatformat:0 }}</div><div class="stat-label">Total Amount</div></div>
-        <div class="stat-card"><div class="stat-value">{{ total_count }}</div><div class="stat-label">Total Transactions</div></div>
-        {% for type, label in contribution_types %}
-        <div class="stat-card"><div class="stat-value">TZS {{ type_summary|default:0|floatformat:0 }}</div><div class="stat-label">{{ label }}</div></div>
-        {% endfor %}
+        <div class="stat-card">
+            <div class="stat-value">TZS {{ total_amount|floatformat:0 }}</div>
+            <div class="stat-label">Jumla ya Fedha Zilizochangwa</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ total_count }}</div>
+            <div class="stat-label">Jumla ya Miamala</div>
+        </div>
+        <!-- Hiari: unaweza kuongeza muhtasari kwa kila aina ya mchango hapa endapo utahitajika -->
     </div>
 
-    <!-- Filter Card -->
+    <!-- Kadi ya Kuchuja -->
     <div class="filter-card">
         <form method="get" id="filterForm" class="row g-3">
             <div class="col-md-3">
                 <select name="member" class="form-control select2-filter">
-                    <option value="">All Members</option>
+                    <option value="">Waumini Wote</option>
                     {% for m in members %}
-                    <option value="{{ m.id }}" {% if selected_member == m.id %}selected{% endif %}>{{ m.christian_name }} {{ m.family_name }} ({{ m.household.community.name|default:'—' }})</option>
+                    <option value="{{ m.id }}" {% if selected_member == m.id %}selected{% endif %}>
+                        {{ m.christian_name }} {{ m.family_name }} ({{ m.household.community.name|default:'—' }})
+                    </option>
                     {% endfor %}
                 </select>
             </div>
             <div class="col-md-2">
                 <select name="type" class="form-control">
-                    <option value="">All Types</option>
+                    <option value="">Aina Zote</option>
                     {% for value, label in contribution_types %}
                     <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
                     {% endfor %}
                 </select>
             </div>
-            <div class="col-md-2"><input type="date" name="date_from" class="form-control" placeholder="From" value="{{ date_from }}"></div>
-            <div class="col-md-2"><input type="date" name="date_to" class="form-control" placeholder="To" value="{{ date_to }}"></div>
+            <div class="col-md-2">
+                <input type="date" name="date_from" class="form-control" placeholder="Kuanzia" value="{{ date_from }}">
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="date_to" class="form-control" placeholder="Hadi" value="{{ date_to }}">
+            </div>
             <div class="col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-search me-1"></i> Filter</button>
-                <a href="{% url 'accounts:contribution_list' %}" class="btn btn-secondary"><i class="fas fa-redo me-1"></i> Reset</a>
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-search me-1"></i> Chuja</button>
+                <a href="{% url 'accounts:contribution_list' %}" class="btn btn-secondary"><i class="fas fa-redo me-1"></i> Rudisha</a>
+            </div>
+            <!-- Sehemu ya kutafuta kwa maandishi -->
+            <div class="col-md-12 mt-2">
+                <input type="text" name="search" class="form-control" placeholder="Tafuta kwa jina la muumini, namba ya risiti, kasma ya bajeti au maelezo..." value="{{ search_query }}">
             </div>
         </form>
     </div>
 
-    <!-- Contributions Table -->
+    <!-- Jedwali la Michango -->
     <div class="main-card">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5><i class="fas fa-list me-2"></i>All Contributions</h5>
+            <h5><i class="fas fa-list me-2"></i>Orodha ya Michango Yote</h5>
             <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addContributionModal">
-                <i class="fas fa-plus me-1"></i> New Contribution
+                <i class="fas fa-plus me-1"></i> Mchango Mpya
             </button>
         </div>
         <div class="table-responsive">
             <table id="contributionsTable" class="table table-hover">
                 <thead>
                     <tr>
-                        <th>Member</th>
-                        <th>Type</th>
-                        <th>Amount (TZS)</th>
-                        <th>Date</th>
-                        <th>Receipt No.</th>
-                        <th>Remarks</th>
-                        <th>Actions</th>
+                        <th>Muumini</th>
+                        <th>Aina</th>
+                        <th>Kasma ya Bajeti</th>
+                        <th>Kiasi (TZS)</th>
+                        <th>Tarehe</th>
+                        <th>Namba ya Risiti</th>
+                        <th>Maelezo</th>
+                        <th>Vitendo</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for c in contributions %}
                     <tr id="contrib-row-{{ c.id }}">
-                        <td>{{ c.member.christian_name }} {{ c.member.family_name }}<br><small class="text-muted">{{ c.member.household.community.name|default:'—' }}</small></td>
+                        <td>
+                            {{ c.member.christian_name }} {{ c.member.family_name }}<br>
+                            <small class="text-muted">{{ c.member.household.community.name|default:'—' }}</small>
+                        </td>
                         <td><span class="badge bg-primary">{{ c.get_contribution_type_display }}</span></td>
+                        <td>{{ c.budget_head.name|default:'—' }}</td>
                         <td>{{ c.amount|floatformat:0 }}</td>
                         <td>{{ c.date|date:"Y-m-d" }}</td>
                         <td><code>{{ c.receipt_number }}</code></td>
@@ -142,6 +180,7 @@
                                     data-id="{{ c.id }}"
                                     data-member="{{ c.member_id }}"
                                     data-type="{{ c.contribution_type }}"
+                                    data-budget="{{ c.budget_head_id|default:'' }}"
                                     data-amount="{{ c.amount }}"
                                     data-date="{{ c.date|date:'Y-m-d' }}"
                                     data-remarks="{{ c.remarks|default:'' }}">
@@ -161,40 +200,79 @@
     </div>
 </div>
 
-<!-- Add Modal -->
+<!-- Modal ya Kuongeza Mchango -->
 <div class="modal fade" id="addContributionModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5><i class="fas fa-plus-circle"></i> Add Contribution</h5>
+                <h5><i class="fas fa-plus-circle"></i> Ongeza Mchango</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="addContributionForm">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="create">
                 <div class="modal-body">
-                    <div class="mb-3"><label class="form-label required-field">Member</label><select name="member" class="form-control select2-member-modal" required>{% for m in members %}<option value="{{ m.id }}">{{ m.christian_name }} {{ m.family_name }} ({{ m.household.community.name|default:'—' }})</option>{% endfor %}</select></div>
-                    <div class="row">
-                        <div class="col-md-6"><label class="form-label required-field">Contribution Type</label><select name="contribution_type" class="form-control" required>{% for value, label in contribution_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
-                        <div class="col-md-6"><label class="form-label required-field">Amount (TZS)</label><input type="number" name="amount" class="form-control" step="0.01" min="0" required></div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Muumini</label>
+                        <select name="member" class="form-control select2-member-modal" required>
+                            {% for m in members %}
+                            <option value="{{ m.id }}">{{ m.christian_name }} {{ m.family_name }} ({{ m.household.community.name|default:'—' }})</option>
+                            {% endfor %}
+                        </select>
                     </div>
                     <div class="row">
-                        <div class="col-md-6"><label class="form-label required-field">Date</label><input type="date" name="date" class="form-control" value="{% now 'Y-m-d' %}" required></div>
+                        <div class="col-md-12">
+                            <label class="form-label required-field">Aina ya Mchango</label>
+                            <select name="contribution_type" class="form-control" required>
+                                {% for value, label in contribution_types %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="auto-budget-note">
+                                <i class="fas fa-magic me-1"></i>Kasma ya Bajeti itapangwa kiotomatiki kulingana na aina ya mchango.
+                                <a href="#" class="advanced-budget-toggle" data-target="#addBudgetHeadWrap">Badilisha mwenyewe</a>
+                            </small>
+                            <div id="addBudgetHeadWrap" class="advanced-budget-wrap d-none">
+                                <label class="form-label mb-1">Kasma ya Bajeti <small class="text-muted">(Hiari - Chagua Mwenyewe)</small></label>
+                                <select name="budget_head" class="form-control select2-budget-modal">
+                                    <option value="">Kiotomatiki (Auto)</option>
+                                    {% for bh in budget_heads %}
+                                    <option value="{{ bh.id }}">{{ bh.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
                     </div>
-                    <div class="mb-3"><label class="form-label">Remarks</label><textarea name="remarks" class="form-control" rows="2"></textarea></div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Kiasi (TZS)</label>
+                            <input type="number" name="amount" class="form-control" step="0.01" min="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Tarehe</label>
+                            <input type="date" name="date" class="form-control" value="{% now 'Y-m-d' %}" required>
+                        </div>
+                    </div>
+                    <div class="mb-3 mt-3">
+                        <label class="form-label">Maelezo</label>
+                        <textarea name="remarks" class="form-control" rows="2"></textarea>
+                    </div>
                 </div>
-                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-primary">Hifadhi</button>
+                </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Edit Modal -->
+<!-- Modal ya Kuhariri Mchango -->
 <div class="modal fade" id="editContributionModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-warning text-white">
-                <h5><i class="fas fa-edit"></i> Edit Contribution</h5>
+                <h5><i class="fas fa-edit"></i> Hariri Mchango</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="editContributionForm">
@@ -202,29 +280,76 @@
                 <input type="hidden" name="action" value="update">
                 <input type="hidden" name="id" id="edit-id">
                 <div class="modal-body">
-                    <div class="mb-3"><label class="form-label required-field">Member</label><select name="member" id="edit-member" class="form-control select2-member-modal" required>{% for m in members %}<option value="{{ m.id }}">{{ m.christian_name }} {{ m.family_name }} ({{ m.household.community.name|default:'—' }})</option>{% endfor %}</select></div>
-                    <div class="row">
-                        <div class="col-md-6"><label class="form-label required-field">Contribution Type</label><select name="contribution_type" id="edit-type" class="form-control" required>{% for value, label in contribution_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
-                        <div class="col-md-6"><label class="form-label required-field">Amount (TZS)</label><input type="number" name="amount" id="edit-amount" class="form-control" step="0.01" min="0" required></div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Muumini</label>
+                        <select name="member" id="edit-member" class="form-control select2-member-modal" required>
+                            {% for m in members %}
+                            <option value="{{ m.id }}">{{ m.christian_name }} {{ m.family_name }} ({{ m.household.community.name|default:'—' }})</option>
+                            {% endfor %}
+                        </select>
                     </div>
                     <div class="row">
-                        <div class="col-md-6"><label class="form-label required-field">Date</label><input type="date" name="date" id="edit-date" class="form-control" required></div>
+                        <div class="col-md-12">
+                            <label class="form-label required-field">Aina ya Mchango</label>
+                            <select name="contribution_type" id="edit-type" class="form-control" required>
+                                {% for value, label in contribution_types %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="auto-budget-note">
+                                <i class="fas fa-magic me-1"></i>Kasma ya Bajeti imepangwa kiotomatiki kulingana na aina ya mchango.
+                                <a href="#" class="advanced-budget-toggle" data-target="#editBudgetHeadWrap">Badilisha mwenyewe</a>
+                            </small>
+                            <div id="editBudgetHeadWrap" class="advanced-budget-wrap d-none">
+                                <label class="form-label mb-1">Kasma ya Bajeti <small class="text-muted">(Hiari - Chagua Mwenyewe)</small></label>
+                                <select name="budget_head" id="edit-budget" class="form-control select2-budget-modal">
+                                    <option value="">Kiotomatiki (Auto)</option>
+                                    {% for bh in budget_heads %}
+                                    <option value="{{ bh.id }}">{{ bh.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
                     </div>
-                    <div class="mb-3"><label class="form-label">Remarks</label><textarea name="remarks" id="edit-remarks" class="form-control" rows="2"></textarea></div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Kiasi (TZS)</label>
+                            <input type="number" name="amount" id="edit-amount" class="form-control" step="0.01" min="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Tarehe</label>
+                            <input type="date" name="date" id="edit-date" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-3 mt-3">
+                        <label class="form-label">Maelezo</label>
+                        <textarea name="remarks" id="edit-remarks" class="form-control" rows="2"></textarea>
+                    </div>
                 </div>
-                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-warning">Update</button></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-warning">Sasisha</button>
+                </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Delete Modal -->
+<!-- Modal ya Kuthibitisha Kufuta -->
 <div class="modal fade" id="deleteContributionModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header bg-danger text-white"><h5><i class="fas fa-exclamation-triangle"></i> Confirm Delete</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
-            <div class="modal-body"><p>Delete contribution from <strong id="delete-contrib-name"></strong>? This action cannot be undone.</p></div>
-            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button></div>
+            <div class="modal-header bg-danger text-white">
+                <h5><i class="fas fa-exclamation-triangle"></i> Thibitisha Kufuta</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Una uhakika unataka kufuta mchango wa <strong id="delete-contrib-name"></strong>? Kitendo hiki hakiwezi kutenduliwa.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ghairi</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Futa</button>
+            </div>
         </div>
     </div>
 </div>
@@ -234,22 +359,46 @@
 <script>
 $(document).ready(function() {
     $('#contributionsTable').DataTable({ order: [[3, 'desc']], pageLength: 25, responsive: true });
-    $('.select2-filter').select2({ width: '100%', placeholder: 'Select member...', allowClear: true });
+    $('.select2-filter').select2({ width: '100%', placeholder: 'Chagua muumini...', allowClear: true });
 
     function initModalSelect2(modalId) {
         $(modalId + ' .select2-member-modal').each(function() {
             if (!$(this).data('select2')) {
-                $(this).select2({ width: '100%', placeholder: 'Select member...', allowClear: true, dropdownParent: $(modalId) });
+                $(this).select2({ width: '100%', placeholder: 'Chagua muumini...', allowClear: true, dropdownParent: $(modalId) });
+            }
+        });
+        $(modalId + ' .select2-budget-modal').each(function() {
+            if (!$(this).data('select2')) {
+                $(this).select2({ width: '100%', placeholder: 'Chagua kasma ya bajeti...', allowClear: true, dropdownParent: $(modalId) });
             }
         });
     }
     $('#addContributionModal').on('shown.bs.modal', function() { initModalSelect2('#addContributionModal'); });
     $('#editContributionModal').on('shown.bs.modal', function() { initModalSelect2('#editContributionModal'); });
 
+    // Kufunua/kuficha uchaguzi wa Kasma ya Bajeti kwa mkono (imefichwa kwa default kwa sababu inajazwa kiotomatiki)
+    $(document).on('click', '.advanced-budget-toggle', function(e) {
+        e.preventDefault();
+        const $wrap = $($(this).data('target'));
+        $wrap.toggleClass('d-none');
+        if (!$wrap.hasClass('d-none')) {
+            $wrap.find('.select2-budget-modal').select2({
+                width: '100%', placeholder: 'Kiotomatiki (Auto)', allowClear: true,
+                dropdownParent: $(this).closest('.modal')
+            });
+        }
+    });
+
+    // Rudisha sehemu ya "Badilisha mwenyewe" ifiche kila fomu ya kuongeza mchango inapofunguliwa upya
+    $('#addContributionModal').on('hidden.bs.modal', function() {
+        $('#addBudgetHeadWrap').addClass('d-none');
+        $(this).find('form')[0].reset();
+    });
+
     const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
 
     function showNotification(msg, type='success') {
-        Swal.fire({ icon: type, title: type==='success'?'Success':'Error', text: msg, toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true });
+        Swal.fire({ icon: type, title: type==='success' ? 'Imefanikiwa' : 'Hitilafu', text: msg, toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true });
     }
 
     function clearErrors(form) {
@@ -282,11 +431,11 @@ $(document).ready(function() {
         });
     }
 
-    // CREATE
+    // ONGEZA (CREATE)
     $('#addContributionForm').on('submit', function(e) {
         e.preventDefault();
         const $btn = $(this).find('button[type="submit"]');
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inahifadhi...');
         $.ajax({
             url: "{% url 'accounts:contribution_crud' %}",
             method: 'POST',
@@ -299,19 +448,24 @@ $(document).ready(function() {
                     setTimeout(() => location.reload(), 1500);
                 } else {
                     if (data.errors) displayErrors('#addContributionForm', data.errors);
-                    else showNotification(data.message || 'Error', 'error');
-                    $btn.prop('disabled', false).html('Save');
+                    else showNotification(data.message || 'Hitilafu imetokea', 'error');
+                    $btn.prop('disabled', false).html('Hifadhi');
                 }
             },
-            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Save'); }
+            error: function() { showNotification('Hitilafu ya Seva', 'error'); $btn.prop('disabled', false).html('Hifadhi'); }
         });
     });
 
-    // EDIT: populate
+    // HARIRI: jaza taarifa
     $(document).on('click', '.edit-contrib', function() {
         $('#edit-id').val($(this).data('id'));
         $('#edit-member').val($(this).data('member')).trigger('change');
         $('#edit-type').val($(this).data('type'));
+        const budgetVal = $(this).data('budget') || '';
+        $('#edit-budget').val(budgetVal).trigger('change');
+        // Fungua sehemu ya "Badilisha mwenyewe" tu endapo rekodi hii tayari ina Kasma ya Bajeti iliyowekwa,
+        // ili mhasibu aweze kuiona/kuibadilisha — vinginevyo inabaki imefichwa kwa sababu ni ya kiotomatiki.
+        $('#editBudgetHeadWrap').toggleClass('d-none', !budgetVal);
         $('#edit-amount').val($(this).data('amount'));
         $('#edit-date').val($(this).data('date'));
         $('#edit-remarks').val($(this).data('remarks'));
@@ -322,7 +476,7 @@ $(document).ready(function() {
     $('#editContributionForm').on('submit', function(e) {
         e.preventDefault();
         const $btn = $(this).find('button[type="submit"]');
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Updating...');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inasasisha...');
         $.ajax({
             url: "{% url 'accounts:contribution_crud' %}",
             method: 'POST',
@@ -335,15 +489,15 @@ $(document).ready(function() {
                     setTimeout(() => location.reload(), 1500);
                 } else {
                     if (data.errors) displayErrors('#editContributionForm', data.errors);
-                    else showNotification(data.message || 'Error', 'error');
-                    $btn.prop('disabled', false).html('Update');
+                    else showNotification(data.message || 'Hitilafu imetokea', 'error');
+                    $btn.prop('disabled', false).html('Sasisha');
                 }
             },
-            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Update'); }
+            error: function() { showNotification('Hitilafu ya Seva', 'error'); $btn.prop('disabled', false).html('Sasisha'); }
         });
     });
 
-    // DELETE
+    // FUTA (DELETE)
     let deleteId = null;
     $(document).on('click', '.delete-contrib', function() {
         deleteId = $(this).data('id');
@@ -353,7 +507,7 @@ $(document).ready(function() {
     $('#confirmDeleteBtn').on('click', function() {
         if (!deleteId) return;
         const $btn = $(this);
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Deleting...');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Inafuta...');
         $.ajax({
             url: "{% url 'accounts:contribution_crud' %}",
             method: 'POST',
@@ -365,11 +519,11 @@ $(document).ready(function() {
                     showNotification(data.message, 'success');
                     setTimeout(() => location.reload(), 1500);
                 } else {
-                    showNotification(data.message || 'Error', 'error');
-                    $btn.prop('disabled', false).html('Delete');
+                    showNotification(data.message || 'Hitilafu imetokea', 'error');
+                    $btn.prop('disabled', false).html('Futa');
                 }
             },
-            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Delete'); }
+            error: function() { showNotification('Hitilafu ya Seva', 'error'); $btn.prop('disabled', false).html('Futa'); }
         });
     });
 });

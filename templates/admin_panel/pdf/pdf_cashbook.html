@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+{% load report_extras %}
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    @page { size: A4 landscape; margin: 1.5cm; }
+    body { font-family: 'Times New Roman', serif; font-size: 10.5pt; color: #222; }
+    .title-block { text-align: center; margin-bottom: 1rem; }
+    .title-block h1 { font-size: 15pt; margin: 0 0 0.2rem 0; }
+    .title-block h2 { font-size: 12pt; margin: 0; font-weight: normal; }
+    .summary-row { display: flex; justify-content: center; gap: 2rem; margin: 1rem 0 1.5rem 0; }
+    .summary-box { border: 1px solid #999; border-radius: 6px; padding: 0.5rem 1.2rem; text-align: center; }
+    .summary-box .label { font-size: 9pt; color: #666; }
+    .summary-box .value { font-size: 13pt; font-weight: bold; }
+    h3.section-income { font-size: 12pt; background: #d1e7dd; padding: 0.4rem 0.6rem; border-left: 4px solid #198754; margin-top: 1.2rem; }
+    h3.section-expense { font-size: 12pt; background: #f8d7da; padding: 0.4rem 0.6rem; border-left: 4px solid #dc3545; margin-top: 1.2rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+    th, td { border: 1px solid #999; padding: 4px 7px; }
+    th { background: #4472C4; color: white; text-align: center; }
+    td.num { text-align: right; }
+    tr:nth-child(even) { background: #f5f6fa; }
+    tr.total-row { background: #eef2ff; font-weight: bold; }
+    .footer-note { margin-top: 1rem; font-size: 9pt; color: #666; }
+</style>
+</head>
+<body>
+    <div class="title-block">
+        <h1>PAROKIA YA EPIFANIA</h1>
+        <h2>
+            {% if show_income and show_expense %}TAARIFA YA MAPATO NA MATUMIZI
+            {% elif show_income %}TAARIFA YA MAPATO
+            {% else %}TAARIFA YA MATUMIZI
+            {% endif %}
+            - MWAKA {{ year }}
+            {% if period == 'month' %} - {{ months.0.1 }}
+            {% elif period == 'quarter' %} - {{ quarter_meta.label }}
+            {% else %} - {{ months.0.1 }} MPAKA {{ months|last|last }}
+            {% endif %}
+        </h2>
+    </div>
+
+    {% if show_income and show_expense %}
+    <div class="summary-row">
+        <div class="summary-box"><div class="label">JUMLA MAPATO</div><div class="value">{{ income.totals.total|default:0|floatformat:0 }}</div></div>
+        <div class="summary-box"><div class="label">JUMLA MATUMIZI</div><div class="value">{{ expense.totals.total|default:0|floatformat:0 }}</div></div>
+        <div class="summary-box"><div class="label">SALIO (NET)</div><div class="value">{{ net_total|floatformat:0 }}</div></div>
+    </div>
+    {% endif %}
+
+    {% if show_income %}
+    <h3 class="section-income">MAPATO</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Kifungu</th>
+                {% for key, label in months %}<th>{{ label }}</th>{% endfor %}
+                {% if period == 'quarter' %}
+                    {% for key, label in quarter_columns %}<th>JUMLA {{ label }}</th>{% endfor %}
+                    <th>{{ quarter_meta.cumulative_label }}</th>
+                {% else %}
+                    <th>JUMLA</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in income.rows %}
+            <tr>
+                <td>{{ row.category__name }}</td>
+                {% for key, label in months %}<td class="num">{{ row|dict_get:key|default:0|floatformat:0 }}</td>{% endfor %}
+                {% if period == 'quarter' %}
+                    {% for key, label in quarter_columns %}<td class="num">{{ row|dict_get:key|default:0|floatformat:0 }}</td>{% endfor %}
+                    <td class="num">{{ row.cumulative_total|default:0|floatformat:0 }}</td>
+                {% else %}
+                    <td class="num">{{ row.total|default:0|floatformat:0 }}</td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr><td colspan="{{ months|length|add:2 }}" style="text-align:center;">Hakuna mapato.</td></tr>
+            {% endfor %}
+            <tr class="total-row">
+                <td>JUMLA KUU</td>
+                {% for key, label in months %}<td class="num">{{ income.totals|dict_get:key|default:0|floatformat:0 }}</td>{% endfor %}
+                {% if period == 'quarter' %}
+                    {% for key, label in quarter_columns %}<td class="num">{{ income.totals|dict_get:key|default:0|floatformat:0 }}</td>{% endfor %}
+                    <td class="num">{{ income.totals.cumulative_total|default:0|floatformat:0 }}</td>
+                {% else %}
+                    <td class="num">{{ income.totals.total|default:0|floatformat:0 }}</td>
+                {% endif %}
+            </tr>
+        </tbody>
+    </table>
+    {% endif %}
+
+    {% if show_expense %}
+    <h3 class="section-expense">MATUMIZI</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Kifungu</th>
+                {% for key, label in months %}<th>{{ label }}</th>{% endfor %}
+                {% if period == 'quarter' %}
+                    {% for key, label in quarter_columns %}<th>JUMLA {{ label }}</th>{% endfor %}
+                    <th>{{ quarter_meta.cumulative_label }}</th>
+                {% else %}
+                    <th>JUMLA</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in expense.rows %}
+            <tr>
+                <td>{{ row.category__name }}</td>
+                {% for key, label in months %}<td class="num">{{ row|dict_get:key|default:0|floatformat:0 }}</td>{% endfor %}
+                {% if period == 'quarter' %}
+                    {% for key, label in quarter_columns %}<td class="num">{{ row|dict_get:key|default:0|floatformat:0 }}</td>{% endfor %}
+                    <td class="num">{{ row.cumulative_total|default:0|floatformat:0 }}</td>
+                {% else %}
+                    <td class="num">{{ row.total|default:0|floatformat:0 }}</td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr><td colspan="{{ months|length|add:2 }}" style="text-align:center;">Hakuna matumizi.</td></tr>
+            {% endfor %}
+            <tr class="total-row">
+                <td>JUMLA KUU</td>
+                {% for key, label in months %}<td class="num">{{ expense.totals|dict_get:key|default:0|floatformat:0 }}</td>{% endfor %}
+                {% if period == 'quarter' %}
+                    {% for key, label in quarter_columns %}<td class="num">{{ expense.totals|dict_get:key|default:0|floatformat:0 }}</td>{% endfor %}
+                    <td class="num">{{ expense.totals.cumulative_total|default:0|floatformat:0 }}</td>
+                {% else %}
+                    <td class="num">{{ expense.totals.total|default:0|floatformat:0 }}</td>
+                {% endif %}
+            </tr>
+        </tbody>
+    </table>
+    {% endif %}
+
+    <p class="footer-note">Imetolewa: {{ generated_on }}</p>
+</body>
+</html>

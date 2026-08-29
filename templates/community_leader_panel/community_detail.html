@@ -1,0 +1,224 @@
+{% extends 'community_leader_panel/base.html' %}
+{% load static %}
+
+{% block title %}{{ community.name }} - Taarifa za Jumuiya{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #2d8a4e 0%, #1a5e34 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s;
+        text-align: center;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .main-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+        overflow-x: auto;
+        margin-bottom: 2rem;
+    }
+    .info-row {
+        display: flex;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid #f1f3f5;
+    }
+    .info-label {
+        font-weight: 600;
+        width: 180px;
+        flex-shrink: 0;
+        color: #495057;
+    }
+    .info-value {
+        color: #212529;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-users me-2"></i>{{ community.name }}</h1>
+                <p class="mb-0">Taarifa kamili za Jumuiya</p>
+            </div>
+            <div>
+                <a href="{% url 'community_leader:communities' %}" class="btn btn-light rounded-pill shadow-sm">
+                    <i class="fas fa-arrow-left me-2"></i>Rudi kwenye Orodha
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon text-primary"><i class="fas fa-house"></i></div>
+            <div class="stat-value">{{ total_households }}</div>
+            <div class="stat-label">Kaya</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-success"><i class="fas fa-user-friends"></i></div>
+            <div class="stat-value">{{ total_members }}</div>
+            <div class="stat-label">Waumini</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-info"><i class="fas fa-water"></i></div>
+            <div class="stat-value">{{ baptized_count }}</div>
+            <div class="stat-label">Waliobatizwa</div>
+        </div>
+    </div>
+
+    <!-- Community Info -->
+    <div class="main-card">
+        <h5><i class="fas fa-info-circle me-2"></i>Taarifa za Jumuiya</h5>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="info-row">
+                    <div class="info-label">Jina:</div>
+                    <div class="info-value">{{ community.name }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Kanda:</div>
+                    <div class="info-value">{{ community.zone.name|default:'—' }}</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="info-row">
+                    <div class="info-label">Maelezo:</div>
+                    <div class="info-value">{{ community.description|default:'—' }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Imeundwa:</div>
+                    <div class="info-value">{{ community.created_at|date:"Y-m-d" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Households -->
+    <div class="main-card">
+        <h5><i class="fas fa-list me-2"></i>Kaya za Jumuiya</h5>
+        <div class="table-responsive">
+            <table id="householdsTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Mkuu wa Kaya</th>
+                        <th>Simu</th>
+                        <th>Anwani</th>
+                        <th>Wanachama</th>
+                        <th>Vitendo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hh in households %}
+                    <tr>
+                        <td><strong>{{ hh.head_of_household }}</strong></td>
+                        <td>{{ hh.phone|default:'—' }}</td>
+                        <td>{{ hh.address|default:'—'|truncatechars:30 }}</td>
+                        <td>{{ hh.member_count }}</td>
+                        <td>
+                            <a href="{% url 'community_leader:household_detail' hh.id %}" 
+                               class="btn btn-sm btn-outline-info" 
+                               title="Ona Taarifa za Kaya">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted">Hakuna kaya zilizosajiliwa.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Members -->
+    <div class="main-card">
+        <h5><i class="fas fa-user-friends me-2"></i>Waumini wa Jumuiya</h5>
+        <div class="table-responsive">
+            <table id="membersTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Jina</th>
+                        <th>Kaya</th>
+                        <th>Simu</th>
+                        <th>Amebatizwa</th>
+                        <th>Vitendo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in members %}
+                    <tr>
+                        <td>{{ member.christian_name }} {{ member.family_name }}</td>
+                        <td>{{ member.household.head_of_household }}</td>
+                        <td>{{ member.phone|default:'—' }}</td>
+                        <td>{% if member.is_baptized %}<span class="badge bg-success">Ndiyo</span>{% else %}<span class="badge bg-secondary">Hapana</span>{% endif %}</td>
+                        <td>
+                            <a href="{% url 'community_leader:member_detail' member.id %}" 
+                               class="btn btn-sm btn-outline-info" 
+                               title="Ona Taarifa za Muumini">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted">Hakuna waumini waliosajiliwa.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // DataTables
+    function initDataTable(tableId) {
+        var table = $(tableId);
+        if ($.fn.DataTable.isDataTable(table)) {
+            table.DataTable().destroy();
+        }
+        table.DataTable({
+            pageLength: 25,
+            responsive: true,
+            language: {
+                search: "Tafuta:",
+                lengthMenu: "Onyesha _MENU_",
+                info: "Inaonyesha _START_ hadi _END_ kati ya _TOTAL_",
+                infoEmpty: "Hakuna data",
+                infoFiltered: "(imechujwa kutoka _MAX_ jumla)"
+            },
+            columnDefs: [{ orderable: false, targets: -1 }]
+        });
+    }
+
+    initDataTable('#householdsTable');
+    initDataTable('#membersTable');
+});
+</script>
+{% endblock %}

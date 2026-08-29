@@ -23,12 +23,12 @@
         border-radius: 1rem;
         padding: 1rem;
         box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
-        transition: transform 0.2s;
         text-align: center;
+        transition: transform 0.15s;
     }
-    .stat-card:hover { transform: translateY(-3px); }
+    .stat-card:hover { transform: translateY(-2px); }
     .stat-value { font-size: 1.8rem; font-weight: 700; }
-    .stat-label { color: #6c757d; }
+    .stat-label { color: #6c757d; font-size: 0.9rem; }
     .filter-card {
         background: white;
         border-radius: 1rem;
@@ -41,35 +41,41 @@
         border-radius: 1rem;
         padding: 1.5rem;
         box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+        overflow-x: auto;
     }
-    .required-field::after { content: ' *'; color: red; }
+    .required-field::after { content: ' *'; color: #dc3545; }
     .is-invalid { border-color: #dc3545 !important; }
     .invalid-feedback { display: block; width: 100%; margin-top: 0.25rem; font-size: 0.875em; color: #dc3545; }
-    .select2-container--default .select2-selection--single {
+    .select2-container--default .select2-selection--single,
+    .select2-container--default .select2-selection--multiple {
         border: 1.5px solid #d1d5db;
         border-radius: 0.5rem;
-        height: 42px;
-        padding: 0.3rem 1rem;
+        min-height: 42px;
+        padding: 0.2rem 0.5rem;
     }
+    .select2-container--default .select2-selection__arrow { height: 40px; }
+    .select2-container { width: 100% !important; }
+    .role-assignment-section.hidden-section { display: none; }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container-fluid px-0">
+
+    <!-- Header -->
     <div class="page-header">
         <div class="d-flex justify-content-between align-items-center flex-wrap">
             <div>
                 <h1><i class="fas fa-users me-2"></i>Manage Users</h1>
                 <p class="mb-0">Create, edit, and manage system user accounts</p>
             </div>
-            <div>
-                <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
-                    <i class="fas fa-user me-2"></i>Total Users: {{ total_users }}
-                </span>
-            </div>
+            <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                <i class="fas fa-user me-2"></i>Total Users: {{ total_users }}
+            </span>
         </div>
     </div>
 
+    <!-- Statistics -->
     <div class="stats-grid">
         <div class="stat-card"><div class="stat-value">{{ total_users }}</div><div class="stat-label">Total Users</div></div>
         <div class="stat-card"><div class="stat-value">{{ active_users }}</div><div class="stat-label">Active</div></div>
@@ -77,12 +83,15 @@
         <div class="stat-card"><div class="stat-value">{{ admin_count }}</div><div class="stat-label">Administrators</div></div>
     </div>
 
+    <!-- Filter -->
     <div class="filter-card">
-        <form method="get" id="filterForm" class="row g-3">
+        <form method="get" id="filterForm" class="row g-3 align-items-end">
             <div class="col-md-4">
-                <input type="text" name="search" class="form-control" placeholder="Search by username, email, name..." value="{{ request.GET.search|default:'' }}">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" class="form-control" placeholder="Username, email, name..." value="{{ request.GET.search|default:'' }}">
             </div>
             <div class="col-md-3">
+                <label class="form-label">User Type</label>
                 <select name="user_type" class="form-control select2-filter">
                     <option value="">All User Types</option>
                     {% for value, label in user_type_choices %}
@@ -91,6 +100,7 @@
                 </select>
             </div>
             <div class="col-md-2">
+                <label class="form-label">Status</label>
                 <select name="is_active" class="form-control">
                     <option value="">All Status</option>
                     <option value="true" {% if request.GET.is_active == 'true' %}selected{% endif %}>Active</option>
@@ -99,11 +109,12 @@
             </div>
             <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-search me-1"></i> Filter</button>
-                <a href="{% url 'accounts:admin_user_list' %}" class="btn btn-secondary"><i class="fas fa-redo me-1"></i> Reset</a>
+                <a href="{% url 'accounts:admin_user_list' %}" class="btn btn-secondary"><i class="fas fa-redo"></i></a>
             </div>
         </form>
     </div>
 
+    <!-- Table -->
     <div class="main-card">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5><i class="fas fa-list me-2"></i>System Users</h5>
@@ -134,147 +145,323 @@
                         <td>{% if user.staff_profile %}{{ user.staff_profile.get_position_display }}{% else %}—{% endif %}</td>
                         <td>{% if user.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-danger">Inactive</span>{% endif %}</td>
                         <td>
-                            <button class="btn btn-sm btn-outline-warning edit-user"
-                                    data-id="{{ user.id }}"
-                                    data-username="{{ user.username }}"
-                                    data-email="{{ user.email }}"
-                                    data-firstname="{{ user.first_name }}"
-                                    data-lastname="{{ user.last_name }}"
-                                    data-user-type="{{ user.user_type }}"
-                                    data-is-active="{{ user.is_active|yesno:'true,false' }}"
-                                    data-staff-id="{{ user.staff_profile.id|default:'' }}"
-                                    data-position="{{ user.staff_profile.position|default:'' }}">
-                                <i class="fas fa-edit"></i>
-                            </button>
-                            <button class="btn btn-sm btn-outline-danger delete-user" data-id="{{ user.id }}" data-name="{{ user.username }}">
-                                <i class="fas fa-trash"></i>
-                            </button>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-warning edit-user"
+                                        data-id="{{ user.id }}"
+                                        data-username="{{ user.username }}"
+                                        data-email="{{ user.email }}"
+                                        data-firstname="{{ user.first_name }}"
+                                        data-lastname="{{ user.last_name }}"
+                                        data-user-type="{{ user.user_type }}"
+                                        data-is-active="{{ user.is_active|yesno:'true,false' }}"
+                                        data-staff-id="{{ user.staff_profile.id|default:'' }}"
+                                        data-position="{{ user.staff_profile.position|default:'' }}"
+                                        data-member-id="{{ user.member_profile.id|default:'' }}"
+                                        data-community-ids="{% for community in user.led_communities.all %}{{ community.id }},{% endfor %}"
+                                        title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <a href="{% url 'accounts:user_detail' user.id %}" class="btn btn-outline-info" title="View details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <button class="btn {% if user.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %} toggle-user-status"
+                                        data-id="{{ user.id }}" data-name="{{ user.username }}" title="{% if user.is_active %}Deactivate{% else %}Activate{% endif %}">
+                                    <i class="fas {% if user.is_active %}fa-user-slash{% else %}fa-user-check{% endif %}"></i>
+                                </button>
+                                <button class="btn btn-outline-danger delete-user" data-id="{{ user.id }}" data-name="{{ user.username }}" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                     {% empty %}
-                    <td><td colspan="7" class="text-center">No users found.{% endfor %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No users found.</td></tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
 </div>
 
-<!-- Add User Modal -->
+<!-- ========== ADD MODAL ========== -->
 <div class="modal fade" id="addUserModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5><i class="fas fa-user-plus"></i> Add New User</h5>
+                <h5><i class="fas fa-user-plus me-2"></i> Add New User</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            <form id="addUserForm">
+            <form id="addUserForm" novalidate>
                 {% csrf_token %}
                 <input type="hidden" name="action" value="create">
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-6"><label class="form-label required-field">Username</label><input type="text" name="username" class="form-control" required></div>
-                        <div class="col-md-6"><label class="form-label required-field">Email</label><input type="email" name="email" class="form-control" required></div>
+                    <!-- Account Information -->
+                    <div class="border rounded p-3 mb-4 bg-light">
+                        <h6 class="mb-3 text-primary"><i class="fas fa-user-circle me-2"></i>Account Information</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Username</label>
+                                <input type="text" name="username" class="form-control" placeholder="e.g., john_doe" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Email</label>
+                                <input type="email" name="email" class="form-control" placeholder="john@example.com" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">First Name</label>
+                                <input type="text" name="first_name" id="add-firstname" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" name="last_name" id="add-lastname" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label required-field">User Type</label>
+                                <select name="user_type" id="add-user-type" class="form-control select2-modal" required>
+                                    {% for value, label in user_type_choices %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Password</label>
+                                <input type="password" name="password" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Confirm Password</label>
+                                <input type="password" name="password2" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input type="checkbox" name="is_active" class="form-check-input" id="add_is_active" checked>
+                                    <label class="form-check-label" for="add_is_active">Active Account</label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-6"><label class="form-label">First Name</label><input type="text" name="first_name" class="form-control"></div>
-                        <div class="col-md-6"><label class="form-label">Last Name</label><input type="text" name="last_name" class="form-control"></div>
+
+                    <!-- Role Assignments -->
+                    <div id="add-staff-assignment" class="mb-3 role-assignment-section">
+                        <div class="border rounded p-3">
+                            <h6 class="mb-3 text-success"><i class="fas fa-briefcase me-2"></i>Staff Position</h6>
+                            <select name="position" id="add-position" class="form-control select2-modal">
+                                <option value="">— Select position —</option>
+                                {% for value, label in position_choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-6"><label class="form-label required-field">User Type</label><select name="user_type" class="form-select" required>
-                            <option value="STAFF">Staff Member</option>
-                            <option value="ADMIN">Administrator</option>
-                        </select></div>
-                        <div class="col-md-6"><label class="form-label required-field">Password</label><input type="password" name="password" class="form-control" required></div>
+
+                    <div id="add-community-assignment" class="mb-3 role-assignment-section">
+                        <div class="border rounded p-3">
+                            <h6 class="mb-3 text-success"><i class="fas fa-building me-2"></i>Assigned Communities</h6>
+                            <select name="communities" id="add-communities" class="form-control select2-modal" multiple>
+                                {% for community in communities %}
+                                <option value="{{ community.id }}">{{ community.name }}{% if community.zone %} - {{ community.zone.name }}{% endif %}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Hold Ctrl/Cmd to select multiple.</small>
+                        </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-6"><label class="form-label">Confirm Password</label><input type="password" name="password2" class="form-control" required></div>
-                        <div class="col-md-6"><div class="form-check mt-4"><input type="checkbox" name="is_active" class="form-check-input" id="add_is_active" checked><label class="form-check-label">Active Account</label></div></div>
+
+                    <div id="add-member-assignment" class="mb-3 role-assignment-section">
+                        <div class="border rounded p-3">
+                            <h6 class="mb-3 text-success"><i class="fas fa-user me-2"></i>Linked Member</h6>
+                            <small class="text-muted d-block mb-2">Majina ya account yatachukuliwa moja kwa moja kutoka kwenye taarifa za Member.</small>
+                            <select name="member_id" id="add-member-id" class="form-control select2-modal">
+                                <option value="">— Select member —</option>
+                                {% for member in members %}
+                                <option value="{{ member.id }}" data-first-name="{{ member.christian_name }}" data-last-name="{{ member.family_name }}">{{ member.christian_name }} {{ member.family_name }}{% if member.household %} - {{ member.household.head_of_household }}{% endif %}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
                     </div>
-                    <hr>
-                    <div class="mb-3"><label class="form-label">Staff Position (only for Staff type)</label><select name="position" class="form-select"><option value="">— Not applicable —</option>{% for value, label in position_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Create User</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Create User</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Edit User Modal -->
+<!-- ========== EDIT MODAL ========== -->
 <div class="modal fade" id="editUserModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-warning text-white">
-                <h5><i class="fas fa-edit"></i> Edit User</h5>
+                <h5><i class="fas fa-edit me-2"></i> Edit User</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            <form id="editUserForm">
+            <form id="editUserForm" novalidate>
                 {% csrf_token %}
                 <input type="hidden" name="action" value="update">
                 <input type="hidden" name="id" id="edit-id">
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-6"><label class="form-label required-field">Username</label><input type="text" name="username" id="edit-username" class="form-control" required></div>
-                        <div class="col-md-6"><label class="form-label required-field">Email</label><input type="email" name="email" id="edit-email" class="form-control" required></div>
+                    <!-- Account Information -->
+                    <div class="border rounded p-3 mb-4 bg-light">
+                        <h6 class="mb-3 text-primary"><i class="fas fa-user-circle me-2"></i>Account Information</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Username</label>
+                                <input type="text" name="username" id="edit-username" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Email</label>
+                                <input type="email" name="email" id="edit-email" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">First Name</label>
+                                <input type="text" name="first_name" id="edit-firstname" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" name="last_name" id="edit-lastname" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label required-field">User Type</label>
+                                <select name="user_type" id="edit-user-type" class="form-control select2-modal" required>
+                                    {% for value, label in user_type_choices %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">New Password</label>
+                                <input type="password" name="password" class="form-control" placeholder="Leave blank to keep current">
+                                <small class="text-muted">Only enter if you want to change the password.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check mt-4">
+                                    <input type="checkbox" name="is_active" id="edit-is-active" class="form-check-input">
+                                    <label class="form-check-label" for="edit-is-active">Active Account</label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-6"><label class="form-label">First Name</label><input type="text" name="first_name" id="edit-firstname" class="form-control"></div>
-                        <div class="col-md-6"><label class="form-label">Last Name</label><input type="text" name="last_name" id="edit-lastname" class="form-control"></div>
+
+                    <!-- Role Assignments -->
+                    <div id="edit-staff-assignment" class="mb-3 role-assignment-section">
+                        <div class="border rounded p-3">
+                            <h6 class="mb-3 text-success"><i class="fas fa-briefcase me-2"></i>Staff Position</h6>
+                            <select name="position" id="edit-position" class="form-control select2-modal">
+                                <option value="">— Select position —</option>
+                                {% for value, label in position_choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-6"><label class="form-label required-field">User Type</label><select name="user_type" id="edit-user-type" class="form-select" required>
-                            <option value="STAFF">Staff Member</option>
-                            <option value="ADMIN">Administrator</option>
-                        </select></div>
-                        <div class="col-md-6"><label class="form-label">New Password</label><input type="password" name="password" class="form-control" placeholder="Leave blank to keep current"></div>
+
+                    <div id="edit-community-assignment" class="mb-3 role-assignment-section">
+                        <div class="border rounded p-3">
+                            <h6 class="mb-3 text-success"><i class="fas fa-building me-2"></i>Assigned Communities</h6>
+                            <select name="communities" id="edit-communities" class="form-control select2-modal" multiple>
+                                {% for community in communities %}
+                                <option value="{{ community.id }}">{{ community.name }}{% if community.zone %} - {{ community.zone.name }}{% endif %}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Hold Ctrl/Cmd to select multiple.</small>
+                        </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-6"><div class="form-check mt-4"><input type="checkbox" name="is_active" id="edit-is-active" class="form-check-input"><label class="form-check-label">Active Account</label></div></div>
+
+                    <div id="edit-member-assignment" class="mb-3 role-assignment-section">
+                        <div class="border rounded p-3">
+                            <h6 class="mb-3 text-success"><i class="fas fa-user me-2"></i>Linked Member</h6>
+                            <select name="member_id" id="edit-member-id" class="form-control select2-modal">
+                                <option value="">— Select member —</option>
+                                {% for member in members %}
+                                <option value="{{ member.id }}" data-first-name="{{ member.christian_name }}" data-last-name="{{ member.family_name }}">{{ member.christian_name }} {{ member.family_name }}{% if member.household %} - {{ member.household.head_of_household }}{% endif %}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
                     </div>
-                    <hr>
-                    <div class="mb-3"><label class="form-label">Staff Position (only for Staff type)</label><select name="position" id="edit-position" class="form-select"><option value="">— Not applicable —</option>{% for value, label in position_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-warning">Update User</button>
+                    <button type="submit" class="btn btn-warning"><i class="fas fa-save me-1"></i>Update User</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Delete User Modal -->
+<!-- ========== DELETE MODAL ========== -->
 <div class="modal fade" id="deleteUserModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-danger text-white">
-                <h5><i class="fas fa-exclamation-triangle"></i> Confirm Delete</h5>
+                <h5><i class="fas fa-exclamation-triangle me-2"></i>Confirm Delete</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body"><p>Delete user <strong id="delete-user-name"></strong>? This action cannot be undone.</p></div>
-            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button></div>
+            <div class="modal-body">
+                <p>Delete user <strong id="delete-user-name"></strong>? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+            </div>
         </div>
     </div>
 </div>
-
-<!-- Loading Overlay -->
-<div class="loading-overlay" id="loadingOverlay"><div class="loading-spinner"></div></div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
 $(document).ready(function() {
-    $('#usersTable').DataTable({ order: [[0, 'asc']], pageLength: 25, responsive: true });
-    $('.select2-filter').select2({ width: '100%', placeholder: 'Select user type...', allowClear: true });
+    // DataTable
+    $('#usersTable').DataTable({
+        pageLength: 25,
+        order: [[0, 'asc']],
+        responsive: true,
+        language: { search: "Tafuta:" }
+    });
 
-    const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+    // Select2 for filter dropdowns (outside modals)
+    $('.select2-filter').select2({
+        width: '100%',
+        placeholder: 'Select...',
+        allowClear: true
+    });
 
-    function showNotification(msg, type='success') {
-        Swal.fire({ icon: type, title: type==='success'?'Success':'Error', text: msg, toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true });
+    // Select2 inside modals
+    function initModalSelect2(modalSelector) {
+        $(modalSelector + ' .select2-modal').each(function() {
+            if (!$(this).data('select2')) {
+                $(this).select2({
+                    width: '100%',
+                    dropdownParent: $(modalSelector + ' .modal-content'),
+                    placeholder: 'Select...',
+                    allowClear: true
+                });
+            }
+        });
     }
 
+    $('#addUserModal, #editUserModal').on('shown.bs.modal', function() {
+        initModalSelect2('#' + this.id);
+    });
+
+    // CSRF token
+    const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+
+    // Notification helper
+    function showNotification(msg, type = 'success') {
+        Swal.fire({
+            icon: type,
+            title: type === 'success' ? 'Success' : 'Error',
+            text: msg,
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+        });
+    }
+
+    // Error display helpers
     function clearErrors(form) {
         $(form).find('.is-invalid').removeClass('is-invalid');
         $(form).find('.invalid-feedback').remove();
@@ -283,38 +470,136 @@ $(document).ready(function() {
 
     function displayErrors(form, errors) {
         clearErrors(form);
-        let hasGeneral = false;
-        if (errors.__all__ && errors.__all__.length) {
-            hasGeneral = true;
-            const errorHtml = `<div class="alert alert-danger alert-dismissible fade show alert-general-error">${errors.__all__.join('<br>')}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
-            $(form).closest('.modal-body').prepend(errorHtml);
-            $(form).closest('.modal-body').animate({ scrollTop: 0 }, 200);
+        if (errors.__all__) {
+            const html = `<div class="alert alert-danger alert-dismissible fade show alert-general-error">
+                ${errors.__all__.join('<br>')}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>`;
+            $(form).closest('.modal-body').prepend(html);
         }
         $.each(errors, function(field, msgs) {
             if (field === '__all__') return;
-            let input = $(form).find(`[name="${field}"]`);
+            const input = $(form).find(`[name="${field}"]`);
             if (input.length) {
                 input.addClass('is-invalid');
                 input.after(`<div class="invalid-feedback d-block">${msgs.join('<br>')}</div>`);
-                if (!hasGeneral && $(form).find('.is-invalid').length === 1) {
-                    const modalBody = input.closest('.modal-body');
-                    modalBody.animate({ scrollTop: input.offset().top - modalBody.offset().top + modalBody.scrollTop() - 20 }, 200);
-                    input.focus();
-                }
             }
         });
+        // Scroll to first error
+        const firstError = $(form).find('.is-invalid').first();
+        if (firstError.length) {
+            const modalBody = firstError.closest('.modal-body');
+            modalBody.animate({
+                scrollTop: firstError.offset().top - modalBody.offset().top + modalBody.scrollTop() - 20
+            }, 200);
+            firstError.focus();
+        }
     }
 
-    // CREATE user
+    // ---------- TOGGLE ROLE ASSIGNMENTS ----------
+    function toggleRoleAssignments(prefix) {
+        const userType = $('#' + prefix + '-user-type').val();
+        const isStaff = userType === 'STAFF';
+        const isCommunityLeader = (userType === 'COMMUNITY_LEADER');
+        const needsMember = (userType === 'MEMBER' || userType === 'APOSTOLATE_LEADER');
+        const canLinkMember = needsMember || isStaff || isCommunityLeader;
+
+        const staffSection = $('#' + prefix + '-staff-assignment');
+        const communitySection = $('#' + prefix + '-community-assignment');
+        const memberSection = $('#' + prefix + '-member-assignment');
+
+        staffSection.toggleClass('hidden-section', !isStaff);
+        communitySection.toggleClass('hidden-section', !isCommunityLeader);
+        memberSection.toggleClass('hidden-section', !canLinkMember);
+
+        // Enable/disable and set required for fields inside these sections
+        staffSection.find('select, input, textarea').each(function() {
+            const $field = $(this);
+            if (isStaff) {
+                $field.prop('disabled', false);
+                $field.prop('required', true);
+            } else {
+                $field.prop('disabled', true);
+                $field.prop('required', false);
+            }
+        });
+
+        communitySection.find('select, input, textarea').each(function() {
+            const $field = $(this);
+            if (isCommunityLeader) {
+                $field.prop('disabled', false);
+                $field.prop('required', true);
+            } else {
+                $field.prop('disabled', true);
+                $field.prop('required', false);
+            }
+        });
+
+        memberSection.find('select, input, textarea').each(function() {
+            const $field = $(this);
+            if (canLinkMember) {
+                $field.prop('disabled', false);
+                $field.prop('required', needsMember);
+            } else {
+                $field.prop('disabled', true);
+                $field.prop('required', false);
+            }
+        });
+        // Select2 owns these fields; native required validation is unreliable here.
+        staffSection.find('select, input, textarea').prop('required', false);
+        communitySection.find('select, input, textarea').prop('required', false);
+        memberSection.find('select, input, textarea').prop('required', false);
+        memberSection.find('label').first().text(
+            needsMember ? 'Linked Member (required)' : 'Linked Member (optional)'
+        );
+    }
+
+    // Initial state for add modal
+    $('#add-user-type').on('change', function() {
+        toggleRoleAssignments('add');
+    });
+    toggleRoleAssignments('add');
+
+    function syncNameFromMember(selectSelector, firstNameSelector, lastNameSelector) {
+        const $option = $(selectSelector).find('option:selected');
+        const hasMember = Boolean($(selectSelector).val());
+        $(firstNameSelector).val($option.data('first-name') || '').prop('readonly', hasMember);
+        $(lastNameSelector).val($option.data('last-name') || '').prop('readonly', hasMember);
+    }
+
+    $('#add-member-id').on('change', function() {
+        syncNameFromMember('#add-member-id', '#add-firstname', '#add-lastname');
+    });
+
+    // For edit modal, we'll trigger after populating data
+    $('#edit-user-type').on('change', function() {
+        toggleRoleAssignments('edit');
+    });
+
+    // ---------- CREATE ----------
     $('#addUserForm').on('submit', function(e) {
         e.preventDefault();
+        const addRole = $('#add-user-type').val();
+        const selectedCommunities = $('#add-communities').val() || [];
+        if (addRole === 'COMMUNITY_LEADER' && selectedCommunities.length === 0) {
+            showNotification('Please select at least one community for this Community Leader.', 'error');
+            return;
+        }
         const $btn = $(this).find('button[type="submit"]');
         $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Creating...');
+        const formData = new FormData(this);
+        formData.delete('communities');
+        selectedCommunities.forEach(function(communityId) {
+            formData.append('communities', communityId);
+        });
+
         $.ajax({
             url: "{% url 'accounts:user_crud' %}",
             method: 'POST',
             headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
-            data: $(this).serialize(),
+            data: formData,
+            processData: false,
+            contentType: false,
             success: function(data) {
                 if (data.success) {
                     $('#addUserModal').modal('hide');
@@ -326,33 +611,62 @@ $(document).ready(function() {
                     $btn.prop('disabled', false).html('Create User');
                 }
             },
-            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Create User'); }
+            error: function() {
+                showNotification('Server error', 'error');
+                $btn.prop('disabled', false).html('Create User');
+            }
         });
     });
 
-    // EDIT: populate modal
+    // ---------- EDIT: populate modal ----------
     $(document).on('click', '.edit-user', function() {
-        $('#edit-id').val($(this).data('id'));
-        $('#edit-username').val($(this).data('username'));
-        $('#edit-email').val($(this).data('email'));
-        $('#edit-firstname').val($(this).data('firstname'));
-        $('#edit-lastname').val($(this).data('lastname'));
-        $('#edit-user-type').val($(this).data('user-type'));
-        $('#edit-is-active').prop('checked', $(this).data('is-active'));
-        $('#edit-position').val($(this).data('position') || '');
+        const $button = $(this);
+        const data = $button.data();
+        $('#edit-id').val(data.id);
+        $('#edit-username').val(data.username);
+        $('#edit-email').val(data.email);
+        $('#edit-firstname').val(data.firstname);
+        $('#edit-lastname').val(data.lastname);
+        $('#edit-user-type').val($button.attr('data-user-type')).trigger('change');
+        $('#edit-is-active').prop('checked', $button.attr('data-is-active') === 'true');
+        $('#edit-position').val(data.position || '').trigger('change');
+        $('#edit-member-id').val($button.attr('data-member-id') || '').trigger('change');
+        const communityIds = String($button.attr('data-community-ids') || '').split(',').filter(Boolean);
+        $('#edit-communities').val(communityIds).trigger('change');
         clearErrors('#editUserForm');
+        // Toggle sections based on the loaded user type
+        toggleRoleAssignments('edit');
         $('#editUserModal').modal('show');
     });
 
+    $('#edit-member-id').on('change', function() {
+        syncNameFromMember('#edit-member-id', '#edit-firstname', '#edit-lastname');
+    });
+
+    // ---------- UPDATE ----------
     $('#editUserForm').on('submit', function(e) {
         e.preventDefault();
+        const editRole = $('#edit-user-type').val();
+        const selectedCommunities = $('#edit-communities').val() || [];
+        if (editRole === 'COMMUNITY_LEADER' && selectedCommunities.length === 0) {
+            showNotification('Please select at least one community for this Community Leader.', 'error');
+            return;
+        }
         const $btn = $(this).find('button[type="submit"]');
         $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Updating...');
+        const formData = new FormData(this);
+        formData.delete('communities');
+        selectedCommunities.forEach(function(communityId) {
+            formData.append('communities', communityId);
+        });
+
         $.ajax({
             url: "{% url 'accounts:user_crud' %}",
             method: 'POST',
             headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
-            data: $(this).serialize(),
+            data: formData,
+            processData: false,
+            contentType: false,
             success: function(data) {
                 if (data.success) {
                     $('#editUserModal').modal('hide');
@@ -364,21 +678,50 @@ $(document).ready(function() {
                     $btn.prop('disabled', false).html('Update User');
                 }
             },
-            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Update User'); }
+            error: function() {
+                showNotification('Server error', 'error');
+                $btn.prop('disabled', false).html('Update User');
+            }
         });
     });
 
-    // DELETE
+    $(document).on('click', '.toggle-user-status', function() {
+        const $button = $(this);
+        $button.prop('disabled', true);
+        $.ajax({
+            url: "{% url 'accounts:user_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: { action: 'toggle_active', id: $button.data('id') },
+            success: function(data) {
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 700);
+                } else {
+                    showNotification(data.message || 'Unable to update user status.', 'error');
+                    $button.prop('disabled', false);
+                }
+            },
+            error: function() {
+                showNotification('Server error while updating user status.', 'error');
+                $button.prop('disabled', false);
+            }
+        });
+    });
+
+    // ---------- DELETE ----------
     let deleteId = null;
     $(document).on('click', '.delete-user', function() {
         deleteId = $(this).data('id');
         $('#delete-user-name').text($(this).data('name'));
         $('#deleteUserModal').modal('show');
     });
+
     $('#confirmDeleteBtn').on('click', function() {
         if (!deleteId) return;
         const $btn = $(this);
         $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Deleting...');
+
         $.ajax({
             url: "{% url 'accounts:user_crud' %}",
             method: 'POST',
@@ -394,7 +737,10 @@ $(document).ready(function() {
                     $btn.prop('disabled', false).html('Delete');
                 }
             },
-            error: function() { showNotification('Server error', 'error'); $btn.prop('disabled', false).html('Delete'); }
+            error: function() {
+                showNotification('Server error', 'error');
+                $btn.prop('disabled', false).html('Delete');
+            }
         });
     });
 });

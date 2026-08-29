@@ -1,0 +1,133 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Muhtasari wa Bajeti - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header { background: linear-gradient(135deg, #614385 0%, #516395 100%); border-radius: 1rem; padding: 1.5rem; margin-bottom: 2rem; color: white; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: white; border-radius: 1rem; padding: 1rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); text-align: center; }
+    .stat-value { font-size: 1.6rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .filter-card { background: white; border-radius: 1rem; padding: 1rem; margin-bottom: 2rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); }
+    .main-card { background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05); overflow-x: auto; }
+    table.budget-table td, table.budget-table th { vertical-align: middle; }
+    .amount { text-align: right; }
+    .progress { height: 18px; min-width: 100px; }
+    .over-budget { color: #dc3545; font-weight: 700; }
+    .grand-total-row { background: #f0edf9; font-weight: 700; border-top: 2px solid #614385; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="page-header">
+        <h1><i class="fas fa-chart-pie me-2"></i>Muhtasari wa Bajeti</h1>
+        <p class="mb-0">Bajeti dhidi ya Matumizi/Mapato Halisi - {% if financial_year %}Mwaka wa Fedha {{ financial_year.name }}{% endif %}</p>
+    </div>
+
+    <div class="filter-card">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Mwaka wa Fedha</label>
+                <select name="financial_year" class="form-control">
+                    {% for fy in financial_years %}
+                    <option value="{{ fy.id }}" {% if financial_year.id == fy.id %}selected{% endif %}>
+                        {{ fy.name }}{% if fy.is_active %} (Hai){% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i> Onyesha</button>
+            </div>
+        </form>
+        <div class="d-flex gap-2 mt-3">
+            <a id="excelBtn" href="#" class="btn btn-outline-success btn-sm"><i class="fas fa-file-excel me-1"></i> Pakua Excel</a>
+            <a id="pdfBtn" href="#" class="btn btn-outline-danger btn-sm"><i class="fas fa-file-pdf me-1"></i> Pakua PDF</a>
+        </div>
+    </div>
+
+    {% if report %}
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">TZS {{ report.total_planned|floatformat:0 }}</div>
+            <div class="stat-label">Jumla ya Bajeti Iliyopangwa</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value text-success">TZS {{ report.total_actual|floatformat:0 }}</div>
+            <div class="stat-label">Jumla Halisi (Actual)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value {% if report.total_balance < 0 %}over-budget{% endif %}">TZS {{ report.total_balance|floatformat:0 }}</div>
+            <div class="stat-label">Salio</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ report.overall_pct|floatformat:1 }}%</div>
+            <div class="stat-label">Utekelezaji kwa Ujumla</div>
+        </div>
+    </div>
+
+    <div class="main-card">
+        <table class="table table-bordered table-hover budget-table" id="budgetTable">
+            <thead>
+                <tr>
+                    <th>#</th><th>Kikundi / Fungu</th><th class="amount">Bajeti (TZS)</th>
+                    <th class="amount">% ya Bajeti</th><th class="amount">Halisi (TZS)</th>
+                    <th class="amount">Salio (TZS)</th><th>% Utekelezaji</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in report.rows %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><a href="{% url 'accounts:budget_head_list' %}?search={{ r.name }}">{{ r.name }}</a></td>
+                    <td class="amount">{{ r.planned_amount|floatformat:0 }}</td>
+                    <td class="amount">{{ r.pct_of_budget|floatformat:1 }}%</td>
+                    <td class="amount">{{ r.actual_amount|floatformat:0 }}</td>
+                    <td class="amount {% if r.balance < 0 %}over-budget{% endif %}">{{ r.balance|floatformat:0 }}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1">
+                                <div class="progress-bar {% if r.pct_implementation > 100 %}bg-danger{% elif r.pct_implementation > 75 %}bg-warning{% else %}bg-success{% endif %}"
+                                     style="width: {{ r.pct_implementation|floatformat:0 }}%">
+                                </div>
+                            </div>
+                            <small>{{ r.pct_implementation|floatformat:0 }}%</small>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">Hakuna makundi ya bajeti kwa mwaka huu.</td></tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="grand-total-row">
+                    <td colspan="2">JUMLA KUU — MATUMIZI/MAPATO YOTE</td>
+                    <td class="amount">{{ report.total_planned|floatformat:0 }}</td>
+                    <td class="amount">100.0%</td>
+                    <td class="amount">{{ report.total_actual|floatformat:0 }}</td>
+                    <td class="amount {% if report.total_balance < 0 %}over-budget{% endif %}">{{ report.total_balance|floatformat:0 }}</td>
+                    <td>{{ report.overall_pct|floatformat:1 }}%</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    {% else %}
+    <div class="main-card text-center text-muted py-5">Hakuna Mwaka wa Fedha uliopatikana. Tengeneza mmoja kwenye "Financial Years" kwanza.</div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#budgetTable').DataTable({ paging: false, info: false, order: [] });
+
+    const qs = window.location.search.replace(/^\?/, '');
+    $('#excelBtn').attr('href', "{% url 'accounts:export_budget_analysis_excel' %}?" + qs);
+    $('#pdfBtn').attr('href', "{% url 'accounts:export_budget_analysis_pdf' %}?" + qs);
+});
+</script>
+{% endblock %}

@@ -5,6 +5,9 @@ from django.utils import timezone
 class UserType(models.TextChoices):
     ADMIN = 'ADMIN', 'Administrator'
     STAFF = 'STAFF', 'Staff Member'
+    COMMUNITY_LEADER = 'COMMUNITY_LEADER', 'Community Leader'
+    MEMBER = 'MEMBER', 'Parish Member'
+    APOSTOLATE_LEADER = 'APOSTOLATE_LEADER', 'Apostolate Leader'
 
 class CustomUserManager(BaseUserManager):
     def create_user(self, username, email=None, password=None, user_type=UserType.STAFF, **extra_fields):
@@ -29,7 +32,7 @@ class CustomUserManager(BaseUserManager):
         return self.create_user(username, email, password, **extra_fields)
 
 class CustomUser(AbstractUser):
-    user_type = models.CharField(max_length=10, choices=UserType.choices, default=UserType.STAFF)
+    user_type = models.CharField(max_length=20, choices=UserType.choices, default=UserType.STAFF)
 
     objects = CustomUserManager()
 

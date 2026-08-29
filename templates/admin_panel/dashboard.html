@@ -279,14 +279,14 @@
         <p class="mb-0">Welcome back, {{ user.get_full_name|default:user.username }}. Parish overview at a glance.</p>
     </div>
 
-    <!-- Stats rows (unchanged) -->
+    <!-- Stats rows -->
     <div class="stats-grid">
-        <div class="stat-card"><div class="stat-value">{{ total_zones }}</div><div class="stat-label">Zones</div></div>
-        <div class="stat-card"><div class="stat-value">{{ total_communities }}</div><div class="stat-label">Communities</div></div>
-        <div class="stat-card"><div class="stat-value">{{ total_households }}</div><div class="stat-label">Households</div></div>
-        <div class="stat-card"><div class="stat-value">{{ total_members }}</div><div class="stat-label">Members</div></div>
-        <div class="stat-card"><div class="stat-value">{{ total_sacraments }}</div><div class="stat-label">Sacraments</div></div>
-        <div class="stat-card"><div class="stat-value">{{ total_contributions }}</div><div class="stat-label">Contributions</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_zones|default:0 }}</div><div class="stat-label">Zones</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_communities|default:0 }}</div><div class="stat-label">Communities</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_households|default:0 }}</div><div class="stat-label">Households</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_members|default:0 }}</div><div class="stat-label">Members</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_sacraments|default:0 }}</div><div class="stat-label">Sacraments</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_contributions|default:0 }}</div><div class="stat-label">Contributions</div></div>
     </div>
 
     <div class="stats-grid">
@@ -294,17 +294,17 @@
         <div class="stat-card"><div class="stat-value">{{ total_actual|floatformat:0 }}</div><div class="stat-label">Actual (TZS)</div></div>
         <div class="stat-card"><div class="stat-value">{{ budget_balance|floatformat:0 }}</div><div class="stat-label">Budget Balance</div></div>
         <div class="stat-card"><div class="stat-value">{{ budget_percentage|floatformat:1 }}%</div><div class="stat-label">Implementation</div></div>
-        <div class="stat-card"><div class="stat-value">{{ total_assets }}</div><div class="stat-label">Total Assets</div></div>
-        <div class="stat-card"><div class="stat-value">{{ broken_assets }}</div><div class="stat-label">Needs Repair</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_assets|default:0 }}</div><div class="stat-label">Total Assets</div></div>
+        <div class="stat-card"><div class="stat-value">{{ broken_assets|default:0 }}</div><div class="stat-label">Needs Repair</div></div>
     </div>
 
     <div class="stats-grid">
-        <div class="stat-card"><div class="stat-value">{{ baptized_count }}</div><div class="stat-label">Baptized</div></div>
-        <div class="stat-card"><div class="stat-value">{{ confirmed_count }}</div><div class="stat-label">Confirmed</div></div>
-        <div class="stat-card"><div class="stat-value">{{ apostolate_count }}</div><div class="stat-label">Apostolate</div></div>
-        <div class="stat-card"><div class="stat-value">{{ total_staff }}</div><div class="stat-label">Total Staff</div></div>
-        <div class="stat-card"><div class="stat-value">{{ active_staff }}</div><div class="stat-label">Active Staff</div></div>
-        <div class="stat-card"><div class="stat-value">{{ total_events }}</div><div class="stat-label">Events</div></div>
+        <div class="stat-card"><div class="stat-value">{{ baptized_count|default:0 }}</div><div class="stat-label">Baptized</div></div>
+        <div class="stat-card"><div class="stat-value">{{ confirmed_count|default:0 }}</div><div class="stat-label">Confirmed</div></div>
+        <div class="stat-card"><div class="stat-value">{{ apostolate_count|default:0 }}</div><div class="stat-label">Apostolate</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_staff|default:0 }}</div><div class="stat-label">Total Staff</div></div>
+        <div class="stat-card"><div class="stat-value">{{ active_staff|default:0 }}</div><div class="stat-label">Active Staff</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_events|default:0 }}</div><div class="stat-label">Events</div></div>
     </div>
 
     <!-- Main two‑column section – using equal height rows -->
@@ -326,7 +326,7 @@
                             <tbody>
                                 {% for item in contrib_by_type %}
                                 <tr>
-                                    <td>{{ item.get_contribution_type_display|default:item.contribution_type }}</td>
+                                    <td>{{ item.contribution_type|title }}</td>
                                     <td>{{ item.total|floatformat:0 }}</td>
                                     <td>{{ item.count }}</td>
                                 </tr>
@@ -340,9 +340,9 @@
                 </div>
             </div>
 
-            <!-- Budget progress -->
+            <!-- Budget Progress -->
             <div class="dashboard-card">
-                <h6><i class="fas fa-chart-line me-2 text-success"></i>Budget Progress ({{ active_fy_name }})</h6>
+                <h6><i class="fas fa-chart-line me-2 text-success"></i>Budget Progress ({{ active_fy_name|default:"No active FY" }})</h6>
                 <div class="card-content">
                     <div class="d-flex justify-content-between small text-muted mb-1">
                         <span>Planned: TZS {{ total_planned|floatformat:0 }}</span>
@@ -350,11 +350,32 @@
                         <span>{{ budget_percentage|floatformat:1 }}%</span>
                     </div>
                     <div class="progress mb-1">
-                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ budget_percentage }}%"></div>
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ budget_percentage|default:0 }}%"></div>
                     </div>
                     {% if budget_percentage >= 100 %}
                     <div class="alert alert-warning py-1 px-2 small mb-0 mt-2">⚠️ Budget fully utilised.</div>
                     {% endif %}
+                </div>
+            </div>
+
+            <!-- Parish Financial Summary (new) -->
+            <div class="dashboard-card">
+                <h6><i class="fas fa-coins me-2 text-warning"></i>Parish Cash Flow ({{ active_fy_name|default:"No active FY" }})</h6>
+                <div class="card-content">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="stat-value" style="font-size:1.1rem; color:#0d6efd;">TZS {{ parish_total_income|floatformat:0 }}</div>
+                            <div class="stat-label">Total Income</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-value" style="font-size:1.1rem; color:#dc3545;">TZS {{ parish_total_expense|floatformat:0 }}</div>
+                            <div class="stat-label">Total Expense</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-value" style="font-size:1.1rem; color:#198754;">TZS {{ parish_net_cash|floatformat:0 }}</div>
+                            <div class="stat-label">Net Cash</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -484,7 +505,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const labels = [];
     const amounts = [];
     {% for item in contrib_by_type %}
-        labels.push("{{ item.get_contribution_type_display|default:item.contribution_type }}");
+        labels.push("{{ item.contribution_type|title }}");
         amounts.push({{ item.total }});
     {% endfor %}
     new Chart(ctx, {
@@ -493,7 +514,7 @@ document.addEventListener('DOMContentLoaded', function() {
             labels: labels,
             datasets: [{
                 data: amounts,
-                backgroundColor: ['#2a9d8f', '#e9c46a', '#f4a261', '#e76f51', '#1a73e8'],
+                backgroundColor: ['#2a9d8f', '#e9c46a', '#f4a261', '#e76f51', '#1a73e8', '#6f42c1'],
                 borderWidth: 0
             }]
         },

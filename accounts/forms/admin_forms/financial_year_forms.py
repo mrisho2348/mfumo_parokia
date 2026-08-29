@@ -1,7 +1,7 @@
 import re
 from django import forms
 from django.core.exceptions import ValidationError
-from fedha.models import FinancialYear
+from fedha.models import BaptismLevyRate, FinancialYear
 
 class FinancialYearForm(forms.ModelForm):
     class Meta:
@@ -66,3 +66,25 @@ class FinancialYearForm(forms.ModelForm):
                 )
 
         return cleaned_data
+
+
+class BaptismLevyRateForm(forms.ModelForm):
+    class Meta:
+        model = BaptismLevyRate
+        fields = ['financial_year', 'community', 'amount_per_member']
+ 
+    def clean(self):
+        cleaned = super().clean()
+        fy = cleaned.get('financial_year')
+        community = cleaned.get('community')
+        if fy and community:
+            qs = BaptismLevyRate.objects.filter(financial_year=fy, community=community)
+            if self.instance.pk:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise forms.ValidationError(
+                    f'Kiwango cha "{community.name}" kwa mwaka "{fy.name}" tayari kimewekwa. '
+                    f'Hariri kilichopo badala ya kuongeza kingine.'
+                )
+        return cleaned
+    

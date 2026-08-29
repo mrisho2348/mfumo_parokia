@@ -1,0 +1,195 @@
+{% extends 'community_leader_panel/base.html' %}
+{% load static %}
+
+{% block title %}Sakramenti - Community Leader{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #2d8a4e 0%, #1a5e34 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s;
+        text-align: center;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .filter-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
+    .main-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+        overflow-x: auto;
+    }
+    .badge-sacrament {
+        padding: 0.4rem 0.8rem;
+        border-radius: 2rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .badge-baptism { background-color: #0dcaf0; color: #000; }
+    .badge-communion { background-color: #0d6efd; color: #fff; }
+    .badge-confirmation { background-color: #198754; color: #fff; }
+    .badge-marriage { background-color: #e83e8c; color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-church me-2"></i>Sakramenti</h1>
+                <p class="mb-0">Orodha ya sakramenti za waumini wa Jumuiya yako</p>
+            </div>
+            <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                <i class="fas fa-cross me-2"></i>Jumla: {{ total_sacraments }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon text-info"><i class="fas fa-droplet"></i></div>
+            <div class="stat-value">{{ baptisms }}</div>
+            <div class="stat-label">Ubatizo</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-primary"><i class="fas fa-bread-slice"></i></div>
+            <div class="stat-value">{{ first_communions }}</div>
+            <div class="stat-label">Ekaristi ya Kwanza</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-success"><i class="fas fa-people-group"></i></div>
+            <div class="stat-value">{{ confirmations }}</div>
+            <div class="stat-label">Kipaimara</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-danger"><i class="fas fa-ring"></i></div>
+            <div class="stat-value">{{ marriages }}</div>
+            <div class="stat-label">Ndoa</div>
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="filter-card">
+        <form method="get" id="filterForm" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label fw-semibold">Tafuta</label>
+                <input type="text" name="search" class="form-control" placeholder="Jina la muumini, msimamizi, namba ya cheti..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Aina ya Sakramenti</label>
+                <select name="type" class="form-control">
+                    <option value="">Zote</option>
+                    {% for value, label in sacrament_types %}
+                    <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-success flex-grow-1"><i class="fas fa-search me-1"></i> Tafuta</button>
+                <a href="{% url 'community_leader:sacraments' %}" class="btn btn-secondary"><i class="fas fa-redo"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="main-card">
+        <h5><i class="fas fa-list me-2"></i>Orodha ya Sakramenti</h5>
+        <div class="table-responsive">
+            <table id="sacramentTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Muumini</th>
+                        <th>Aina</th>
+                        <th>Tarehe</th>
+                        <th>Msimamizi</th>
+                        <th>Namba ya Cheti</th>
+                        <th>Jumuiya</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sac in sacraments %}
+                    <tr>
+                        <td>
+                            <strong>{{ sac.member.christian_name }} {{ sac.member.family_name }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge-sacrament 
+                                {% if sac.sacrament_type == 'BAPTISM' %}badge-baptism
+                                {% elif sac.sacrament_type == 'FIRST_COMMUNION' %}badge-communion
+                                {% elif sac.sacrament_type == 'CONFIRMATION' %}badge-confirmation
+                                {% elif sac.sacrament_type == 'MARRIAGE' %}badge-marriage
+                                {% endif %}">
+                                {{ sac.get_sacrament_type_display }}
+                            </span>
+                        </td>
+                        <td>{{ sac.date|date:"Y-m-d" }}</td>
+                        <td>{{ sac.minister }}</td>
+                        <td>{{ sac.certificate_number|default:"—" }}</td>
+                        <td>{{ sac.member.household.community.name|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">Hakuna sakramenti zilizorekodiwa kwa Jumuiya yako.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    var table = $('#sacramentTable');
+
+    // Check if DataTable already exists – destroy it first to avoid reinit error
+    if ($.fn.dataTable.isDataTable(table)) {
+        table.DataTable().destroy();
+    }
+
+    // Initialize fresh DataTable
+    table.DataTable({
+        order: [[2, 'desc']], // sort by date descending
+        pageLength: 25,
+        responsive: true,
+        language: {
+            search: "Tafuta:",
+            lengthMenu: "Onyesha _MENU_ sakramenti",
+            info: "Inaonyesha _START_ hadi _END_ kati ya _TOTAL_",
+            infoEmpty: "Hakuna sakramenti",
+            infoFiltered: "(imechujwa kutoka _MAX_ jumla)"
+        }
+    });
+});
+</script>
+{% endblock %}

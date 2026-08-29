@@ -77,7 +77,77 @@
                 </a>
             </li>
 
-            <!-- ── PARISH ────────────────────────────────────── -->
+            <!-- ── ZAKA REPORTS ─────────────────────────────── -->
+            <li class="sb-section-label" aria-hidden="true">Zaka Reports</li>
+
+            <li class="sb-item">
+                <a class="sb-link" href="{% url 'accounts:report_zaka_analysis' %}">
+                    <span class="sb-icon"><i class="fas fa-chart-pie" aria-hidden="true"></i></span>
+                    <span class="sb-label">Zaka Analysis <em class="sb-hint">Mwaka/Robo</em></span>
+                </a>
+            </li>
+
+            <li class="sb-item">
+                <a class="sb-link" href="{% url 'accounts:report_non_contributors' %}">
+                    <span class="sb-icon"><i class="fas fa-user-slash" aria-hidden="true"></i></span>
+                    <span class="sb-label">Non-Contributors <em class="sb-hint">Wasiochangia</em></span>
+                </a>
+            </li>
+
+            <li class="sb-item">
+                <a class="sb-link" href="{% url 'accounts:report_community_ranking' %}">
+                    <span class="sb-icon"><i class="fas fa-balance-scale" aria-hidden="true"></i></span>
+                    <span class="sb-label">Community Ranking <em class="sb-hint">Ulinganisho</em></span>
+                </a>
+            </li>
+
+            <li class="sb-item">
+                <a class="sb-link" href="{% url 'accounts:report_leaderboard' %}">
+                    <span class="sb-icon"><i class="fas fa-trophy" aria-hidden="true"></i></span>
+                    <span class="sb-label">Leaderboard <em class="sb-hint">Wachangiaji Bora</em></span>
+                </a>
+            </li>
+
+            <li class="sb-item">
+                <a class="sb-link" href="{% url 'accounts:report_zaka_integrity_check' %}">
+                    <span class="sb-icon"><i class="fas fa-shield-alt" aria-hidden="true"></i></span>
+                    <span class="sb-label">Data Integrity <em class="sb-hint">Ukaguzi</em></span>
+                </a>
+            </li>
+
+            <li class="sb-item">
+                <a class="sb-link" href="{% url 'accounts:report_member_zaka_statement' %}">
+                    <span class="sb-icon"><i class="fas fa-file-invoice" aria-hidden="true"></i></span>
+                    <span class="sb-label">Member Statement <em class="sb-hint">Taarifa Binafsi</em></span>
+                </a>
+            </li>
+             <li class="sb-item">
+                <a class="sb-link" href="{% url 'accounts:report_cashbook_analysis' %}">
+                    <span class="sb-icon"><i class="fas fa-book" aria-hidden="true"></i></span>
+                    <span class="sb-label">Mapato na Matumizi <em class="sb-hint">Cashbook Analysis</em></span>
+                </a>
+            </li>
+            
+            <li class="sb-item">
+                <a class="sb-link" href="{% url 'accounts:report_budget_analysis' %}">
+                    <span class="sb-icon"><i class="fas fa-chart-pie" aria-hidden="true"></i></span>
+                    <span class="sb-label">Muhtasari wa Bajeti <em class="sb-hint">Budget Analysis</em></span>
+                </a>
+            </li>
+
+             <li class="sb-item">
+                <a class="sb-link" href="{% url 'accounts:report_membership_analysis' %}">
+                    <span class="sb-icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+                    <span class="sb-label">Taarifa za Waumini <em class="sb-hint">Demografia + Ada ya Ubatizo</em></span>
+                </a>
+            </li>
+            <li class="sb-item">
+                <a class="sb-link" href="{% url 'accounts:report_member_levy_analysis' %}">
+                    <span class="sb-icon"><i class="fas fa-user-check" aria-hidden="true"></i></span>
+                    <span class="sb-label">Ada ya Ubatizo kwa Muumini <em class="sb-hint">Maelezo ya Kina</em></span>
+                </a>
+            </li>
+                        <!-- ── PARISH ────────────────────────────────────── -->
             <li class="sb-section-label" aria-hidden="true">Parish</li>
 
             <li class="sb-item">
@@ -128,14 +198,14 @@
             <li class="sb-item">
                 <a class="sb-link" href="{% url 'accounts:budget_head_list' %}">
                     <span class="sb-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></span>
-                    <span class="sb-label">Budget Heads</span>
+                    <span class="sb-label">Kasma Kuu</span>
                 </a>
             </li>
 
             <li class="sb-item">
                 <a class="sb-link" href="{% url 'accounts:contribution_list' %}">
                     <span class="sb-icon"><i class="fas fa-hand-holding-usd" aria-hidden="true"></i></span>
-                    <span class="sb-label">Contributions</span>
+                    <span class="sb-label">Mchango wa Muumini</span>
                 </a>
             </li>
 
@@ -150,6 +220,24 @@
                 <a class="sb-link" href="{% url 'accounts:asset_item_list' %}">
                     <span class="sb-icon"><i class="fas fa-boxes" aria-hidden="true"></i></span>
                     <span class="sb-label">Asset Items</span>
+                </a>
+            </li>
+            <li class="sb-item">
+                <a class="sb-link" href="{% url 'accounts:cash_category_list' %}">
+                    <span class="sb-icon"><i class="fas fa-boxes" aria-hidden="true"></i></span>
+                    <span class="sb-label">Kasma Ndogo</span>
+                </a>
+            </li>
+             <li class="sb-item">
+                <a class="sb-link" href="{% url 'accounts:baptism_levy_rate_list' %}">
+                    <span class="sb-icon"><i class="fas fa-money-check-alt" aria-hidden="true"></i></span>
+                    <span class="sb-label">Baptism Levy Rates <em class="sb-hint">Ada ya Ubatizo</em></span>
+                </a>
+            </li>
+            <li class="sb-item">
+                <a class="sb-link" href="{% url 'accounts:cashbook_list' %}">
+                    <span class="sb-icon"><i class="fas fa-boxes" aria-hidden="true"></i></span>
+                    <span class="sb-label">Cashbook Entries</span>
                 </a>
             </li>
 
@@ -697,6 +785,9 @@
 
     /* Show hamburger */
     .sb-toggle { display: flex; }
+    .sb-toggle.is-open {
+        left: calc(var(--sb-width) - 3.5rem);
+    }
 
     /* Show overlay */
     .sb-overlay { display: block; pointer-events: none; }

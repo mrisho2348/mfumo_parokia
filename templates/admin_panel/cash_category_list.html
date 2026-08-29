@@ -1,0 +1,481 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Cash Categories - Parish Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        transition: transform 0.2s;
+        text-align: center;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { color: #6c757d; }
+    .filter-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
+    .main-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.05);
+    }
+    .required-field::after { content: ' *'; color: red; }
+    .is-invalid { border-color: #dc3545 !important; }
+    .invalid-feedback { display: block; width: 100%; margin-top: 0.25rem; font-size: 0.875em; color: #dc3545; }
+    .select2-container--default .select2-selection--single {
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+        height: 42px;
+        padding: 0.3rem 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1><i class="fas fa-tags me-2"></i>Cash Categories</h1>
+                <p class="mb-0">Manage income and expense categories for cashbook entries</p>
+            </div>
+            <div>
+                <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill">
+                    <i class="fas fa-list me-2"></i>Total Categories: {{ categories|length }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon text-primary"><i class="fas fa-folder"></i></div>
+            <div class="stat-value">{{ categories|length }}</div>
+            <div class="stat-label">Total Categories</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-success"><i class="fas fa-arrow-up"></i></div>
+            <div class="stat-value">{{ categories|length|default:0 }}</div>
+            <div class="stat-label">Income Categories</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-danger"><i class="fas fa-arrow-down"></i></div>
+            <div class="stat-value">{{ categories|length|default:0 }}</div>
+            <div class="stat-label">Expense Categories</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon text-warning"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-value">{{ categories|length|default:0 }}</div>
+            <div class="stat-label">Active Categories</div>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <form method="get" id="filterForm" class="row g-3">
+            <div class="col-md-3">
+                <select name="type" class="form-control">
+                    <option value="">All Types</option>
+                    {% for value, label in category_types %}
+                    <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <input type="text" name="search" class="form-control" placeholder="Search by name or budget head..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="fas fa-search me-1"></i> Filter
+                </button>
+                <a href="{% url 'accounts:cash_category_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-redo me-1"></i> Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Categories Table -->
+    <div class="main-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5><i class="fas fa-list me-2"></i>All Cash Categories</h5>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                <i class="fas fa-plus me-1"></i> New Category
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table id="categoryTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Category Name</th>
+                        <th>Type</th>
+                        <th>Default Budget Head</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                    <tr id="category-row-{{ category.id }}">
+                        <td><strong>{{ category.name }}</strong></td>
+                        <td>
+                            <span class="badge {% if category.category_type == 'INCOME' %}bg-success{% else %}bg-danger{% endif %}">
+                                {{ category.get_category_type_display }}
+                            </span>
+                        </td>
+                        <td>{{ category.default_budget_head.name|default:'—' }}</td>
+                        <td>
+                            {% if category.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button class="btn btn-sm btn-outline-warning edit-category"
+                                    data-id="{{ category.id }}"
+                                    data-name="{{ category.name }}"
+                                    data-type="{{ category.category_type }}"
+                                    data-budget="{{ category.default_budget_head_id|default:'' }}"
+                                    data-active="{{ category.is_active|yesno:'true,false' }}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger delete-category"
+                                    data-id="{{ category.id }}"
+                                    data-name="{{ category.name }}"
+                                    {% if category.entries.exists %}disabled title="Cannot delete - has cashbook entries"{% endif %}>
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>                    
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Category Modal -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5><i class="fas fa-plus-circle me-2"></i>Add New Cash Category</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addCategoryForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required-field">Category Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g., Offertory, Electricity" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Category Type</label>
+                        <select name="category_type" class="form-control" required>
+                            {% for value, label in category_types %}
+                            <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Default Budget Head</label>
+                        <select name="default_budget_head" class="form-control select2-budget-modal">
+                            <option value="">Select budget head (Optional)</option>
+                            {% for budget in active_budget_heads %}
+                            <option value="{{ budget.id }}">{{ budget.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" name="is_active" class="form-check-input" id="addIsActive" checked>
+                        <label class="form-check-label" for="addIsActive">Active</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Category Modal -->
+<div class="modal fade" id="editCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5><i class="fas fa-edit me-2"></i>Edit Cash Category</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editCategoryForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="id" id="edit-id">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required-field">Category Name</label>
+                        <input type="text" name="name" id="edit-name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required-field">Category Type</label>
+                        <select name="category_type" id="edit-type" class="form-control" required>
+                            {% for value, label in category_types %}
+                            <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Default Budget Head</label>
+                        <select name="default_budget_head" id="edit-budget" class="form-control select2-budget-modal">
+                            <option value="">Select budget head (Optional)</option>
+                            {% for budget in active_budget_heads %}
+                            <option value="{{ budget.id }}">{{ budget.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" name="is_active" id="edit-active" class="form-check-input">
+                        <label class="form-check-label" for="edit-active">Active</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning">Update Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5><i class="fas fa-exclamation-triangle me-2"></i>Confirm Delete</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the category <strong id="delete-category-name"></strong>?</p>
+                <p class="text-danger"><i class="fas fa-info-circle me-2"></i>This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Category</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#categoryTable').DataTable({
+        order: [[0, 'asc']],
+        pageLength: 25,
+        responsive: true,
+        language: { search: "Search:", lengthMenu: "Show _MENU_ entries" }
+    });
+
+    // Initialize Select2 for modals
+    function initModalSelect2(modalId) {
+        $(modalId + ' .select2-budget-modal').each(function() {
+            if (!$(this).data('select2')) {
+                $(this).select2({
+                    width: '100%',
+                    placeholder: 'Select budget head...',
+                    allowClear: true,
+                    dropdownParent: $(modalId)
+                });
+            }
+        });
+    }
+    $('#addCategoryModal').on('shown.bs.modal', function() {
+        initModalSelect2('#addCategoryModal');
+    });
+    $('#editCategoryModal').on('shown.bs.modal', function() {
+        initModalSelect2('#editCategoryModal');
+    });
+
+    const csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+
+    function showNotification(message, type = 'success') {
+        Swal.fire({
+            icon: type,
+            title: type === 'success' ? 'Success' : 'Error',
+            text: message,
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+        });
+    }
+
+    function clearErrors(form) {
+        $(form).find('.is-invalid').removeClass('is-invalid');
+        $(form).find('.invalid-feedback').remove();
+    }
+
+    function displayErrors(form, errors) {
+        clearErrors(form);
+        $.each(errors, function(field, messages) {
+            let input = $(form).find(`[name="${field}"]`);
+            if (input.length) {
+                input.addClass('is-invalid');
+                const feedbackDiv = $('<div class="invalid-feedback" style="display:block;"></div>');
+                feedbackDiv.html(messages.join('<br>'));
+                input.after(feedbackDiv);
+            }
+        });
+    }
+
+    // CREATE
+    $('#addCategoryForm').on('submit', function(e) {
+        e.preventDefault();
+        const $form = $(this);
+        const $btn = $form.find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        $.ajax({
+            url: "{% url 'accounts:cash_category_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $form.serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#addCategoryModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) {
+                        displayErrors('#addCategoryForm', data.errors);
+                    } else {
+                        showNotification(data.message || 'Error saving category', 'error');
+                    }
+                    $btn.prop('disabled', false).html('Save Category');
+                }
+            },
+            error: function() {
+                showNotification('Server error', 'error');
+                $btn.prop('disabled', false).html('Save Category');
+            }
+        });
+    });
+
+    // EDIT: populate
+    $(document).on('click', '.edit-category', function() {
+        const id = $(this).data('id');
+        const name = $(this).data('name');
+        const type = $(this).data('type');
+        const budget = $(this).data('budget');
+        const active = $(this).data('active') === true;
+        $('#edit-id').val(id);
+        $('#edit-name').val(name);
+        $('#edit-type').val(type);
+        $('#edit-budget').val(budget || '').trigger('change');
+        $('#edit-active').prop('checked', active);
+        clearErrors('#editCategoryForm');
+        $('#editCategoryModal').modal('show');
+    });
+
+    // UPDATE
+    $('#editCategoryForm').on('submit', function(e) {
+        e.preventDefault();
+        const $form = $(this);
+        const $btn = $form.find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Updating...');
+        $.ajax({
+            url: "{% url 'accounts:cash_category_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: $form.serialize(),
+            success: function(data) {
+                if (data.success) {
+                    $('#editCategoryModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.errors) {
+                        displayErrors('#editCategoryForm', data.errors);
+                    } else {
+                        showNotification(data.message || 'Error updating category', 'error');
+                    }
+                    $btn.prop('disabled', false).html('Update Category');
+                }
+            },
+            error: function() {
+                showNotification('Server error', 'error');
+                $btn.prop('disabled', false).html('Update Category');
+            }
+        });
+    });
+
+    // DELETE
+    let deleteId = null;
+    $(document).on('click', '.delete-category', function() {
+        deleteId = $(this).data('id');
+        const name = $(this).data('name');
+        $('#delete-category-name').text(name);
+        $('#deleteCategoryModal').modal('show');
+    });
+
+    $('#confirmDeleteBtn').on('click', function() {
+        if (!deleteId) return;
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Deleting...');
+        $.ajax({
+            url: "{% url 'accounts:cash_category_crud' %}",
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+            data: { action: 'delete', id: deleteId },
+            success: function(data) {
+                if (data.success) {
+                    $('#deleteCategoryModal').modal('hide');
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showNotification(data.message || 'Error deleting category', 'error');
+                    $btn.prop('disabled', false).html('Delete Category');
+                }
+            },
+            error: function() {
+                showNotification('Server error', 'error');
+                $btn.prop('disabled', false).html('Delete Category');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
